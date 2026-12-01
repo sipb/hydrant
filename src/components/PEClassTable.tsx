@@ -227,6 +227,10 @@ function ClassFlags(props: {
             return null;
           }
 
+          if (flag === "latest" && !state.hasMultiplePEQuarters) {
+            return null;
+          }
+
           return image ? (
             <LabelledButton
               key={flag}
@@ -328,7 +332,7 @@ export function PEClassTable() {
         maxWidth: narrow ? 105 : 150,
         cellClass: [styles["underline-on-hover"], styles.data],
         valueFormatter: (params) =>
-          narrow
+          narrow || !state.hasMultiplePEQuarters
             ? (params.value?.toString() ?? "")
             : `${params.value?.toString() ?? ""} (Q${params.data?.class.rawClass.quarter.toString() ?? ""})`,
         ...sortProps,

@@ -415,7 +415,10 @@ function PEClassDescription(props: { cls: PEClass }) {
     <Flex direction="column" gap={4}>
       <Flex align="center" gap={2}>
         <Heading size="md" flex="1">
-          <Span textStyle="data">{number}</Span>: {name} (Quarter {quarter})
+          <Span textStyle="data">{number}</Span>: {name}
+          {state.hasMultiplePEQuarters
+            ? ` (Quarter ${quarter.toString()})`
+            : ""}
         </Heading>
         <Button
           variant="ghost"
