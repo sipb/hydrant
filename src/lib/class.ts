@@ -1,28 +1,5 @@
 import type { ColorScheme } from "./colors";
 
-import bioImg from "../assets/bio.gif";
-import calc1Img from "../assets/calc1.gif";
-import calc2Img from "../assets/calc2.gif";
-import chemImg from "../assets/chem.gif";
-import cihImg from "../assets/cih.gif";
-import cihwImg from "../assets/cihw.gif";
-import fallImg from "../assets/fall.gif";
-import gradImg from "../assets/grad.gif";
-import hassAImg from "../assets/hassA.gif";
-import hassEImg from "../assets/hassE.gif";
-import hassHImg from "../assets/hassH.gif";
-import hassSImg from "../assets/hassS.gif";
-import iapImg from "../assets/iap.gif";
-import labImg from "../assets/lab.gif";
-import nonextImg from "../assets/nonext.gif";
-import partlabImg from "../assets/partLab.gif";
-import phys1Img from "../assets/phys1.gif";
-import phys2Img from "../assets/phys2.gif";
-import repeatImg from "../assets/repeat.gif";
-import restImg from "../assets/rest.gif";
-import springImg from "../assets/spring.gif";
-import summerImg from "../assets/summer.gif";
-import underImg from "../assets/under.gif";
 import { Event, Sections, type BaseActivity, type Section } from "./activity";
 import { fallbackColor } from "./colors";
 import {
@@ -71,47 +48,6 @@ export interface Flags {
   half: number | false;
   limited: boolean;
 }
-
-export const DARK_IMAGES: (keyof Flags)[] = [
-  "calc1",
-  "calc2",
-  "chem",
-  "cih",
-  "cihw",
-  "iap",
-  "repeat",
-  "rest",
-];
-
-const flagImages: { [k in keyof Flags]?: string } = {
-  nonext: nonextImg,
-  under: underImg,
-  grad: gradImg,
-  fall: fallImg,
-  iap: iapImg,
-  spring: springImg,
-  summer: summerImg,
-  repeat: repeatImg,
-  bio: bioImg,
-  calc1: calc1Img,
-  calc2: calc2Img,
-  chem: chemImg,
-  lab: labImg,
-  partLab: partlabImg,
-  phys1: phys1Img,
-  phys2: phys2Img,
-  rest: restImg,
-  hassH: hassHImg,
-  hassA: hassAImg,
-  hassS: hassSImg,
-  hassE: hassEImg,
-  cih: cihImg,
-  cihw: cihwImg,
-};
-
-export const getFlagImg = (flag: keyof Flags): string => {
-  return flagImages[flag] ?? "";
-};
 
 export type DeflatedClassEntry = string | string[] | number | null;
 export type DeflatedClass = [string, ...DeflatedClassEntry[]];

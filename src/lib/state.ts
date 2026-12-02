@@ -450,13 +450,37 @@ export class State {
     this.updateState();
   }
 
-  /** Get latest quarter of PE classes */
-  get latestQuarter(): number {
+  /** Set of quarters that PE classes are offered in */
+  get peQuarters(): Set<number> {
     const allQuarters = new Set<number>();
     this.peClasses.forEach((cls) => {
-      const quarter = cls.rawClass.quarter;
-      allQuarters.add(quarter);
+      allQuarters.add(cls.rawClass.quarter);
     });
+    return allQuarters;
+  }
+
+  /** Whether there are PE classes across different quarters*/
+  get hasMultiplePEQuarters(): boolean {
+    return this.peQuarters.size > 1;
+  }
+
+  /** Whether a PE class runs for noticeably less than its quarter. */
+  isPEClassShort(cls: PEClass): boolean {
+    const { start, h1End, h2Start, end } = this.term;
+    // quarters 1 and 3 are first half-terms, 2 and 4 second; 5 is IAP
+    const quarter = cls.rawClass.quarter;
+    const [from, to] =
+      quarter === 1 || quarter === 3
+        ? [start, h1End ?? end]
+        : quarter === 2 || quarter === 4
+          ? [h2Start ?? start, end]
+          : [start, end];
+    return cls.spanDays < 0.75 * from.until(to).days;
+  }
+
+  /** Get latest quarter of PE classes */
+  get latestQuarter(): number {
+    const allQuarters = this.peQuarters;
 
     // for 1 < 2 < 5 < 3 < 4
     const quarterOrder: Record<number, number> = {

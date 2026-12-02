@@ -15,6 +15,7 @@ import {
   Flex,
   Button,
   ButtonGroup,
+  Span,
   useBreakpointValue,
 } from "@chakra-ui/react";
 import { type CustomCellRendererProps } from "ag-grid-react";
@@ -24,8 +25,9 @@ import { LuStar } from "react-icons/lu";
 import type { State } from "../lib/state";
 
 import { ColorStyles } from "../lib/colors";
+import { PE_ICON_FLAGS } from "../lib/flags";
 import { useHydrantContext } from "../lib/hydrant";
-import { type PEFlags, type PEClass, getPEFlagIcon } from "../lib/pe";
+import { type PEFlags, type PEClass } from "../lib/pe";
 import {
   HYDRANT_THEME,
   INITIAL_SORT,
@@ -34,6 +36,7 @@ import {
 } from "../lib/table";
 import { classNumberMatch, classSort, simplifyString } from "../lib/utils";
 import { ClassSearchInput } from "./ClassTable";
+import { PEFlagIcons } from "./Flags";
 import { LabelledButton } from "./ui/button";
 
 import styles from "./ClassTable.module.css";
@@ -178,10 +181,11 @@ const CLASS_FLAGS: FilterGroup = [
   ["nofee", "No fee"],
   ["nopreq", "No prereq"],
   ["fits", "Fits schedule"],
-  ["wellness", "Wellness Wizard", getPEFlagIcon("wellness")],
-  ["pirate", "Pirate Certificate", getPEFlagIcon("pirate")],
-  ["swim", "Swim GIR", getPEFlagIcon("swim")],
-  ["remote", "Remote", getPEFlagIcon("remote")],
+  ...PE_ICON_FLAGS.map(({ flag, label, icon: Icon }): FilterGroup[number] => [
+    flag,
+    label,
+    <Icon key={flag} />,
+  ]),
 ];
 
 function isFilterNonFlagKey(key: string): key is keyof typeof filtersNonFlags {
@@ -256,6 +260,10 @@ function ClassFlags(props: {
             return null;
           }
 
+          if (flag === "latest" && !state.hasMultiplePEQuarters) {
+            return null;
+          }
+
           return image ? (
             <LabelledButton
               key={flag}
@@ -316,10 +324,23 @@ const StarButton = ({
   );
 };
 
+/** Class name preceded by icons */
+const NameCellRenderer = (props: CustomCellRendererProps<ClassTableRow>) => {
+  const { data } = props;
+  if (!data) return null;
+
+  return (
+    <Flex align="center" gap={1.5} h="full">
+      <PEFlagIcons cls={data.class} />
+      <Span truncate>{data.name}</Span>
+    </Flex>
+  );
+};
+
 /** The table of all classes, along with searching and filtering with flags. */
 export function PEClassTable() {
   const { state } = useHydrantContext();
-  const { peClasses } = state;
+  const { peClasses, hasMultiplePEQuarters } = state;
 
   const gridRef = useRef<AgGridReact<ClassTableRow>>(null);
   // hide size and quarter suffix on small screens (eg phone)
@@ -346,7 +367,7 @@ export function PEClassTable() {
         maxWidth: narrow ? 105 : 150,
         cellClass: [styles["underline-on-hover"], styles.data],
         valueFormatter: (params) =>
-          narrow
+          narrow || !hasMultiplePEQuarters
             ? (params.value?.toString() ?? "")
             : `${params.value?.toString() ?? ""} (Q${params.data?.class.rawClass.quarter.toString() ?? ""})`,
         ...sortProps,
@@ -374,9 +395,10 @@ export function PEClassTable() {
         field: "name",
         sortable: false,
         flex: 1,
+        cellRenderer: NameCellRenderer,
       },
     ];
-  }, [narrow]);
+  }, [narrow, hasMultiplePEQuarters]);
 
   const defaultColDef: ColDef<ClassTableRow, string> = useMemo(() => {
     return {

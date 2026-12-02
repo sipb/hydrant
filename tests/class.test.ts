@@ -3,11 +3,11 @@ import { expect, test } from "vitest";
 import {
   type DeflatedClass,
   type Flags,
-  getFlagImg,
   Class,
   ClassSections,
 } from "../src/lib/class";
 import { COLOR_SCHEME_LIGHT } from "../src/lib/colors";
+import { getFlagImg } from "../src/lib/flags";
 import {
   CI,
   GIR,

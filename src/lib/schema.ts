@@ -11,10 +11,10 @@ export enum ClassType {
 
 /** The date the content of the banner was last changed. */
 export const BANNER_LAST_CHANGED = Temporal.Instant.from(
-  "2026-10-05T23:00:00Z",
+  "2026-12-01T00:00:00Z",
 ).epochMilliseconds;
 export const BANNER_MESSAGE =
-  "PE&W subjects for Q2 registration are now available.";
+  "IAP (including PE&W) and Spring 2027 subjects are now available!";
 
 /** A save has an ID and a name. */
 export interface Save {

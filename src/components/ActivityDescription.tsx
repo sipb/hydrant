@@ -1,62 +1,15 @@
-import {
-  Flex,
-  Heading,
-  Image,
-  Link,
-  Text,
-  Button,
-  Span,
-  VisuallyHidden,
-} from "@chakra-ui/react";
+import { Flex, Heading, Link, Text, Button, Span } from "@chakra-ui/react";
 import { decode } from "html-entities";
-import { LuBadgePlus, LuExternalLink, LuStar } from "react-icons/lu";
-
-import type { Flags } from "../lib/class";
+import { LuExternalLink, LuBadgePlus, LuStar } from "react-icons/lu";
 
 import { CustomActivity } from "../lib/activity";
-import { Class, DARK_IMAGES, getFlagImg } from "../lib/class";
+import { Class, type Flags } from "../lib/class";
 import { useHydrantContext } from "../lib/hydrant";
-import { PEClass, getPEFlagIcon, type PEFlags } from "../lib/pe";
+import { PEClass } from "../lib/pe";
 import { linkClasses } from "../lib/utils";
 import { ClassButtons, CustomActivityButtons } from "./ActivityButtons";
-import { useColorModeValue } from "./ui/color-mode";
+import { ClassTypeSpan, PEFlagIcons } from "./Flags";
 import { Tooltip } from "./ui/tooltip";
-
-/** A small image indicating a flag, like Spring or CI-H. */
-function ClassTypeSpan(props: { flag: keyof Flags; title: string }) {
-  const { flag, title } = props;
-  const filter = useColorModeValue(
-    "",
-    DARK_IMAGES.includes(flag) ? "invert()" : "",
-  );
-
-  return (
-    <Tooltip content={title}>
-      <Image
-        alt={title}
-        boxSize="1em"
-        src={getFlagImg(flag)}
-        display="inline-block"
-        filter={filter}
-        tabIndex={0}
-      />
-    </Tooltip>
-  );
-}
-
-/** An icon with tooltip indicating a flag, like Wellness Wizard. */
-function PEClassTypeSpan(props: { flag: keyof PEFlags; title: string }) {
-  const { flag, title } = props;
-
-  return (
-    <Tooltip content={title}>
-      <Span tabIndex={0}>
-        <Span aria-hidden="true">{getPEFlagIcon(flag)}</Span>
-        <VisuallyHidden>{title}</VisuallyHidden>
-      </Span>
-    </Tooltip>
-  );
-}
 
 /** Header for class description; contains flags and units. */
 function ClassTypes(props: { cls: Class }) {
@@ -149,33 +102,13 @@ function ClassTypes(props: { cls: Class }) {
 /** Header for PE class description; contains class size, points, and flags. */
 function PEClassTypes(props: { cls: PEClass }) {
   const { cls } = props;
-  const { flags } = cls;
   const { classSize, points } = cls.rawClass;
-
-  /**
-   * Wrap a group of flags in PEClassTypeSpans.
-   *
-   * @param arr - Arrays with [flag name, tooltip text].
-   */
-  const makeFlags = (arr: [keyof PEFlags, string][]) =>
-    arr
-      .filter(([flag]) => flags[flag])
-      .map(([flag, title]) => (
-        <PEClassTypeSpan key={flag} flag={flag} title={title} />
-      ));
-
-  const types = makeFlags([
-    ["wellness", "Wellness Wizard eligible"],
-    ["pirate", "Pirate Certificate eligible"],
-    ["swim", "Satisfies swim GIR"],
-    ["remote", "Remote class"],
-  ]);
 
   return (
     <Flex columnGap={4} rowGap={1} align="center" wrap="wrap">
       <Text>Class size: {classSize}</Text>
       <Text>Awards {points} PE points</Text>
-      <Flex align="center">{types}</Flex>
+      <PEFlagIcons cls={cls} focusable />
     </Flex>
   );
 }
@@ -417,7 +350,10 @@ function PEClassDescription(props: { cls: PEClass }) {
     <Flex direction="column" gap={4}>
       <Flex align="center" gap={2}>
         <Heading size="md" flex="1">
-          <Span textStyle="data">{number}</Span>: {name} (Quarter {quarter})
+          <Span textStyle="data">{number}</Span>: {name}
+          {state.hasMultiplePEQuarters
+            ? ` (Quarter ${quarter.toString()})`
+            : ""}
         </Heading>
         <Button
           variant="ghost"
@@ -434,7 +370,12 @@ function PEClassDescription(props: { cls: PEClass }) {
         <PEClassTypes cls={cls} />
         {fee ? <Text>${fee.toFixed(2)} enrollment fee</Text> : null}
         <Text>
-          Begins {start}, ends {end}.
+          {state.isPEClassShort(cls) && (
+            <Span fontWeight="semibold">Doesn't run the full quarter: </Span>
+          )}
+          <Span>
+            Begins {start}, ends {end}.
+          </Span>
         </Text>
         <Text>Schedule subject to change once online registration opens.</Text>
       </Flex>

@@ -1,8 +1,3 @@
-import type { ReactNode } from "react";
-import type { IconType } from "react-icons";
-
-import { LuShipWheel, LuWand, LuWaves, LuLaptop } from "react-icons/lu";
-
 import { Section, Sections, type BaseActivity } from "./activity";
 import { Event } from "./activity";
 import { type DeflatedClassEntry } from "./class";
@@ -20,17 +15,6 @@ export interface PEFlags {
   nofee: boolean;
   nopreq: boolean;
 }
-
-const peFlagIcons: { [k in keyof PEFlags]?: IconType } = {
-  wellness: LuWand,
-  pirate: LuShipWheel,
-  swim: LuWaves,
-  remote: LuLaptop,
-} as const;
-
-export const getPEFlagIcon = (flag: keyof PEFlags): ReactNode => {
-  return (peFlagIcons[flag] ?? (() => null))({});
-};
 
 export type DeflatedPEClass = [string, ...DeflatedClassEntry[]];
 
@@ -158,6 +142,11 @@ export class PEClass implements BaseActivity {
 
   get endDate() {
     return Temporal.PlainDate.from(this.rawClass.endDate);
+  }
+
+  /** Number of days from start date to end date. */
+  get spanDays(): number {
+    return this.startDate.until(this.endDate).days;
   }
 
   /** Fee, in dollars */

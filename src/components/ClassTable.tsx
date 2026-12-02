@@ -15,7 +15,6 @@ import {
   Badge,
   Box,
   Flex,
-  Image,
   Input,
   Button,
   ButtonGroup,
@@ -38,7 +37,6 @@ import type { Class, Flags } from "../lib/class";
 import type { TSemester } from "../lib/dates";
 import type { State } from "../lib/state";
 
-import { DARK_IMAGES, getFlagImg } from "../lib/class";
 import { ColorStyles } from "../lib/colors";
 import { useHydrantContext } from "../lib/hydrant";
 import {
@@ -48,8 +46,8 @@ import {
   sortProps,
 } from "../lib/table";
 import { classNumberMatch, classSort, simplifyString } from "../lib/utils";
+import { FlagImage } from "./Flags";
 import { LabelledButton } from "./ui/button";
-import { useColorModeValue } from "./ui/color-mode";
 import { Tooltip } from "./ui/tooltip";
 
 import styles from "./ClassTable.module.css";
@@ -297,8 +295,12 @@ const CLASS_FLAGS_1: FilterGroup = [
 const CLASS_FLAGS_2: FilterGroup = [
   ["nofinal", "No final"],
   ["nopreq", "No prereq"],
-  ["under", "Undergrad", getFlagImg("under")],
-  ["grad", "Graduate", getFlagImg("grad")],
+  [
+    "under",
+    "Undergrad",
+    <FlagImage key="under" flag="under" alt="Undergrad" />,
+  ],
+  ["grad", "Graduate", <FlagImage key="grad" flag="grad" alt="Graduate" />],
 ];
 
 /** Second row of hidden filter IDs. */
@@ -310,11 +312,15 @@ const CLASS_FLAGS_3: FilterGroup = [
 
 /** Third row of hidden filter IDs. */
 const CLASS_FLAGS_4: FilterGroup = [
-  ["rest", "REST", getFlagImg("rest")],
-  ["lab", "Institute Lab", getFlagImg("lab")],
-  ["hassA", "HASS-A", getFlagImg("hassA")],
-  ["hassH", "HASS-H", getFlagImg("hassH")],
-  ["hassS", "HASS-S", getFlagImg("hassS")],
+  ["rest", "REST", <FlagImage key="rest" flag="rest" alt="REST" />],
+  [
+    "lab",
+    "Institute Lab",
+    <FlagImage key="lab" flag="lab" alt="Institute Lab" />,
+  ],
+  ["hassA", "HASS-A", <FlagImage key="hassA" flag="hassA" alt="HASS-A" />],
+  ["hassH", "HASS-H", <FlagImage key="hassH" flag="hassH" alt="HASS-H" />],
+  ["hassS", "HASS-S", <FlagImage key="hassS" flag="hassS" alt="HASS-S" />],
   ["cihw", "CI-HW"],
   ["notcih", "Not CI-H"],
 ];
@@ -397,12 +403,6 @@ function ClassFlags(props: {
     });
   };
 
-  const filter = useColorModeValue(
-    (_flags: Filter) => "",
-    (flag: Filter) =>
-      !isFilterNonFlagKey(flag) && DARK_IMAGES.includes(flag) ? "invert()" : "",
-  );
-
   const renderGroup = (group: FilterGroup) => {
     return (
       <ButtonGroup attached wrap="wrap">
@@ -418,29 +418,16 @@ function ClassFlags(props: {
           }
 
           return image ? (
-            typeof image === "string" ? (
-              <LabelledButton
-                key={flag}
-                onClick={() => {
-                  onChange(flag, !checked);
-                }}
-                title={label}
-                variant={checked ? "solid" : "outline"}
-              >
-                <Image src={image} alt={label} filter={filter(flag)} />
-              </LabelledButton>
-            ) : (
-              <LabelledButton
-                key={flag}
-                onClick={() => {
-                  onChange(flag, !checked);
-                }}
-                title={label}
-                variant={checked ? "solid" : "outline"}
-              >
-                {image}
-              </LabelledButton>
-            )
+            <LabelledButton
+              key={flag}
+              onClick={() => {
+                onChange(flag, !checked);
+              }}
+              title={label}
+              variant={checked ? "solid" : "outline"}
+            >
+              {image}
+            </LabelledButton>
           ) : (
             <Button
               key={flag}
