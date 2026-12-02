@@ -224,6 +224,31 @@ describe("Class", () => {
     expect(myClass.hours).toEqual(5.9);
   });
 
+  describe("Class.hours without evals", () => {
+    test.each([
+      ["fall", "f", false, 12],
+      ["fall half-term", "f", 1, 24],
+      ["IAP", "i", false, 42],
+      ["summer", "m", false, 16.8],
+    ] as const)("%s", (_, semester, half, expected) => {
+      const myClass: Class = new Class(
+        { ...myRawClass, hours: 0, half },
+        COLOR_SCHEME_LIGHT,
+        semester,
+      );
+      expect(myClass.hours).toBeCloseTo(expected);
+    });
+
+    test("new classes ignore evals", () => {
+      const myClass: Class = new Class(
+        { ...myRawClass, new: true },
+        COLOR_SCHEME_LIGHT,
+        "i",
+      );
+      expect(myClass.hours).toBeCloseTo(42);
+    });
+  });
+
   describe("Class.half", () => {
     // Partition by value
     test("Class.half = undefined", () => {
@@ -411,7 +436,7 @@ describe("Class", () => {
         {
           suffix: "*",
           messages: [
-            "* Class does not have evaluations, so its hours were set to units.",
+            "* Class does not have evaluations, so its hours were estimated from units.",
           ],
         },
         "21H.143*",

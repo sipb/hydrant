@@ -91,7 +91,7 @@ export class State {
     this.peClasses = new Map();
     this.store = new Store(term.toString());
     rawClasses.forEach((cls, number) => {
-      this.classes.set(number, new Class(cls, this.colorScheme));
+      this.classes.set(number, new Class(cls, this.colorScheme, term.semester));
     });
     Object.entries(rawPEClasses).forEach(([quarter, map]) => {
       map.forEach((cls, number) => {

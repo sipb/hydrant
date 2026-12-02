@@ -1,6 +1,7 @@
 import { Event, Sections, type BaseActivity, type Section } from "./activity";
 import type { ColorScheme } from "./colors";
 import { fallbackColor } from "./colors";
+import { type TSemester, unitsToWeeklyHours } from "./dates";
 import {
   CI,
   GIR,
@@ -120,7 +121,11 @@ export class Class implements BaseActivity {
 
   customLocation: string | undefined = undefined;
 
-  constructor(rawClass: RawClass, colorScheme: ColorScheme) {
+  constructor(
+    rawClass: RawClass,
+    colorScheme: ColorScheme,
+    readonly semester?: TSemester,
+  ) {
     this.rawClass = rawClass;
     this.sections = rawClass.sectionKinds
       .map((kind) => {
@@ -220,11 +225,13 @@ export class Class implements BaseActivity {
     );
   }
 
-  /** Hours per week, taking from evals if exists, or units if not. */
+  /** Hours per week, taking from evals if exists, or estimated from units if not. */
   get hours(): number {
     return !this.new && this.rawClass.hours
       ? this.rawClass.hours
-      : this.totalUnits;
+      : this.semester
+        ? unitsToWeeklyHours(this.totalUnits, this.semester, this.half)
+        : this.totalUnits;
   }
 
   /** The half the class lies in; 1 if first, 2 if second, else undefined. */
@@ -365,7 +372,7 @@ export class Class implements BaseActivity {
       if (!this.rawClass.hours || this.new) {
         suffixes.push("*");
         messages.push(
-          "* Class does not have evaluations, so its hours were set to units.",
+          "* Class does not have evaluations, so its hours were estimated from units.",
         );
       }
     }
