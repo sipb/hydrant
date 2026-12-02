@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { type Flags, getFlagImg, Class, ClassSections } from "../src/lib/class";
+import { type Flags, Class, ClassSections } from "../src/lib/class";
+import { getFlagImg } from "../src/lib/flags";
 import {
   CI,
   GIR,

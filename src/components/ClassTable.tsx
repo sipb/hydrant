@@ -31,7 +31,6 @@ import {
   Box,
   Span,
   Flex,
-  Image,
   Input,
   Button,
   ButtonGroup,
@@ -48,11 +47,10 @@ import {
   LuX,
 } from "react-icons/lu";
 import { LabelledButton } from "./ui/button";
-import { useColorModeValue } from "./ui/color-mode";
+import { FlagImage } from "./Flags";
 import { Tooltip } from "./ui/tooltip";
 
 import type { Class, Flags } from "../lib/class";
-import { DARK_IMAGES, getFlagImg } from "../lib/class";
 import { classNumberMatch, classSort, simplifyString } from "../lib/utils";
 import type { TSemester } from "../lib/dates";
 import { useHydrantContext } from "../lib/hydrant";
@@ -344,8 +342,8 @@ const CLASS_FLAGS_1: FilterGroup = [
 const CLASS_FLAGS_2: FilterGroup = [
   ["nofinal", "No final"],
   ["nopreq", "No prereq"],
-  ["under", "Undergrad", getFlagImg("under")],
-  ["grad", "Graduate", getFlagImg("grad")],
+  ["under", "Undergrad", <FlagImage flag="under" alt="Undergrad" />],
+  ["grad", "Graduate", <FlagImage flag="grad" alt="Graduate" />],
 ];
 
 /** Second row of hidden filter IDs. */
@@ -357,11 +355,11 @@ const CLASS_FLAGS_3: FilterGroup = [
 
 /** Third row of hidden filter IDs. */
 const CLASS_FLAGS_4: FilterGroup = [
-  ["rest", "REST", getFlagImg("rest")],
-  ["lab", "Institute Lab", getFlagImg("lab")],
-  ["hassA", "HASS-A", getFlagImg("hassA")],
-  ["hassH", "HASS-H", getFlagImg("hassH")],
-  ["hassS", "HASS-S", getFlagImg("hassS")],
+  ["rest", "REST", <FlagImage flag="rest" alt="REST" />],
+  ["lab", "Institute Lab", <FlagImage flag="lab" alt="Institute Lab" />],
+  ["hassA", "HASS-A", <FlagImage flag="hassA" alt="HASS-A" />],
+  ["hassH", "HASS-H", <FlagImage flag="hassH" alt="HASS-H" />],
+  ["hassS", "HASS-S", <FlagImage flag="hassS" alt="HASS-S" />],
   ["cihw", "CI-HW"],
   ["notcih", "Not CI-H"],
 ];
@@ -440,11 +438,6 @@ function ClassFlags(props: {
     });
   };
 
-  const filter = useColorModeValue(
-    (_flags: keyof Flags) => "",
-    (flag: keyof Flags) => (DARK_IMAGES.includes(flag) ? "invert()" : ""),
-  );
-
   const renderGroup = (group: FilterGroup) => {
     return (
       <ButtonGroup attached wrap="wrap">
@@ -460,33 +453,16 @@ function ClassFlags(props: {
           }
 
           return image ? (
-            typeof image === "string" ? (
-              <LabelledButton
-                key={flag}
-                onClick={() => {
-                  onChange(flag, !checked);
-                }}
-                title={label}
-                variant={checked ? "solid" : "outline"}
-              >
-                <Image
-                  src={image}
-                  alt={label}
-                  filter={filter(flag as keyof Flags)}
-                />
-              </LabelledButton>
-            ) : (
-              <LabelledButton
-                key={flag}
-                onClick={() => {
-                  onChange(flag, !checked);
-                }}
-                title={label}
-                variant={checked ? "solid" : "outline"}
-              >
-                {image}
-              </LabelledButton>
-            )
+            <LabelledButton
+              key={flag}
+              onClick={() => {
+                onChange(flag, !checked);
+              }}
+              title={label}
+              variant={checked ? "solid" : "outline"}
+            >
+              {image}
+            </LabelledButton>
           ) : (
             <Button
               key={flag}

@@ -1,12 +1,7 @@
-import type { ReactNode } from "react";
-
 import { Section, Sections, type BaseActivity } from "./activity";
 import { type RawPEClass, type RawSection } from "./raw";
 import { Event } from "./activity";
 import { fallbackColor, type ColorScheme } from "./colors";
-
-import type { IconType } from "react-icons";
-import { LuShipWheel, LuWand, LuWaves, LuLaptop } from "react-icons/lu";
 
 export const W35_PLUS_TEXT =
   "W31, W32, W33, W34 and W35 are all connected. Enter through W35.";
@@ -19,17 +14,6 @@ export interface PEFlags {
   nofee: boolean;
   nopreq: boolean;
 }
-
-const peFlagIcons: { [k in keyof PEFlags]?: IconType } = {
-  wellness: LuWand,
-  pirate: LuShipWheel,
-  swim: LuWaves,
-  remote: LuLaptop,
-} as const;
-
-export const getPEFlagIcon = (flag: keyof PEFlags): ReactNode => {
-  return (peFlagIcons[flag] ?? (() => null))({});
-};
 
 export class PESection extends Section {
   sectionNumber: string;
@@ -155,6 +139,11 @@ export class PEClass implements BaseActivity {
 
   get endDate() {
     return Temporal.PlainDate.from(this.rawClass.endDate);
+  }
+
+  /** Number of days from start date to end date. */
+  get spanDays(): number {
+    return this.startDate.until(this.endDate).days;
   }
 
   /** Fee, in dollars */
