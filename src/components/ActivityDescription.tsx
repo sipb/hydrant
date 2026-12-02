@@ -1,16 +1,15 @@
-import { decode } from "html-entities";
-
 import { Flex, Heading, Link, Text, Button, Span } from "@chakra-ui/react";
-import { Tooltip } from "./ui/tooltip";
+import { decode } from "html-entities";
 import { LuExternalLink, LuBadgePlus, LuStar } from "react-icons/lu";
-import { ClassButtons, CustomActivityButtons } from "./ActivityButtons";
-import { ClassTypeSpan, PEFlagIcons } from "./Flags";
 
 import { CustomActivity } from "../lib/activity";
 import { Class, type Flags } from "../lib/class";
-import { linkClasses } from "../lib/utils";
 import { useHydrantContext } from "../lib/hydrant";
 import { PEClass } from "../lib/pe";
+import { linkClasses } from "../lib/utils";
+import { ClassButtons, CustomActivityButtons } from "./ActivityButtons";
+import { ClassTypeSpan, PEFlagIcons } from "./Flags";
+import { Tooltip } from "./ui/tooltip";
 
 /** Header for class description; contains flags and units. */
 function ClassTypes(props: { cls: Class }) {
@@ -25,7 +24,7 @@ function ClassTypes(props: { cls: Class }) {
    */
   const makeFlags = (arr: [keyof Flags, string][]) =>
     arr
-      .filter(([flag, _]) => flags[flag])
+      .filter(([flag]) => flags[flag])
       .map(([flag, title]) => (
         <ClassTypeSpan key={flag} flag={flag} title={title} />
       ));
@@ -438,4 +437,5 @@ export function ActivityDescription() {
   }
 
   activity satisfies never;
+  return null;
 }

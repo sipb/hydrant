@@ -1,5 +1,6 @@
-import { Event, Sections, type BaseActivity, type Section } from "./activity";
 import type { ColorScheme } from "./colors";
+
+import { Event, Sections, type BaseActivity, type Section } from "./activity";
 import { fallbackColor } from "./colors";
 import {
   CI,
@@ -48,6 +49,9 @@ export interface Flags {
   limited: boolean;
 }
 
+export type DeflatedClassEntry = string | string[] | number | null;
+export type DeflatedClass = [string, ...DeflatedClassEntry[]];
+
 export class ClassSections extends Sections {
   declare cls: Class;
   declare kind: SectionKind;
@@ -74,6 +78,10 @@ export class ClassSections extends Sections {
         return "lab";
       case SectionKind.DESIGN:
         return "des";
+      default: {
+        this.kind satisfies never;
+        throw new Error(`Invalid SectionKind`);
+      }
     }
   }
 
@@ -87,6 +95,10 @@ export class ClassSections extends Sections {
         return 2;
       case SectionKind.DESIGN:
         return 3;
+      default: {
+        this.kind satisfies never;
+        throw new Error(`Invalid SectionKind`);
+      }
     }
   }
 
@@ -100,6 +112,10 @@ export class ClassSections extends Sections {
         return "Lab";
       case SectionKind.DESIGN:
         return "Design";
+      default: {
+        this.kind satisfies never;
+        throw new Error(`Invalid SectionKind`);
+      }
     }
   }
 }
@@ -153,9 +169,13 @@ export class Class implements BaseActivity {
               rawClass.designRawSections,
               rawClass.designSections,
             );
+          default: {
+            kind satisfies never;
+            throw new Error(`Invalid SectionKind`);
+          }
         }
       })
-      .sort((a, b) => a.priority - b.priority);
+      .toSorted((a, b) => a.priority - b.priority);
     this.backgroundColor = fallbackColor(colorScheme);
   }
 
@@ -426,7 +446,7 @@ export class Class implements BaseActivity {
   }
 
   /** Deflate a class to something JSONable. */
-  deflate() {
+  deflate(): DeflatedClass {
     const sections = this.sections.map((secs) =>
       !secs.locked
         ? null
@@ -438,12 +458,12 @@ export class Class implements BaseActivity {
       this.number,
       ...(this.manualColor ? [this.backgroundColor] : []), // string
       ...(sectionLocs.length ? [sectionLocs] : []), // array[string]
-      ...(sections.length > 0 ? (sections as number[]) : []), // number
+      ...(sections.length > 0 ? sections : []), // number | null
     ];
   }
 
   /** Inflate a class with info from the output of deflate. */
-  inflate(parsed: string | (string | number | string[])[]): void {
+  inflate(parsed: string | DeflatedClass): void {
     if (typeof parsed === "string") {
       // just the class number, ignore
       return;
@@ -455,9 +475,10 @@ export class Class implements BaseActivity {
       this.backgroundColor = parsed[1];
       this.manualColor = true;
     }
-    let sectionLocs: (string | number | string[])[] | null = null;
-    if (Array.isArray(parsed[offset])) {
-      sectionLocs = parsed[offset] as string[];
+    let sectionLocs: string[] | null = null;
+    const parsedEntry = parsed[offset];
+    if (Array.isArray(parsedEntry)) {
+      sectionLocs = parsedEntry;
       offset += 1;
     }
     this.sections.forEach((secs, i) => {
@@ -469,7 +490,7 @@ export class Class implements BaseActivity {
         secs.locked = false;
       } else {
         secs.locked = true;
-        secs.selected = secs.sections[parse as number];
+        secs.selected = secs.sections[Number(parse)];
       }
     });
   }
