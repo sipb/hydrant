@@ -89,7 +89,7 @@ const getHoursColor = (
   }
 
   // https://registrar.mit.edu/registration-academics/academic-requirements/subject-levels-credit
-  const expectedHours = totalUnits * (weeksInTerm / 14) * (half ? 2 : 1);
+  const expectedHours = totalUnits * (14 / weeksInTerm) * (half ? 2 : 1);
   const proportion = hoursNumber / expectedHours;
 
   if (proportion < 0.8) return ColorStyles.Success;
