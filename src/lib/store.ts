@@ -4,6 +4,8 @@ export interface TermStore {
   saves: Save[];
   /** Array of class numbers that are starred */
   starredClasses: string[];
+  /** Freeform user notes, as [activity ID, note] pairs */
+  notes: [string, string][];
   [saveId: string]: unknown[];
 }
 

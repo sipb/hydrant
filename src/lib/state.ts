@@ -69,6 +69,8 @@ export class State {
   private starredClasses = new Set<string>();
   /** Set of starred PE class numbers */
   private starredPEClasses = new Set<string>();
+  /** Freeform user notes, keyed by activity ID. */
+  private notes = new Map<string, string>();
 
   /** React callback to update state. */
   callback: ((state: HydrantState) => void) | undefined;
@@ -378,6 +380,22 @@ export class State {
       .filter((cls): cls is Class => cls !== undefined);
   }
 
+  /** The user's note for an activity, or the empty string if it has none. */
+  getNote(activity: Activity): string {
+    return this.notes.get(activity.id) ?? "";
+  }
+
+  /** Set the user's note for an activity, then save and update. */
+  setNote(activity: Activity, note: string): void {
+    if (note) {
+      this.notes.set(activity.id, note);
+    } else {
+      this.notes.delete(activity.id);
+    }
+    this.store.set("notes", Array.from(this.notes));
+    this.updateState();
+  }
+
   /** Star or unstar a class */
   toggleStarPEClass(cls: PEClass): void {
     if (this.starredPEClasses.has(cls.id)) {
@@ -677,6 +695,11 @@ export class State {
     const storedStarred = this.store.get("starredClasses");
     if (storedStarred) {
       this.starredClasses = new Set(storedStarred);
+    }
+    // Load notes from storage
+    const storedNotes = this.store.get("notes");
+    if (storedNotes) {
+      this.notes = new Map(storedNotes);
     }
   }
 }

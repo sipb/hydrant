@@ -1,11 +1,14 @@
 import { decode } from "html-entities";
 
 import { Flex, Heading, Link, Text, Button, Span } from "@chakra-ui/react";
+import { Textarea } from "@chakra-ui/react";
+import { Field } from "./ui/field";
 import { Tooltip } from "./ui/tooltip";
 import { LuExternalLink, LuBadgePlus, LuStar } from "react-icons/lu";
 import { ClassButtons, CustomActivityButtons } from "./ActivityButtons";
 import { ClassTypeSpan, PEFlagIcons } from "./Flags";
 
+import type { Activity } from "../lib/activity";
 import { CustomActivity } from "../lib/activity";
 import { Class, type Flags } from "../lib/class";
 import { linkClasses } from "../lib/utils";
@@ -236,6 +239,29 @@ function ClassBody(props: { cls: Class }) {
   );
 }
 
+/**
+ * A freeform notes field for an activity. Notes are stored per term, the same
+ * way starred classes are, so a note on a class shows in every schedule.
+ */
+function ActivityNotes(props: { activity: Activity }) {
+  const { activity } = props;
+  const { state } = useHydrantContext();
+
+  return (
+    <Field label="Notes" helperText="Saved for this term.">
+      <Textarea
+        aria-label={`Notes for ${activity.name}`}
+        value={state.getNote(activity)}
+        placeholder="e.g. why you picked this section, who recommended it"
+        rows={3}
+        onChange={(e) => {
+          state.setNote(activity, e.target.value);
+        }}
+      />
+    </Field>
+  );
+}
+
 /** Full class description, from title to URLs at the end. */
 function ClassDescription(props: { cls: Class }) {
   const { cls } = props;
@@ -279,6 +305,7 @@ function ClassDescription(props: { cls: Class }) {
       </Flex>
       <ClassButtons cls={cls} />
       <ClassBody cls={cls} />
+      <ActivityNotes activity={cls} />
     </Flex>
   );
 }
@@ -307,6 +334,7 @@ function CustomActivityDescription(props: { activity: CustomActivity }) {
           </Flex>
         ))}
       </Flex>
+      <ActivityNotes activity={activity} />
     </Flex>
   );
 }
@@ -415,6 +443,7 @@ function PEClassDescription(props: { cls: PEClass }) {
           </Link>
         ))}
       </Flex>
+      <ActivityNotes activity={cls} />
     </Flex>
   );
 }
