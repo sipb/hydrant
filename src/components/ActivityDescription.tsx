@@ -239,16 +239,13 @@ function ClassBody(props: { cls: Class }) {
   );
 }
 
-/**
- * A freeform notes field for an activity. Notes are stored per term, the same
- * way starred classes are, so a note on a class shows in every schedule.
- */
+/** Notes for an activity stored per term. */
 function ActivityNotes(props: { activity: Activity }) {
   const { activity } = props;
   const { state } = useHydrantContext();
 
   return (
-    <Field label="Notes" helperText="Saved for this term.">
+    <Field label="Notes">
       <Textarea
         aria-label={`Notes for ${activity.name}`}
         value={state.getNote(activity)}
