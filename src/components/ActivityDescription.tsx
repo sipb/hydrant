@@ -378,7 +378,15 @@ function PEClassDescription(props: { cls: PEClass }) {
             Begins {start}, ends {end}.
           </Span>
         </Text>
-        <Text>Schedule subject to change once online registration opens.</Text>
+        {quarter === 5 && (
+          <Text color="fg.warning">
+            All IAP courses are 60 minutes long and start at the time posted
+            (unless otherwise specified).
+          </Text>
+        )}
+        <Text color="fg.warning">
+          Schedule subject to change once online registration opens.
+        </Text>
       </Flex>
       <ClassButtons cls={cls} />
       <Flex direction="column" gap={2}>
