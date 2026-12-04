@@ -9,6 +9,8 @@ export interface TermStore {
 
 export interface GlobalStore {
   preferences: Preferences;
+  /** Notes as [activity ID, note] pairs */
+  notes: [string, string][];
 }
 
 /** Generic storage. */

@@ -69,6 +69,8 @@ export class State {
   private starredClasses = new Set<string>();
   /** Set of starred PE class numbers */
   private starredPEClasses = new Set<string>();
+  /** Map of activity ID to notes */
+  private notes = new Map<string, string>();
 
   /** React callback to update state. */
   callback: ((state: HydrantState) => void) | undefined;
@@ -378,6 +380,22 @@ export class State {
       .filter((cls): cls is Class => cls !== undefined);
   }
 
+  /** Get note for an activity */
+  getNote(activity: Activity): string {
+    return this.notes.get(activity.id) ?? "";
+  }
+
+  /** Set or clear note for an activity */
+  setNote(activity: Activity, note: string): void {
+    if (note) {
+      this.notes.set(activity.id, note);
+    } else {
+      this.notes.delete(activity.id);
+    }
+    this.store.globalSet("notes", Array.from(this.notes));
+    this.updateState();
+  }
+
   /** Star or unstar a class */
   toggleStarPEClass(cls: PEClass): void {
     if (this.starredPEClasses.has(cls.id)) {
@@ -677,6 +695,11 @@ export class State {
     const storedStarred = this.store.get("starredClasses");
     if (storedStarred) {
       this.starredClasses = new Set(storedStarred);
+    }
+    // Load notes from storage
+    const storedNotes = this.store.globalGet("notes");
+    if (storedNotes) {
+      this.notes = new Map(storedNotes);
     }
   }
 }
