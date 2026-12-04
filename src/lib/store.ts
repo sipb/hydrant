@@ -4,13 +4,13 @@ export interface TermStore {
   saves: Save[];
   /** Array of class numbers that are starred */
   starredClasses: string[];
-  /** Notes as [activity ID, note] pairs */
-  notes: [string, string][];
   [saveId: string]: unknown[];
 }
 
 export interface GlobalStore {
   preferences: Preferences;
+  /** Notes as [activity ID, note] pairs */
+  notes: [string, string][];
 }
 
 /** Generic storage. */

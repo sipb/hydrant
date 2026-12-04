@@ -392,7 +392,7 @@ export class State {
     } else {
       this.notes.delete(activity.id);
     }
-    this.store.set("notes", Array.from(this.notes));
+    this.store.globalSet("notes", Array.from(this.notes));
     this.updateState();
   }
 
@@ -697,7 +697,7 @@ export class State {
       this.starredClasses = new Set(storedStarred);
     }
     // Load notes from storage
-    const storedNotes = this.store.get("notes");
+    const storedNotes = this.store.globalGet("notes");
     if (storedNotes) {
       this.notes = new Map(storedNotes);
     }

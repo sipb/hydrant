@@ -1,15 +1,21 @@
 import { decode } from "html-entities";
 
-import { Flex, Heading, Link, Text, Button, Span } from "@chakra-ui/react";
-import { Textarea } from "@chakra-ui/react";
+import {
+  Flex,
+  Heading,
+  Link,
+  Text,
+  Button,
+  Span,
+  Textarea,
+} from "@chakra-ui/react";
 import { Field } from "./ui/field";
 import { Tooltip } from "./ui/tooltip";
 import { LuExternalLink, LuBadgePlus, LuStar } from "react-icons/lu";
 import { ClassButtons, CustomActivityButtons } from "./ActivityButtons";
 import { ClassTypeSpan, PEFlagIcons } from "./Flags";
 
-import type { Activity } from "../lib/activity";
-import { CustomActivity } from "../lib/activity";
+import { type Activity, CustomActivity } from "../lib/activity";
 import { Class, type Flags } from "../lib/class";
 import { linkClasses } from "../lib/utils";
 import { useHydrantContext } from "../lib/hydrant";
@@ -239,7 +245,7 @@ function ClassBody(props: { cls: Class }) {
   );
 }
 
-/** Notes for an activity stored per term. */
+/** Notes for an activity, kept across terms. */
 function ActivityNotes(props: { activity: Activity }) {
   const { activity } = props;
   const { state } = useHydrantContext();

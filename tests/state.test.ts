@@ -204,10 +204,10 @@ function makeStateWithNotes(
   (state as unknown as { notes: Map<string, string> }).notes = notes;
   (
     state as unknown as {
-      store: { set: (key: string, value: unknown) => void };
+      store: { globalSet: (key: string, value: unknown) => void };
     }
   ).store = {
-    set: (key, value) => {
+    globalSet: (key, value) => {
       writes.push({ key, value });
     },
   };
