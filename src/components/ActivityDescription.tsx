@@ -1,4 +1,5 @@
 import { decode } from "html-entities";
+import { useState } from "react";
 
 import {
   Flex,
@@ -247,17 +248,23 @@ function ClassBody(props: { cls: Class }) {
 
 /** Notes for an activity, kept across terms. */
 function ActivityNotes(props: { activity: Activity }) {
+  return <ActivityNotesField key={props.activity.id} {...props} />;
+}
+
+function ActivityNotesField(props: { activity: Activity }) {
   const { activity } = props;
   const { state } = useHydrantContext();
+  const [note, setNote] = useState(() => state.getNote(activity));
 
   return (
     <Field label="Notes">
       <Textarea
         aria-label={`Notes for ${activity.name}`}
-        value={state.getNote(activity)}
+        value={note}
         placeholder="e.g. why you picked this section, who recommended it"
         rows={3}
         onChange={(e) => {
+          setNote(e.target.value);
           state.setNote(activity, e.target.value);
         }}
       />

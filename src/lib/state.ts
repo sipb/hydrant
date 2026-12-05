@@ -146,7 +146,7 @@ export class State {
   /** Set the current activity being viewed. */
   setViewedActivity(activity: Activity | undefined): void {
     this.viewedActivity = activity;
-    this.updateState();
+    this.updateState(false);
   }
 
   /** @returns True if activity is one of the currently selected activities. */
@@ -164,8 +164,11 @@ export class State {
    */
   addActivity(activity?: Activity): void {
     const toAdd = activity ?? new CustomActivity(this.colorScheme);
-    this.setViewedActivity(toAdd);
-    if (this.isSelectedActivity(toAdd)) return;
+    this.viewedActivity = toAdd;
+    if (this.isSelectedActivity(toAdd)) {
+      this.updateState(false);
+      return;
+    }
     if (toAdd instanceof Class) {
       this.selectedClasses.push(toAdd);
     }
@@ -193,7 +196,7 @@ export class State {
       this.selectedCustomActivities = this.selectedCustomActivities.filter(
         (activity_) => activity_.id !== activity.id,
       );
-      this.setViewedActivity(undefined);
+      this.viewedActivity = undefined;
     }
     this.updateActivities();
   }
@@ -303,12 +306,12 @@ export class State {
    * Change the current section of each class to match this.options[index].
    * If index does not exist, change it to this.options[0].
    */
-  selectOption(index?: number): void {
+  selectOption(index?: number, save = true): void {
     this.selectedOption = this.options[index ?? 0] ? (index ?? 0) : 0;
     for (const sec of this.options[this.selectedOption]) {
       sec.secs.selected = sec;
     }
-    this.updateState(false);
+    this.updateState(save);
   }
 
   /**
@@ -325,9 +328,9 @@ export class State {
     );
     this.options = result.options;
     this.conflicts = result.conflicts;
-    this.selectOption();
+    this.selectOption(undefined, false);
     this.fitsScheduleCallback?.();
-    if (save) this.storeSave(this.saveId);
+    if (save) this.storeSave(this.saveId, false);
   }
 
   /**
@@ -354,6 +357,7 @@ export class State {
   setPreferences(preferences: Preferences, save = true): void {
     this.preferences = preferences;
     chooseColors(this.selectedActivities, this.colorScheme);
+    // custom activities store their new colors
     this.updateState(save);
   }
 
@@ -365,7 +369,7 @@ export class State {
       this.starredClasses.add(cls.id);
     }
     this.store.set("starredClasses", Array.from(this.starredClasses));
-    this.updateState();
+    this.updateState(false);
   }
 
   /** Check if a class is starred */
@@ -393,7 +397,6 @@ export class State {
       this.notes.delete(activity.id);
     }
     this.store.globalSet("notes", Array.from(this.notes));
-    this.updateState();
   }
 
   /** Star or unstar a class */
@@ -404,7 +407,7 @@ export class State {
       this.starredPEClasses.add(cls.id);
     }
     this.store.set("starredPEClasses", Array.from(this.starredPEClasses));
-    this.updateState();
+    this.updateState(false);
   }
 
   /** Check if a class is starred */
@@ -434,7 +437,7 @@ export class State {
     this.preferences.showBanner = show;
     this.preferences.showBannerChanged =
       Temporal.Now.instant().epochMilliseconds;
-    this.updateState();
+    this.storeSave();
   }
 
   /** Set of quarters that PE classes are offered in */
@@ -554,7 +557,6 @@ export class State {
         this.selectedCustomActivities.push(customActivity);
       }
     }
-    this.selectedOption = selectedOption ?? 0;
     for (const deflated of peClasses ?? []) {
       // also look up Q3 for backwards compatibility
       const cls =
@@ -578,6 +580,7 @@ export class State {
     }
     this.saveId = "";
     this.updateActivities(false);
+    this.selectOption(selectedOption, false);
   }
 
   /** Attempt to load from a slot. Return whether it succeeds. */
@@ -653,7 +656,7 @@ export class State {
       ...this.preferences,
       defaultScheduleId: id,
     };
-    this.updateState();
+    this.storeSave();
   }
 
   /** Get the current default schedule id */
