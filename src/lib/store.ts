@@ -4,6 +4,8 @@ export interface TermStore {
   saves: Save[];
   /** Array of class numbers that are starred */
   starredClasses: string[];
+  /** Array of PE class ids that are starred */
+  starredPEClasses: string[];
   [saveId: string]: unknown[];
 }
 

@@ -22,6 +22,10 @@ import type { HydrantState, Preferences, Save } from "./schema";
 import { BANNER_LAST_CHANGED, DEFAULT_PREFERENCES } from "./schema";
 import { PEClass } from "./pe";
 
+/** Store keys (store.ts) for different types of starred items. */
+const STAR_KEYS = ["starredClasses", "starredPEClasses"] as const;
+type StarKey = (typeof STAR_KEYS)[number];
+
 /**
  * Global State object. Maintains global program state (selected classes,
  * schedule options selected, activities, etc.).
@@ -65,10 +69,11 @@ export class State {
   private saves: Save[] = [];
   /** Current preferences. */
   private preferences: Preferences = DEFAULT_PREFERENCES;
-  /** Set of starred class numbers */
-  private starredClasses = new Set<string>();
-  /** Set of starred PE class numbers */
-  private starredPEClasses = new Set<string>();
+  /** Sets of starred class and PE class id */
+  private starred: Record<StarKey, Set<string>> = {
+    starredClasses: new Set(),
+    starredPEClasses: new Set(),
+  };
   /** Map of activity ID to notes */
   private notes = new Map<string, string>();
 
@@ -184,18 +189,15 @@ export class State {
   /** Remove an activity and update. */
   removeActivity(activity: Activity): void {
     if (!this.isSelectedActivity(activity)) return;
+    const without = <T extends Activity>(list: T[]) =>
+      list.filter((activity_) => activity_.id !== activity.id);
+
     if (activity instanceof Class) {
-      this.selectedClasses = this.selectedClasses.filter(
-        (activity_) => activity_.id !== activity.id,
-      );
+      this.selectedClasses = without(this.selectedClasses);
     } else if (activity instanceof PEClass) {
-      this.selectedPEClasses = this.selectedPEClasses.filter(
-        (activity_) => activity_.id !== activity.id,
-      );
+      this.selectedPEClasses = without(this.selectedPEClasses);
     } else {
-      this.selectedCustomActivities = this.selectedCustomActivities.filter(
-        (activity_) => activity_.id !== activity.id,
-      );
+      this.selectedCustomActivities = without(this.selectedCustomActivities);
       this.viewedActivity = undefined;
     }
     this.updateActivities();
@@ -227,14 +229,19 @@ export class State {
   //========================================================================
   // CustomActivity handlers
 
-  /** Rename a given non-activity. */
-  renameCustomActivity(customActivity: CustomActivity, name: string): void {
-    const customActivity_ = this.selectedCustomActivities.find(
+  /** Find a custom activity with the same id, if any. */
+  private findCustomActivity(
+    customActivity: CustomActivity,
+  ): CustomActivity | undefined {
+    return this.selectedCustomActivities.find(
       (customActivity_) => customActivity_.id === customActivity.id,
     );
+  }
 
+  /** Rename a given non-activity. */
+  renameCustomActivity(customActivity: CustomActivity, name: string): void {
+    const customActivity_ = this.findCustomActivity(customActivity);
     if (!customActivity_) return;
-
     customActivity_.name = name;
     this.updateState();
   }
@@ -244,12 +251,8 @@ export class State {
     customActivity: CustomActivity,
     room: string | undefined,
   ): void {
-    const customActivity_ = this.selectedCustomActivities.find(
-      (customActivity_) => customActivity_.id === customActivity.id,
-    );
-
+    const customActivity_ = this.findCustomActivity(customActivity);
     if (!customActivity_) return;
-
     customActivity_.room = room;
     this.updateState();
   }
@@ -361,25 +364,27 @@ export class State {
     this.updateState(save);
   }
 
+  /** Star or unstar an id in the given starred set. */
+  private toggleStar(key: StarKey, id: string): void {
+    const set = this.starred[key];
+    if (!set.delete(id)) set.add(id);
+    this.store.set(key, Array.from(set));
+    this.updateState(false);
+  }
+
   /** Star or unstar a class */
   toggleStarClass(cls: Class): void {
-    if (this.starredClasses.has(cls.id)) {
-      this.starredClasses.delete(cls.id);
-    } else {
-      this.starredClasses.add(cls.id);
-    }
-    this.store.set("starredClasses", Array.from(this.starredClasses));
-    this.updateState(false);
+    this.toggleStar("starredClasses", cls.id);
   }
 
   /** Check if a class is starred */
   isClassStarred(cls: Class): boolean {
-    return this.starredClasses.has(cls.id);
+    return this.starred.starredClasses.has(cls.id);
   }
 
   /** Get all starred classes */
   getStarredClasses(): Class[] {
-    return Array.from(this.starredClasses)
+    return Array.from(this.starred.starredClasses)
       .map((id) => this.classes.get(id))
       .filter((cls): cls is Class => cls !== undefined);
   }
@@ -399,30 +404,26 @@ export class State {
     this.store.globalSet("notes", Array.from(this.notes));
   }
 
-  /** Star or unstar a class */
+  /** Star or unstar a PE class */
   toggleStarPEClass(cls: PEClass): void {
-    if (this.starredPEClasses.has(cls.id)) {
-      this.starredPEClasses.delete(cls.id);
-    } else {
-      this.starredPEClasses.add(cls.id);
-    }
-    this.store.set("starredPEClasses", Array.from(this.starredPEClasses));
-    this.updateState(false);
+    this.toggleStar("starredPEClasses", cls.id);
   }
 
-  /** Check if a class is starred */
+  /** Check if a PE class is starred */
   isPEClassStarred(cls: PEClass): boolean {
-    return this.starredPEClasses.has(cls.id);
+    return this.starred.starredPEClasses.has(cls.id);
   }
 
-  /** Get all starred classes */
+  /** Get all starred PE classes */
   getStarredPEClasses(): PEClass[] {
-    return (
-      Array.from(this.starredPEClasses)
-        // also look up Q3 for backwards compatibility
-        .map((id) => this.peClasses.get(id) ?? this.peClasses.get(`Q3.${id}`))
-        .filter((cls): cls is PEClass => cls !== undefined)
-    );
+    return Array.from(this.starred.starredPEClasses)
+      .map((id) => this.getPEClass(id))
+      .filter((cls): cls is PEClass => cls !== undefined);
+  }
+
+  /** Look up a PE class (trying Q3 for backwards compatibility). */
+  private getPEClass(id: string): PEClass | undefined {
+    return this.peClasses.get(id) ?? this.peClasses.get(`Q3.${id}`);
   }
 
   get showBanner(): boolean {
@@ -533,23 +534,9 @@ export class State {
       number | undefined,
       (string | number | string[])[][] | undefined, // undefined for backwards compatability
     ];
-    for (const deflated of classes) {
-      const cls =
-        typeof deflated === "string"
-          ? this.classes.get(deflated)
-          : this.classes.get((deflated as string[])[0]);
-      // if we can't find the class, add it to unknownSubjects so we can show a warning
-      if (!cls) {
-        const subject =
-          typeof deflated === "string" ? deflated : (deflated as string[])[0];
-
-        this.unknownSubjects.add(subject);
-        continue;
-      }
-
-      cls.inflate(deflated);
-      this.selectedClasses.push(cls);
-    }
+    this.selectedClasses = this.inflateClasses(classes, (id) =>
+      this.classes.get(id),
+    );
     if (customActivities) {
       for (const deflated of customActivities) {
         const customActivity = new CustomActivity(this.colorScheme);
@@ -557,30 +544,32 @@ export class State {
         this.selectedCustomActivities.push(customActivity);
       }
     }
-    for (const deflated of peClasses ?? []) {
-      // also look up Q3 for backwards compatibility
-      const cls =
-        typeof deflated === "string"
-          ? (this.peClasses.get(deflated) ??
-            // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-            this.peClasses.get(`Q3.${deflated}`))
-          : (this.peClasses.get((deflated as string[])[0]) ??
-            this.peClasses.get(`Q3.${(deflated as string[])[0]}`));
-      // if we can't find the class, add it to unknownSubjects so we can show a warning
-      if (!cls) {
-        const subject =
-          typeof deflated === "string" ? deflated : (deflated as string[])[0];
-
-        this.unknownSubjects.add(subject);
-        continue;
-      }
-
-      cls.inflate(deflated);
-      this.selectedPEClasses.push(cls);
-    }
+    this.selectedPEClasses = this.inflateClasses(peClasses ?? [], (id) =>
+      this.getPEClass(id),
+    );
     this.saveId = "";
     this.updateActivities(false);
     this.selectOption(selectedOption, false);
+  }
+
+  /** Inflate deflated classes or PE classes via id. */
+  private inflateClasses<T extends Class | PEClass>(
+    deflated: (string | number | string[])[][],
+    lookup: (id: string) => T | undefined,
+  ): T[] {
+    const result: T[] = [];
+    for (const item of deflated) {
+      // old saves stored a bare id instead of an array
+      const id = typeof item === "string" ? item : (item as string[])[0];
+      const cls = lookup(id);
+      if (!cls) {
+        this.unknownSubjects.add(id);
+        continue;
+      }
+      cls.inflate(item);
+      result.push(cls);
+    }
+    return result;
   }
 
   /** Attempt to load from a slot. Return whether it succeeds. */
@@ -694,10 +683,10 @@ export class State {
         this.loadSave(this.saves[0].id);
       }
     }
-    // Load starred classes from storage
-    const storedStarred = this.store.get("starredClasses");
-    if (storedStarred) {
-      this.starredClasses = new Set(storedStarred);
+    // Load starred items from storage
+    for (const key of STAR_KEYS) {
+      const stored = this.store.get(key);
+      if (stored) this.starred[key] = new Set(stored);
     }
     // Load notes from storage
     const storedNotes = this.store.globalGet("notes");
