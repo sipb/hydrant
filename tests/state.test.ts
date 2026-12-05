@@ -124,8 +124,10 @@ function makeStateWithStarredClasses(
   classes: Class[],
 ): State {
   const state = Object.create(State.prototype) as State;
-  (state as unknown as { starredClasses: Set<string> }).starredClasses =
-    starredClasses;
+  (state as unknown as { starred: Record<string, Set<string>> }).starred = {
+    starredClasses,
+    starredPEClasses: new Set(),
+  };
   (state as unknown as { store: { set: () => void } }).store = {
     set: () => undefined,
   };
