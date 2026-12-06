@@ -1,13 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useId } from "react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
-import {
-  LuPlus,
-  LuMinus,
-  LuSearch,
-  LuStar,
-  LuBadgePlus,
-  LuX,
-} from "react-icons/lu";
 
 import {
   Badge,
@@ -21,6 +13,18 @@ import {
   Span,
   useBreakpointValue,
 } from "@chakra-ui/react";
+import { LabelledButton } from "./ui/button";
+import { Tooltip } from "./ui/tooltip";
+
+import {
+  LuPlus,
+  LuMinus,
+  LuSearch,
+  LuStar,
+  LuBadgePlus,
+  LuX,
+} from "react-icons/lu";
+
 import type { IRowNode, ColDef } from "ag-grid-community";
 import type { CustomCellRendererProps } from "ag-grid-react";
 import { AgGridReact } from "ag-grid-react";
@@ -39,8 +43,6 @@ import {
 } from "../lib/table";
 import { classNumberMatch, classSort, simplifyString } from "../lib/utils";
 import { FlagImage } from "./Flags";
-import { LabelledButton } from "./ui/button";
-import { Tooltip } from "./ui/tooltip";
 
 import styles from "./ClassTable.module.css";
 

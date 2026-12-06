@@ -1,6 +1,9 @@
 import type { IconType } from "react-icons";
 import { LuLaptop, LuSkull, LuWandSparkles, LuWaves } from "react-icons/lu";
 
+import type { Flags } from "./class";
+import type { PEFlags } from "./pe";
+
 import bioImg from "../assets/bio.gif";
 import calc1Img from "../assets/calc1.gif";
 import calc2Img from "../assets/calc2.gif";
@@ -24,8 +27,6 @@ import restImg from "../assets/rest.gif";
 import springImg from "../assets/spring.gif";
 import summerImg from "../assets/summer.gif";
 import underImg from "../assets/under.gif";
-import type { Flags } from "./class";
-import type { PEFlags } from "./pe";
 
 /** Flag images that need inverting in dark mode. */
 export const DARK_IMAGES: (keyof Flags)[] = [

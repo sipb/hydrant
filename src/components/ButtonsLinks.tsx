@@ -1,18 +1,20 @@
 import { useState } from "react";
+import { Link as RouterLink } from "react-router";
+
+import { Button, ButtonGroup, Image, Link, Text } from "@chakra-ui/react";
+import { Tooltip } from "./ui/tooltip";
+
 import {
   LuMessagesSquare,
   LuClipboardCopy,
   LuCalendarArrowDown,
 } from "react-icons/lu";
-import { Link as RouterLink } from "react-router";
 
-import { Button, ButtonGroup, Image, Link, Text } from "@chakra-ui/react";
-
-import sipbLogo from "../assets/simple-fuzzball.png";
 import { Class } from "../lib/class";
 import { useICSExport } from "../lib/gapi";
 import { useHydrantContext } from "../lib/hydrant";
-import { Tooltip } from "./ui/tooltip";
+
+import sipbLogo from "../assets/simple-fuzzball.png";
 
 export function ExportCalendar() {
   const [isExporting, setIsExporting] = useState(false);

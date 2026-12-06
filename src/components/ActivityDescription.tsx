@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { LuExternalLink, LuBadgePlus, LuStar } from "react-icons/lu";
 
 import {
   Flex,
@@ -10,6 +9,11 @@ import {
   Span,
   Textarea,
 } from "@chakra-ui/react";
+import { Field } from "./ui/field";
+import { Tooltip } from "./ui/tooltip";
+
+import { LuExternalLink, LuBadgePlus, LuStar } from "react-icons/lu";
+
 import { decode } from "html-entities";
 
 import type { Activity } from "../lib/activity";
@@ -21,8 +25,6 @@ import { PEClass } from "../lib/pe";
 import { linkClasses } from "../lib/utils";
 import { ClassButtons, CustomActivityButtons } from "./ActivityButtons";
 import { ClassTypeSpan, PEFlagIcons } from "./Flags";
-import { Field } from "./ui/field";
-import { Tooltip } from "./ui/tooltip";
 
 /** Header for class description; contains flags and units. */
 function ClassTypes(props: { cls: Class }) {

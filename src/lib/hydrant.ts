@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 import { useColorMode } from "../components/ui/color-mode";
+
 import type { TermInfo } from "./dates";
 import type { RawClass, RawPEClass, BuildingInfo } from "./raw";
 import type { HydrantState } from "./schema";

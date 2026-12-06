@@ -1,8 +1,9 @@
 import { useState } from "react";
-import type { IconType } from "react-icons/lib";
-import { LuGraduationCap, LuDumbbell } from "react-icons/lu";
 
 import { Tabs } from "@chakra-ui/react";
+
+import type { IconType } from "react-icons/lib";
+import { LuGraduationCap, LuDumbbell } from "react-icons/lu";
 
 import { useHydrantContext } from "../lib/hydrant";
 import { ClassType } from "../lib/schema";

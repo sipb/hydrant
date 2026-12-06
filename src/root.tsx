@@ -8,10 +8,11 @@ import {
 } from "react-router";
 
 import { Flex, Spinner, Text, Stack, Code, Link } from "@chakra-ui/react";
+import { Provider } from "./components/ui/provider";
+
 import { withEmotionCache } from "@emotion/react";
 
 import type { Route } from "./+types/root";
-import { Provider } from "./components/ui/provider";
 import { useInjectStyles } from "./emotion/emotion-client";
 import "temporal-polyfill/global";
 

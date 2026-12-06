@@ -16,6 +16,8 @@ import {
   SkipNavContent,
   SkipNavLink,
 } from "@chakra-ui/react";
+import { Alert } from "../components/ui/alert";
+
 import { Theme as ChakraUITheme } from "@rjsf/chakra-ui";
 import { withTheme } from "@rjsf/core";
 import type { CustomValidator, RJSFSchema, UiSchema } from "@rjsf/utils";
@@ -27,9 +29,9 @@ import {
   additionalProperties,
   definitions,
 } from "../../scrapers/overrides.toml.d/override-schema.json";
-import logo from "../assets/logo.svg";
-import { Alert } from "../components/ui/alert";
 import type { Route } from "./+types/overrides.($prefillId)";
+
+import logo from "../assets/logo.svg";
 
 type FormData = Record<string, unknown>[];
 

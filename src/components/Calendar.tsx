@@ -8,6 +8,8 @@ import {
   Text,
   VisuallyHidden,
 } from "@chakra-ui/react";
+import { Tooltip } from "./ui/tooltip";
+
 import type { EventDisplayInfo, EventApi } from "@fullcalendar/react";
 import FullCalendar from "@fullcalendar/react";
 import interactionPlugin from "@fullcalendar/react/interaction";
@@ -18,7 +20,6 @@ import { CustomActivity, isActivity, Timeslot } from "../lib/activity";
 import { Slot } from "../lib/dates";
 import { useHydrantContext } from "../lib/hydrant";
 import { ScheduleOption } from "./ScheduleOption";
-import { Tooltip } from "./ui/tooltip";
 
 import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/monarch/theme.css";

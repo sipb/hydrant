@@ -1,7 +1,7 @@
-import { LuPlus } from "react-icons/lu";
-
 import type { ButtonProps } from "@chakra-ui/react";
 import { Flex, Text, Button, ButtonGroup } from "@chakra-ui/react";
+
+import { LuPlus } from "react-icons/lu";
 
 import type { Activity } from "../lib/activity";
 import { Class } from "../lib/class";

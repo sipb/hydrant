@@ -1,15 +1,15 @@
-import type { IconType } from "react-icons";
-import { LuCalendarRange } from "react-icons/lu";
-
 import type { ImageProps } from "@chakra-ui/react";
 import { Flex, Image, Span, VisuallyHidden } from "@chakra-ui/react";
+import { useColorModeValue } from "./ui/color-mode";
+import { Tooltip } from "./ui/tooltip";
+
+import type { IconType } from "react-icons";
+import { LuCalendarRange } from "react-icons/lu";
 
 import type { Flags } from "../lib/class";
 import { DARK_IMAGES, PE_ICON_FLAGS, getFlagImg } from "../lib/flags";
 import { useHydrantContext } from "../lib/hydrant";
 import type { PEClass } from "../lib/pe";
-import { useColorModeValue } from "./ui/color-mode";
-import { Tooltip } from "./ui/tooltip";
 
 /** Image for an academic flag, inverted in dark mode where needed. */
 export function FlagImage(props: { flag: keyof Flags } & ImageProps) {

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { Dispatch, SetStateAction, SubmitEventHandler } from "react";
-import { LuCheck as CheckIcon, LuX as CloseIcon } from "react-icons/lu";
 
 import type { ButtonProps } from "@chakra-ui/react";
 import {
@@ -19,6 +18,12 @@ import {
   createListCollection,
   parseColor,
 } from "@chakra-ui/react";
+import { Checkbox } from "./ui/checkbox";
+import { ColorPickerInput } from "./ui/colorpicker-input";
+import { Field } from "./ui/field";
+import { Radio, RadioGroup } from "./ui/radio";
+
+import { LuCheck as CheckIcon, LuX as CloseIcon } from "react-icons/lu";
 
 import type {
   Activity,
@@ -32,10 +37,6 @@ import { Slot, TIMESLOT_STRINGS, WEEKDAY_STRINGS } from "../lib/dates";
 import { useHydrantContext } from "../lib/hydrant";
 import type { PEClass } from "../lib/pe";
 import { PESection } from "../lib/pe";
-import { Checkbox } from "./ui/checkbox";
-import { ColorPickerInput } from "./ui/colorpicker-input";
-import { Field } from "./ui/field";
-import { Radio, RadioGroup } from "./ui/radio";
 
 interface ToggleButtonProps extends ButtonProps {
   active: boolean;

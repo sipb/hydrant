@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
-import { LuStar } from "react-icons/lu";
 
 import {
   Box,
@@ -10,6 +9,10 @@ import {
   Span,
   useBreakpointValue,
 } from "@chakra-ui/react";
+import { LabelledButton } from "./ui/button";
+
+import { LuStar } from "react-icons/lu";
+
 import type { IRowNode, ColDef } from "ag-grid-community";
 import type { CustomCellRendererProps } from "ag-grid-react";
 import { AgGridReact } from "ag-grid-react";
@@ -28,7 +31,6 @@ import {
 import { classNumberMatch, classSort, simplifyString } from "../lib/utils";
 import { ClassSearchInput } from "./ClassTable";
 import { PEFlagIcons } from "./Flags";
-import { LabelledButton } from "./ui/button";
 
 import styles from "./ClassTable.module.css";
 

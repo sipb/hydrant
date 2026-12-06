@@ -11,8 +11,9 @@ import {
   Portal,
 } from "@chakra-ui/react";
 
-import fuzzAndAnt from "../assets/fuzzAndAnt.png";
 import { useHydrantContext } from "../lib/hydrant";
+
+import fuzzAndAnt from "../assets/fuzzAndAnt.png";
 
 function AboutDialog() {
   const [visible, setVisible] = useState(false);

@@ -8,11 +8,38 @@ export default defineConfig({
     customGroups: [
       {
         groupName: "react-libs",
-        elementNamePattern: ["react", "react/**", "react-*", "react-*/**"],
+        elementNamePattern: [
+          "react",
+          "react/**",
+          "react-dom",
+          "react-dom/**",
+          "react-router",
+          "react-router/**",
+        ],
+      },
+      {
+        groupName: "ui",
+        elementNamePattern: ["@chakra-ui/**"],
+      },
+      {
+        groupName: "ui-local",
+        elementNamePattern: ["**/components/ui/**", "./ui/**"],
+      },
+      {
+        groupName: "icons",
+        elementNamePattern: ["react-icons", "react-icons/**"],
+      },
+      {
+        groupName: "assets",
+        elementNamePattern: ["**/assets/**"],
       },
     ],
     groups: [
       "react-libs",
+      "ui",
+      { newlinesBetween: false },
+      "ui-local",
+      "icons",
       ["type-builtin", "type-external", "value-builtin", "value-external"],
       [
         "type-parent",
@@ -22,6 +49,7 @@ export default defineConfig({
         "value-sibling",
         "value-index",
       ],
+      "assets",
       "style",
       "unknown",
     ],

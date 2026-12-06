@@ -1,10 +1,12 @@
 "use client";
 
 import { forwardRef } from "react";
-import { LuMoon, LuSun } from "react-icons/lu";
 
 import type { IconButtonProps, SpanProps } from "@chakra-ui/react";
 import { ClientOnly, IconButton, Skeleton, Span } from "@chakra-ui/react";
+
+import { LuMoon, LuSun } from "react-icons/lu";
+
 import { ThemeProvider, useTheme, type ThemeProviderProps } from "next-themes";
 
 export type ColorModeProviderProps = ThemeProviderProps;
