@@ -5,7 +5,7 @@ export interface TermStore {
   saves: Save[];
   /** Array of class numbers that are starred */
   starredClasses: string[];
-  /** Array of PE class numbers that are starred */
+  /** Array of PE class ids that are starred */
   starredPEClasses: string[];
   /** Array of program states that are saved */
   [saveId: string]: Save[] | string[] | DeflatedProgramState;
@@ -13,6 +13,8 @@ export interface TermStore {
 
 export interface GlobalStore {
   preferences: Preferences;
+  /** Notes as [activity ID, note] pairs */
+  notes: [string, string][];
 }
 
 /** Generic storage. */

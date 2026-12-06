@@ -7,6 +7,7 @@ import {
   toFullUrl,
   Slot,
   Term,
+  unitsToWeeklyHours,
 } from "../src/lib/dates";
 
 import "temporal-polyfill/global";
@@ -805,4 +806,13 @@ describe("toFullUrl", () => {
     expect(window.location.href).toBe(myUrl);
     expect(toFullUrl("lorem", "ipsum")).toBe("https://example.com/?t=lorem");
   });
+});
+
+test.each([
+  [12, "f", undefined, 12],
+  [12, "s", 2, 24],
+  [6, "i", undefined, 21],
+  [9, "m", undefined, 12.6],
+] as const)("unitsToWeeklyHours(%i, %s, %s)", (units, sem, half, expected) => {
+  expect(unitsToWeeklyHours(units, sem, half)).toBeCloseTo(expected);
 });

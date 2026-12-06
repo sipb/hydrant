@@ -125,7 +125,10 @@ function makeStateWithStarredClasses(
   classes: Class[],
 ): State {
   const state = Object.create(State.prototype);
-  state.starredClasses = starredClasses;
+  state.starred = {
+    starredClasses,
+    starredPEClasses: new Set(),
+  };
   state.store = { set: () => undefined };
   state.updateState = () => undefined;
   state.classes = new Map(classes.map((cls) => [cls.number, cls]));
@@ -182,5 +185,109 @@ describe("State.getStarredClasses", () => {
       cls2,
     ]);
     expect(state.getStarredClasses()).toStrictEqual([cls1, cls2]);
+  });
+});
+
+interface StoreWrite {
+  key: string;
+  value: [string, string][];
+}
+
+function makeStateWithNotes(
+  notes: Map<string, string>,
+  classes: Class[],
+  writes: StoreWrite[] = [],
+): State {
+  const state = Object.create(State.prototype);
+  state.notes = notes;
+  state.store = {
+    globalSet: (key: string, value: [string, string][]) => {
+      writes.push({ key, value });
+    },
+  };
+  state.updateState = () => undefined;
+  state.classes = new Map(classes.map((cls) => [cls.number, cls]));
+  return state;
+}
+
+describe("State.getNote", () => {
+  test("activity with no note", () => {
+    const cls = makeClass("6.031", false);
+    const state = makeStateWithNotes(new Map(), [cls]);
+    expect(state.getNote(cls)).toStrictEqual("");
+  });
+
+  test("activity with a note", () => {
+    const cls = makeClass("6.031", false);
+    const state = makeStateWithNotes(new Map([["6.031", "ipsum"]]), [cls]);
+    expect(state.getNote(cls)).toStrictEqual("ipsum");
+  });
+});
+
+describe("State.setNote", () => {
+  test("setting a note", () => {
+    const cls = makeClass("6.031", false);
+    const state = makeStateWithNotes(new Map(), [cls]);
+    state.setNote(cls, "ipsum");
+    expect(state.getNote(cls)).toStrictEqual("ipsum");
+  });
+
+  test("overwriting a note", () => {
+    const cls = makeClass("6.031", false);
+    const state = makeStateWithNotes(new Map([["6.031", "ipsum"]]), [cls]);
+    state.setNote(cls, "dolor");
+    expect(state.getNote(cls)).toStrictEqual("dolor");
+  });
+
+  test("clearing a note", () => {
+    const cls = makeClass("6.031", false);
+    const writes: StoreWrite[] = [];
+    const state = makeStateWithNotes(
+      new Map([["6.031", "ipsum"]]),
+      [cls],
+      writes,
+    );
+    state.setNote(cls, "");
+    expect(state.getNote(cls)).toStrictEqual("");
+    expect(writes).toStrictEqual([{ key: "notes", value: [] }]);
+  });
+
+  test("notes on two activities", () => {
+    const cls1 = makeClass("6.031", false);
+    const cls2 = makeClass("18.06", false);
+    const state = makeStateWithNotes(new Map(), [cls1, cls2]);
+    state.setNote(cls1, "ipsum");
+    state.setNote(cls2, "dolor");
+    expect(state.getNote(cls1)).toStrictEqual("ipsum");
+    expect(state.getNote(cls2)).toStrictEqual("dolor");
+  });
+
+  test("write notes to the store", () => {
+    const cls1 = makeClass("6.031", false);
+    const cls2 = makeClass("18.06", false);
+    const writes: StoreWrite[] = [];
+    const state = makeStateWithNotes(new Map(), [cls1, cls2], writes);
+    state.setNote(cls1, "ipsum");
+    state.setNote(cls2, "dolor");
+    expect(writes).toStrictEqual([
+      { key: "notes", value: [["6.031", "ipsum"]] },
+      {
+        key: "notes",
+        value: [
+          ["6.031", "ipsum"],
+          ["18.06", "dolor"],
+        ],
+      },
+    ]);
+  });
+
+  test("stored notes load back", () => {
+    const cls = makeClass("6.031", false);
+    const writes: StoreWrite[] = [];
+    const state = makeStateWithNotes(new Map(), [cls], writes);
+    state.setNote(cls, "ipsum");
+    const stored = writes.at(-1)?.value;
+    const reloaded = makeStateWithNotes(new Map(stored), [cls]);
+    expect(reloaded.getNote(cls)).toStrictEqual("ipsum");
   });
 });

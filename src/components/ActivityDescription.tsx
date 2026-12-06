@@ -1,14 +1,25 @@
-import { Flex, Heading, Link, Text, Button, Span } from "@chakra-ui/react";
+import { useState } from "react";
+
+import {
+  Flex,
+  Heading,
+  Link,
+  Text,
+  Button,
+  Span,
+  Textarea,
+} from "@chakra-ui/react";
 import { decode } from "html-entities";
 import { LuExternalLink, LuBadgePlus, LuStar } from "react-icons/lu";
 
-import { CustomActivity } from "../lib/activity";
+import { type Activity, CustomActivity } from "../lib/activity";
 import { Class, type Flags } from "../lib/class";
 import { useHydrantContext } from "../lib/hydrant";
 import { PEClass } from "../lib/pe";
 import { linkClasses } from "../lib/utils";
 import { ClassButtons, CustomActivityButtons } from "./ActivityButtons";
 import { ClassTypeSpan, PEFlagIcons } from "./Flags";
+import { Field } from "./ui/field";
 import { Tooltip } from "./ui/tooltip";
 
 /** Header for class description; contains flags and units. */
@@ -235,6 +246,32 @@ function ClassBody(props: { cls: Class }) {
   );
 }
 
+/** Notes for an activity, kept across terms. */
+function ActivityNotes(props: { activity: Activity }) {
+  return <ActivityNotesField key={props.activity.id} {...props} />;
+}
+
+function ActivityNotesField(props: { activity: Activity }) {
+  const { activity } = props;
+  const { state } = useHydrantContext();
+  const [note, setNote] = useState(() => state.getNote(activity));
+
+  return (
+    <Field label="Notes">
+      <Textarea
+        aria-label={`Notes for ${activity.name}`}
+        value={note}
+        placeholder="e.g. why you picked this section, who recommended it"
+        rows={3}
+        onChange={(e) => {
+          setNote(e.target.value);
+          state.setNote(activity, e.target.value);
+        }}
+      />
+    </Field>
+  );
+}
+
 /** Full class description, from title to URLs at the end. */
 function ClassDescription(props: { cls: Class }) {
   const { cls } = props;
@@ -278,6 +315,7 @@ function ClassDescription(props: { cls: Class }) {
       </Flex>
       <ClassButtons cls={cls} />
       <ClassBody cls={cls} />
+      <ActivityNotes activity={cls} />
     </Flex>
   );
 }
@@ -306,6 +344,7 @@ function CustomActivityDescription(props: { activity: CustomActivity }) {
           </Flex>
         ))}
       </Flex>
+      <ActivityNotes activity={activity} />
     </Flex>
   );
 }
@@ -377,7 +416,15 @@ function PEClassDescription(props: { cls: PEClass }) {
             Begins {start}, ends {end}.
           </Span>
         </Text>
-        <Text>Schedule subject to change once online registration opens.</Text>
+        {quarter === 5 && (
+          <Text color="fg.warning">
+            All IAP courses are 60 minutes long and start at the time posted
+            (unless otherwise specified).
+          </Text>
+        )}
+        <Text color="fg.warning">
+          Schedule subject to change once online registration opens.
+        </Text>
       </Flex>
       <ClassButtons cls={cls} />
       <Flex direction="column" gap={2}>
@@ -414,6 +461,7 @@ function PEClassDescription(props: { cls: PEClass }) {
           </Link>
         ))}
       </Flex>
+      <ActivityNotes activity={cls} />
     </Flex>
   );
 }

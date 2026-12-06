@@ -34,10 +34,10 @@ import {
 } from "react-icons/lu";
 
 import type { Class, Flags } from "../lib/class";
-import type { TSemester } from "../lib/dates";
 import type { State } from "../lib/state";
 
 import { ColorStyles } from "../lib/colors";
+import { type TSemester, unitsToWeeklyHours } from "../lib/dates";
 import { useHydrantContext } from "../lib/hydrant";
 import {
   HYDRANT_THEME,
@@ -70,27 +70,7 @@ const getHoursColor = (
   if (totalUnits === undefined) return ColorStyles.Muted;
   if (totalUnits === 0) return ColorStyles.Normal;
 
-  const hoursNumber = Number(hours);
-  let weeksInTerm = 0;
-
-  switch (term) {
-    case "s":
-      weeksInTerm = 14;
-      break;
-    case "f":
-      weeksInTerm = 14;
-      break;
-    case "m":
-      weeksInTerm = 10;
-      break;
-    case "i":
-      weeksInTerm = 4;
-      break;
-  }
-
-  // https://registrar.mit.edu/registration-academics/academic-requirements/subject-levels-credit
-  const expectedHours = totalUnits * (14 / weeksInTerm) * (half ? 2 : 1);
-  const proportion = hoursNumber / expectedHours;
+  const proportion = Number(hours) / unitsToWeeklyHours(totalUnits, term, half);
 
   if (proportion < 0.8) return ColorStyles.Success;
   if (proportion >= 0.8 && proportion <= 1.2) return ColorStyles.Warning;

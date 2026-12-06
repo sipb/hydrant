@@ -1,0 +1,55 @@
+#:schema ../override-schema.json
+
+["21G.312"]
+hass = ["H"]
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+level = "U"
+prereqs = "21G.304 or permission of instructor"
+description = "Explores how scientific, philosophical, literary, and journalistic perspectives shape the ways we understand the ocean, marine life, and our responsibilities to other species. Students will learn to read and discuss texts closely, compare perspectives and styles, and reflect on storytelling methods for making scientific research accessible to a broader audience. Attention given to the development of relevant linguistic skills. Authors include Daniel Canty, Antoine Desjardins, Vinciane Despret, David Grémillet and Olivier Remaud. Taught in French."
+name = "Basic Themes in French Literature and Culture: Oceanic Writing in Depth"
+inCharge = "Abigail Culpepper"
+url = "https://sites.mit.edu/languages/areas-of-study/french-studies/"
+new = true
+
+["21G.346"]
+hass = ["H"]
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+level = "U"
+prereqs = "21G.304 or permission of instructor"
+description = "This course explores the relationship between French literature and cinema through literary texts, their cinematic adaptations, and films centered on books, reading, and literary language. Works by Flaubert, Maupassant, Balzac, Pascal, and Duras will be studied alongside films by directors including Renoir, Ophuls, Truffaut, Chabrol, Rohmer, and Resnais. Through close reading and film analysis, students will examine how literary and cinematic forms intersect and transform one another. Students will develop their advanced French through class discussion, weekly writing, and analytical work. Taught in French."
+name = "Topics in Modern French Literature and Culture: "
+inCharge = "Larysa Smirnova"
+url = "https://sites.mit.edu/languages/areas-of-study/french-studies/"
+
+["21G.710"]
+hass = ["H"]
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+level = "U"
+prereqs = "21G.704 or permission of instructor"
+description = "Empanadas, arepas, tacos, ceviche, ropa vieja, paella: what can these foods tell us about the Hispanic world? What do we really talk about when we talk about Hispanic foods? How do memory, identity, gender, social class, and politics shape what—and how—we eat?\nFrom pre-Columbian worlds to the present, this course traces foodways linking Latin America, Spain, and the United States. Through recipes, menus, advertisements, social media, films, and literature, we explore culinary heritage, migration and belonging, tradition and innovation, sustainability, nationalism, and the representation of food in the arts. Students will strengthen their Spanish through close analysis, discussion, and written and oral communication. Special events may include interviews with local restaurateurs, Q&As with emerging authors, and an end-of-semester meal."
+name = "Advanced Communication in Spanish: Topics in Language and Cultures"
+inCharge = "Liana Ewald"
+url = "https://sites.mit.edu/languages/areas-of-study/spanish-studies/"
+new = true
+
+["21G.735"]
+lectureUnits = 0
+labUnits = 0
+preparationUnits = 0
+hass = ["H"]
+isVariableUnits = true
+level = "U"
+prereqs = "21G.704 or permission of instructor"
+description = "An introduction to modern Cuban culture, politics, and society through the lens of travel narratives. Like the trip to the Soviet Russia before, the trip to revolutionary Cuba became a rite of passage among U.S., Latin American, and European artists and intellectuals. In turn, since 1959, a steady flow of Cuban emigrants has produced a parallel cultural archive of travel, exile, and diaspora. Focuses on the production of space and the representation of travel in old and new media including film, literature, photography, blogs, and art. Taught in Spanish."
+name = "Advanced Topics in Hispanic Literature and Film: Cuban Travels: Culture, Politics, and Society from 1959 to the Present"
+inCharge = "Paloma Duong"
+url = "https://sites.mit.edu/languages/areas-of-study/spanish-studies/"
