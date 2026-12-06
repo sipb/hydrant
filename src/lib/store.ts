@@ -2,6 +2,8 @@ import type { Preferences, Save } from "./schema";
 
 export interface TermStore {
   saves: Save[];
+  /** Array of PE class ids that are starred */
+  starredPEClasses: string[];
   [saveId: string]: unknown[];
 }
 
@@ -13,6 +15,8 @@ export interface GlobalStore {
   syncAgent: string;
   /** Untagged Fireroad schedules not to import, by Fireroad username */
   syncSkipped: Record<string, number[]>;
+  /** Notes as [activity ID, note] pairs */
+  notes: [string, string][];
 }
 
 /** Generic storage. */

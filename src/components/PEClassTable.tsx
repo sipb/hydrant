@@ -16,10 +16,12 @@ import {
   Flex,
   Button,
   ButtonGroup,
+  Span,
   useBreakpointValue,
 } from "@chakra-ui/react";
 import { LuStar } from "react-icons/lu";
 import { LabelledButton } from "./ui/button";
+import { PEFlagIcons } from "./Flags";
 
 import {
   HYDRANT_THEME,
@@ -29,7 +31,8 @@ import {
   onRowKeyDown,
 } from "./ClassTable";
 
-import { type PEFlags, type PEClass, getPEFlagIcon } from "../lib/pe";
+import type { PEFlags, PEClass } from "../lib/pe";
+import { PE_ICON_FLAGS } from "../lib/flags";
 import { classNumberMatch, classSort, simplifyString } from "../lib/utils";
 import { useHydrantContext } from "../lib/hydrant";
 import type { State } from "../lib/state";
@@ -152,10 +155,11 @@ const CLASS_FLAGS: FilterGroup = [
   ["nofee", "No fee"],
   ["nopreq", "No prereq"],
   ["fits", "Fits schedule"],
-  ["wellness", "Wellness Wizard", getPEFlagIcon("wellness")],
-  ["pirate", "Pirate Certificate", getPEFlagIcon("pirate")],
-  ["swim", "Swim GIR", getPEFlagIcon("swim")],
-  ["remote", "Remote", getPEFlagIcon("remote")],
+  ...PE_ICON_FLAGS.map(({ flag, label, icon: Icon }): FilterGroup[number] => [
+    flag,
+    label,
+    <Icon />,
+  ]),
 ];
 
 /** Div containing all the flags like "HASS". Maintains the flag filter. */
@@ -227,6 +231,10 @@ function ClassFlags(props: {
             return null;
           }
 
+          if (flag === "latest" && !state.hasMultiplePEQuarters) {
+            return null;
+          }
+
           return image ? (
             <LabelledButton
               key={flag}
@@ -287,6 +295,14 @@ const StarButton = ({
   );
 };
 
+/** Class name preceded by icons */
+const NameCell = ({ cls }: { cls: PEClass }) => (
+  <Flex align="center" gap={1.5} h="full">
+    <PEFlagIcons cls={cls} />
+    <Span truncate>{cls.rawClass.name}</Span>
+  </Flex>
+);
+
 /** The table of all classes, along with searching and filtering with flags. */
 export function PEClassTable() {
   const { state } = useHydrantContext();
@@ -328,7 +344,7 @@ export function PEClassTable() {
         maxWidth: narrow ? 105 : 150,
         cellClass: [styles["underline-on-hover"], styles.data],
         valueFormatter: (params) =>
-          narrow
+          narrow || !state.hasMultiplePEQuarters
             ? (params.value?.toString() ?? "")
             : `${params.value?.toString() ?? ""} (Q${params.data?.class.rawClass.quarter.toString() ?? ""})`,
         ...sortProps,
@@ -359,6 +375,9 @@ export function PEClassTable() {
         field: "name",
         sortable: false,
         flex: 1,
+        cellRenderer: (params: { data: ClassTableRow }) => (
+          <NameCell cls={params.data.class} />
+        ),
       },
     ];
   }, [state, narrow]);

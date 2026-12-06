@@ -31,7 +31,6 @@ import {
   Box,
   Span,
   Flex,
-  Image,
   Input,
   Button,
   ButtonGroup,
@@ -48,13 +47,12 @@ import {
   LuX,
 } from "react-icons/lu";
 import { LabelledButton } from "./ui/button";
-import { useColorModeValue } from "./ui/color-mode";
+import { FlagImage } from "./Flags";
 import { Tooltip } from "./ui/tooltip";
 
 import type { Class, Flags } from "../lib/class";
-import { DARK_IMAGES, getFlagImg } from "../lib/class";
 import { classNumberMatch, classSort, simplifyString } from "../lib/utils";
-import type { TSemester } from "../lib/dates";
+import { type TSemester, unitsToWeeklyHours } from "../lib/dates";
 import { useHydrantContext } from "../lib/hydrant";
 import type { State } from "../lib/state";
 import { ColorStyles } from "../lib/colors";
@@ -136,27 +134,7 @@ const getHoursColor = (
   if (totalUnits === undefined) return ColorStyles.Muted;
   if (totalUnits === 0) return ColorStyles.Normal;
 
-  const hoursNumber = Number(hours);
-  let weeksInTerm = 0;
-
-  switch (term) {
-    case "s":
-      weeksInTerm = 14;
-      break;
-    case "f":
-      weeksInTerm = 14;
-      break;
-    case "m":
-      weeksInTerm = 10;
-      break;
-    case "i":
-      weeksInTerm = 4;
-      break;
-  }
-
-  // https://registrar.mit.edu/registration-academics/academic-requirements/subject-levels-credit
-  const expectedHours = totalUnits * (weeksInTerm / 14) * (half ? 2 : 1);
-  const proportion = hoursNumber / expectedHours;
+  const proportion = Number(hours) / unitsToWeeklyHours(totalUnits, term, half);
 
   if (proportion < 0.8) return ColorStyles.Success;
   if (proportion >= 0.8 && proportion <= 1.2) return ColorStyles.Warning;
@@ -344,8 +322,8 @@ const CLASS_FLAGS_1: FilterGroup = [
 const CLASS_FLAGS_2: FilterGroup = [
   ["nofinal", "No final"],
   ["nopreq", "No prereq"],
-  ["under", "Undergrad", getFlagImg("under")],
-  ["grad", "Graduate", getFlagImg("grad")],
+  ["under", "Undergrad", <FlagImage flag="under" alt="Undergrad" />],
+  ["grad", "Graduate", <FlagImage flag="grad" alt="Graduate" />],
 ];
 
 /** Second row of hidden filter IDs. */
@@ -357,11 +335,11 @@ const CLASS_FLAGS_3: FilterGroup = [
 
 /** Third row of hidden filter IDs. */
 const CLASS_FLAGS_4: FilterGroup = [
-  ["rest", "REST", getFlagImg("rest")],
-  ["lab", "Institute Lab", getFlagImg("lab")],
-  ["hassA", "HASS-A", getFlagImg("hassA")],
-  ["hassH", "HASS-H", getFlagImg("hassH")],
-  ["hassS", "HASS-S", getFlagImg("hassS")],
+  ["rest", "REST", <FlagImage flag="rest" alt="REST" />],
+  ["lab", "Institute Lab", <FlagImage flag="lab" alt="Institute Lab" />],
+  ["hassA", "HASS-A", <FlagImage flag="hassA" alt="HASS-A" />],
+  ["hassH", "HASS-H", <FlagImage flag="hassH" alt="HASS-H" />],
+  ["hassS", "HASS-S", <FlagImage flag="hassS" alt="HASS-S" />],
   ["cihw", "CI-HW"],
   ["notcih", "Not CI-H"],
 ];
@@ -440,11 +418,6 @@ function ClassFlags(props: {
     });
   };
 
-  const filter = useColorModeValue(
-    (_flags: keyof Flags) => "",
-    (flag: keyof Flags) => (DARK_IMAGES.includes(flag) ? "invert()" : ""),
-  );
-
   const renderGroup = (group: FilterGroup) => {
     return (
       <ButtonGroup attached wrap="wrap">
@@ -460,33 +433,16 @@ function ClassFlags(props: {
           }
 
           return image ? (
-            typeof image === "string" ? (
-              <LabelledButton
-                key={flag}
-                onClick={() => {
-                  onChange(flag, !checked);
-                }}
-                title={label}
-                variant={checked ? "solid" : "outline"}
-              >
-                <Image
-                  src={image}
-                  alt={label}
-                  filter={filter(flag as keyof Flags)}
-                />
-              </LabelledButton>
-            ) : (
-              <LabelledButton
-                key={flag}
-                onClick={() => {
-                  onChange(flag, !checked);
-                }}
-                title={label}
-                variant={checked ? "solid" : "outline"}
-              >
-                {image}
-              </LabelledButton>
-            )
+            <LabelledButton
+              key={flag}
+              onClick={() => {
+                onChange(flag, !checked);
+              }}
+              title={label}
+              variant={checked ? "solid" : "outline"}
+            >
+              {image}
+            </LabelledButton>
           ) : (
             <Button
               key={flag}

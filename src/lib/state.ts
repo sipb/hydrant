@@ -3,6 +3,7 @@ import { nanoid } from "nanoid";
 import type {
   Timeslot,
   Activity,
+  DeflatedClass,
   Section,
   SectionLockOption,
   Sections,
@@ -114,6 +115,8 @@ export class State {
   private syncTimers = new Map<string, ReturnType<typeof setTimeout>>();
   /** Fireroad requests run one at a time, so files aren't created twice */
   private syncQueue: Promise<void> = Promise.resolve();
+  /** Map of activity ID to notes */
+  private notes = new Map<string, string>();
 
   /** React callback to update state. */
   callback: ((state: HydrantState) => void) | undefined;
@@ -136,7 +139,7 @@ export class State {
     this.peClasses = new Map();
     this.store = new Store(term.toString());
     rawClasses.forEach((cls, number) => {
-      this.classes.set(number, new Class(cls, this.colorScheme));
+      this.classes.set(number, new Class(cls, this.colorScheme, term.semester));
     });
     Object.entries(rawPEClasses).forEach(([quarter, map]) => {
       map.forEach((cls, number) => {
@@ -189,7 +192,7 @@ export class State {
   /** Set the current activity being viewed. */
   setViewedActivity(activity: Activity | undefined): void {
     this.viewedActivity = activity;
-    this.updateState();
+    this.updateState(false);
   }
 
   /** @returns True if activity is one of the currently selected activities. */
@@ -207,8 +210,11 @@ export class State {
    */
   addActivity(activity?: Activity): void {
     const toAdd = activity ?? new CustomActivity(this.colorScheme);
-    this.setViewedActivity(toAdd);
-    if (this.isSelectedActivity(toAdd)) return;
+    this.viewedActivity = toAdd;
+    if (this.isSelectedActivity(toAdd)) {
+      this.updateState(false);
+      return;
+    }
     if (toAdd instanceof Class) {
       this.selectedClasses.push(toAdd);
     }
@@ -224,19 +230,16 @@ export class State {
   /** Remove an activity and update. */
   removeActivity(activity: Activity): void {
     if (!this.isSelectedActivity(activity)) return;
+    const without = <T extends Activity>(list: T[]) =>
+      list.filter((activity_) => activity_.id !== activity.id);
+
     if (activity instanceof Class) {
-      this.selectedClasses = this.selectedClasses.filter(
-        (activity_) => activity_.id !== activity.id,
-      );
+      this.selectedClasses = without(this.selectedClasses);
     } else if (activity instanceof PEClass) {
-      this.selectedPEClasses = this.selectedPEClasses.filter(
-        (activity_) => activity_.id !== activity.id,
-      );
+      this.selectedPEClasses = without(this.selectedPEClasses);
     } else {
-      this.selectedCustomActivities = this.selectedCustomActivities.filter(
-        (activity_) => activity_.id !== activity.id,
-      );
-      this.setViewedActivity(undefined);
+      this.selectedCustomActivities = without(this.selectedCustomActivities);
+      this.viewedActivity = undefined;
     }
     this.updateActivities();
   }
@@ -267,14 +270,19 @@ export class State {
   //========================================================================
   // CustomActivity handlers
 
-  /** Rename a given non-activity. */
-  renameCustomActivity(customActivity: CustomActivity, name: string): void {
-    const customActivity_ = this.selectedCustomActivities.find(
+  /** Find a custom activity with the same id, if any. */
+  private findCustomActivity(
+    customActivity: CustomActivity,
+  ): CustomActivity | undefined {
+    return this.selectedCustomActivities.find(
       (customActivity_) => customActivity_.id === customActivity.id,
     );
+  }
 
+  /** Rename a given non-activity. */
+  renameCustomActivity(customActivity: CustomActivity, name: string): void {
+    const customActivity_ = this.findCustomActivity(customActivity);
     if (!customActivity_) return;
-
     customActivity_.name = name;
     this.updateState();
   }
@@ -284,12 +292,8 @@ export class State {
     customActivity: CustomActivity,
     room: string | undefined,
   ): void {
-    const customActivity_ = this.selectedCustomActivities.find(
-      (customActivity_) => customActivity_.id === customActivity.id,
-    );
-
+    const customActivity_ = this.findCustomActivity(customActivity);
     if (!customActivity_) return;
-
     customActivity_.room = room;
     this.updateState();
   }
@@ -348,12 +352,12 @@ export class State {
    * Change the current section of each class to match this.options[index].
    * If index does not exist, change it to this.options[0].
    */
-  selectOption(index?: number): void {
+  selectOption(index?: number, save = true): void {
     this.selectedOption = this.options[index ?? 0] ? (index ?? 0) : 0;
     for (const sec of this.options[this.selectedOption]) {
       sec.secs.selected = sec;
     }
-    this.updateState(false);
+    this.updateState(save);
   }
 
   /**
@@ -370,9 +374,9 @@ export class State {
     );
     this.options = result.options;
     this.conflicts = result.conflicts;
-    this.selectOption();
+    this.selectOption(undefined, false);
     this.fitsScheduleCallback?.();
-    if (save) this.storeSave(this.saveId);
+    if (save) this.storeSave(this.saveId, false);
   }
 
   /**
@@ -399,6 +403,7 @@ export class State {
   setPreferences(preferences: Preferences, save = true): void {
     this.preferences = preferences;
     chooseColors(this.selectedActivities, this.colorScheme);
+    // custom activities store their new colors
     this.updateState(save);
   }
 
@@ -429,7 +434,22 @@ export class State {
       .filter((cls): cls is Class => cls !== undefined);
   }
 
-  /** Star or unstar a class */
+  /** Get note for an activity */
+  getNote(activity: Activity): string {
+    return this.notes.get(activity.id) ?? "";
+  }
+
+  /** Set or clear note for an activity */
+  setNote(activity: Activity, note: string): void {
+    if (note) {
+      this.notes.set(activity.id, note);
+    } else {
+      this.notes.delete(activity.id);
+    }
+    this.store.globalSet("notes", Array.from(this.notes));
+  }
+
+  /** Star or unstar a PE class */
   toggleStarPEClass(cls: PEClass): void {
     if (this.starredPEClasses.has(cls.id)) {
       this.starredPEClasses.delete(cls.id);
@@ -440,19 +460,21 @@ export class State {
     this.updateState();
   }
 
-  /** Check if a class is starred */
+  /** Check if a PE class is starred */
   isPEClassStarred(cls: PEClass): boolean {
     return this.starredPEClasses.has(cls.id);
   }
 
-  /** Get all starred classes */
+  /** Get all starred PE classes */
   getStarredPEClasses(): PEClass[] {
-    return (
-      Array.from(this.starredPEClasses)
-        // also look up Q3 for backwards compatibility
-        .map((id) => this.peClasses.get(id) ?? this.peClasses.get(`Q3.${id}`))
-        .filter((cls): cls is PEClass => cls !== undefined)
-    );
+    return Array.from(this.starredPEClasses)
+      .map((id) => this.getPEClass(id))
+      .filter((cls): cls is PEClass => cls !== undefined);
+  }
+
+  /** Look up a PE class (trying Q3 for backwards compatibility). */
+  private getPEClass(id: string): PEClass | undefined {
+    return this.peClasses.get(id) ?? this.peClasses.get(`Q3.${id}`);
   }
 
   get showBanner(): boolean {
@@ -467,16 +489,40 @@ export class State {
     this.preferences.showBanner = show;
     this.preferences.showBannerChanged =
       Temporal.Now.instant().epochMilliseconds;
-    this.updateState();
+    this.storeSave();
+  }
+
+  /** Set of quarters that PE classes are offered in */
+  get peQuarters(): Set<number> {
+    const allQuarters = new Set<number>();
+    this.peClasses.forEach((cls) => {
+      allQuarters.add(cls.rawClass.quarter);
+    });
+    return allQuarters;
+  }
+
+  /** Whether there are PE classes across different quarters*/
+  get hasMultiplePEQuarters(): boolean {
+    return this.peQuarters.size > 1;
+  }
+
+  /** Whether a PE class runs for noticeably less than its quarter. */
+  isPEClassShort(cls: PEClass): boolean {
+    const { start, h1End, h2Start, end } = this.term;
+    // quarters 1 and 3 are first half-terms, 2 and 4 second; 5 is IAP
+    const quarter = cls.rawClass.quarter;
+    const [from, to] =
+      quarter === 1 || quarter === 3
+        ? [start, h1End ?? end]
+        : quarter === 2 || quarter === 4
+          ? [h2Start ?? start, end]
+          : [start, end];
+    return cls.spanDays < 0.75 * from.until(to).days;
   }
 
   /** Get latest quarter of PE classes */
   get latestQuarter(): number {
-    const allQuarters = new Set<number>();
-    this.peClasses.forEach((cls) => {
-      const quarter = cls.rawClass.quarter;
-      allQuarters.add(quarter);
-    });
+    const allQuarters = this.peQuarters;
 
     // for 1 < 2 < 5 < 3 < 4
     const quarterOrder: Record<number, number> = {
@@ -525,18 +571,9 @@ export class State {
     if (!obj) return;
     this.reset();
     const [classes, customActivities, selectedOption, peClasses] = obj;
-    for (const deflated of classes) {
-      const subject = typeof deflated === "string" ? deflated : deflated[0];
-      const cls = this.classes.get(subject);
-      // if we can't find the class, add it to unknownSubjects so we can show a warning
-      if (!cls) {
-        this.unknownSubjects.add(subject);
-        continue;
-      }
-
-      cls.inflate(deflated);
-      this.selectedClasses.push(cls);
-    }
+    this.selectedClasses = this.inflateClasses(classes, (id) =>
+      this.classes.get(id),
+    );
     if (customActivities) {
       for (const deflated of customActivities) {
         const customActivity = new CustomActivity(this.colorScheme);
@@ -544,23 +581,32 @@ export class State {
         this.selectedCustomActivities.push(customActivity);
       }
     }
-    this.selectedOption = selectedOption ?? 0;
-    for (const deflated of peClasses ?? []) {
-      const subject = typeof deflated === "string" ? deflated : deflated[0];
-      // also look up Q3 for backwards compatibility
-      const cls =
-        this.peClasses.get(subject) ?? this.peClasses.get(`Q3.${subject}`);
-      // if we can't find the class, add it to unknownSubjects so we can show a warning
-      if (!cls) {
-        this.unknownSubjects.add(subject);
-        continue;
-      }
-
-      cls.inflate(deflated);
-      this.selectedPEClasses.push(cls);
-    }
+    this.selectedPEClasses = this.inflateClasses(peClasses ?? [], (id) =>
+      this.getPEClass(id),
+    );
     this.saveId = "";
     this.updateActivities(false);
+    this.selectOption(selectedOption, false);
+  }
+
+  /** Inflate deflated classes or PE classes via id. */
+  private inflateClasses<T extends Class | PEClass>(
+    deflated: DeflatedClass[],
+    lookup: (id: string) => T | undefined,
+  ): T[] {
+    const result: T[] = [];
+    for (const item of deflated) {
+      // old saves stored a bare id instead of an array
+      const id = typeof item === "string" ? item : item[0];
+      const cls = lookup(id);
+      if (!cls) {
+        this.unknownSubjects.add(id);
+        continue;
+      }
+      cls.inflate(item);
+      result.push(cls);
+    }
+    return result;
   }
 
   /** Attempt to load from a slot. Return whether it succeeds. */
@@ -643,7 +689,7 @@ export class State {
       ...this.preferences,
       defaultScheduleId: id,
     };
-    this.updateState();
+    this.storeSave();
   }
 
   /** Get the current default schedule id */
@@ -691,6 +737,16 @@ export class State {
       storedStarredTerm.forEach((cls) => this.starredClasses.add(cls));
       this.store.globalSet("starredClasses", Array.from(this.starredClasses));
       this.store.delete("starredClasses");
+    }
+    // Load starred PE classes from storage
+    const storedStarredPE = this.store.get("starredPEClasses");
+    if (storedStarredPE) {
+      this.starredPEClasses = new Set(storedStarredPE);
+    }
+    // Load notes from storage
+    const storedNotes = this.store.globalGet("notes");
+    if (storedNotes) {
+      this.notes = new Map(storedNotes);
     }
   }
 

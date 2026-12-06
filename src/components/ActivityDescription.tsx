@@ -1,60 +1,26 @@
 import { decode } from "html-entities";
+import { useState } from "react";
 
 import {
   Flex,
   Heading,
-  Image,
   Link,
   Text,
   Button,
   Span,
+  Textarea,
 } from "@chakra-ui/react";
-import { useColorModeValue } from "./ui/color-mode";
+import { Field } from "./ui/field";
 import { Tooltip } from "./ui/tooltip";
 import { LuExternalLink, LuBadgePlus, LuStar } from "react-icons/lu";
 import { ClassButtons, CustomActivityButtons } from "./ActivityButtons";
+import { ClassTypeSpan, PEFlagIcons } from "./Flags";
 
-import { CustomActivity } from "../lib/activity";
-import type { Flags } from "../lib/class";
-import { Class, DARK_IMAGES, getFlagImg } from "../lib/class";
+import { type Activity, CustomActivity } from "../lib/activity";
+import { Class, type Flags } from "../lib/class";
 import { linkClasses } from "../lib/utils";
 import { useHydrantContext } from "../lib/hydrant";
-import { PEClass, getPEFlagIcon, type PEFlags } from "../lib/pe";
-
-/** A small image indicating a flag, like Spring or CI-H. */
-function ClassTypeSpan(props: { flag: keyof Flags; title: string }) {
-  const { flag, title } = props;
-  const filter = useColorModeValue(
-    "",
-    DARK_IMAGES.includes(flag) ? "invert()" : "",
-  );
-
-  return (
-    <Tooltip content={title}>
-      <Image
-        alt={title}
-        boxSize="1em"
-        src={getFlagImg(flag)}
-        display="inline-block"
-        filter={filter}
-        tabIndex={0}
-      />
-    </Tooltip>
-  );
-}
-
-/** An icon with tooltip indicating a flag, like Wellness Wizard. */
-function PEClassTypeSpan(props: { flag: keyof PEFlags; title: string }) {
-  const { flag, title } = props;
-
-  return (
-    <Tooltip content={title}>
-      <Span role="img" aria-label={title} tabIndex={0}>
-        {getPEFlagIcon(flag)}
-      </Span>
-    </Tooltip>
-  );
-}
+import { PEClass } from "../lib/pe";
 
 /** Header for class description; contains flags and units. */
 function ClassTypes(props: { cls: Class }) {
@@ -147,33 +113,13 @@ function ClassTypes(props: { cls: Class }) {
 /** Header for PE class description; contains class size, points, and flags. */
 function PEClassTypes(props: { cls: PEClass }) {
   const { cls } = props;
-  const { flags } = cls;
   const { classSize, points } = cls.rawClass;
-
-  /**
-   * Wrap a group of flags in PEClassTypeSpans.
-   *
-   * @param arr - Arrays with [flag name, tooltip text].
-   */
-  const makeFlags = (arr: [keyof PEFlags, string][]) =>
-    arr
-      .filter(([flag, _]) => flags[flag])
-      .map(([flag, title]) => (
-        <PEClassTypeSpan key={flag} flag={flag} title={title} />
-      ));
-
-  const types = makeFlags([
-    ["wellness", "Wellness Wizard eligible"],
-    ["pirate", "Pirate Certificate eligible"],
-    ["swim", "Satisfies swim GIR"],
-    ["remote", "Remote class"],
-  ]);
 
   return (
     <Flex columnGap={4} rowGap={1} align="center" wrap="wrap">
       <Text>Class size: {classSize}</Text>
       <Text>Awards {points} PE points</Text>
-      <Flex align="center">{types}</Flex>
+      <PEFlagIcons cls={cls} focusable />
     </Flex>
   );
 }
@@ -300,6 +246,32 @@ function ClassBody(props: { cls: Class }) {
   );
 }
 
+/** Notes for an activity, kept across terms. */
+function ActivityNotes(props: { activity: Activity }) {
+  return <ActivityNotesField key={props.activity.id} {...props} />;
+}
+
+function ActivityNotesField(props: { activity: Activity }) {
+  const { activity } = props;
+  const { state } = useHydrantContext();
+  const [note, setNote] = useState(() => state.getNote(activity));
+
+  return (
+    <Field label="Notes">
+      <Textarea
+        aria-label={`Notes for ${activity.name}`}
+        value={note}
+        placeholder="e.g. why you picked this section, who recommended it"
+        rows={3}
+        onChange={(e) => {
+          setNote(e.target.value);
+          state.setNote(activity, e.target.value);
+        }}
+      />
+    </Field>
+  );
+}
+
 /** Full class description, from title to URLs at the end. */
 function ClassDescription(props: { cls: Class }) {
   const { cls } = props;
@@ -343,6 +315,7 @@ function ClassDescription(props: { cls: Class }) {
       </Flex>
       <ClassButtons cls={cls} />
       <ClassBody cls={cls} />
+      <ActivityNotes activity={cls} />
     </Flex>
   );
 }
@@ -371,6 +344,7 @@ function CustomActivityDescription(props: { activity: CustomActivity }) {
           </Flex>
         ))}
       </Flex>
+      <ActivityNotes activity={activity} />
     </Flex>
   );
 }
@@ -415,7 +389,10 @@ function PEClassDescription(props: { cls: PEClass }) {
     <Flex direction="column" gap={4}>
       <Flex align="center" gap={2}>
         <Heading size="md" flex="1">
-          <Span textStyle="data">{number}</Span>: {name} (Quarter {quarter})
+          <Span textStyle="data">{number}</Span>: {name}
+          {state.hasMultiplePEQuarters
+            ? ` (Quarter ${quarter.toString()})`
+            : ""}
         </Heading>
         <Button
           variant="ghost"
@@ -432,9 +409,22 @@ function PEClassDescription(props: { cls: PEClass }) {
         <PEClassTypes cls={cls} />
         {fee ? <Text>${fee.toFixed(2)} enrollment fee</Text> : null}
         <Text>
-          Begins {start}, ends {end}.
+          {state.isPEClassShort(cls) && (
+            <Span fontWeight="semibold">Doesn't run the full quarter: </Span>
+          )}
+          <Span>
+            Begins {start}, ends {end}.
+          </Span>
         </Text>
-        <Text>Schedule subject to change once online registration opens.</Text>
+        {quarter === 5 && (
+          <Text color="fg.warning">
+            All IAP courses are 60 minutes long and start at the time posted
+            (unless otherwise specified).
+          </Text>
+        )}
+        <Text color="fg.warning">
+          Schedule subject to change once online registration opens.
+        </Text>
       </Flex>
       <ClassButtons cls={cls} />
       <Flex direction="column" gap={2}>
@@ -471,6 +461,7 @@ function PEClassDescription(props: { cls: PEClass }) {
           </Link>
         ))}
       </Flex>
+      <ActivityNotes activity={cls} />
     </Flex>
   );
 }

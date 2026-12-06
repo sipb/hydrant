@@ -1,0 +1,100 @@
+#:schema ../override-schema.json
+
+["15.S05"]
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 3
+isVariableUnits = false
+level = "G"
+description = "Transition to a clean and dynamic power grid is underway, but success depends on how well consumers and businesses coordinate their use with the grid’s renewable but intermittent power sources, and as well the grid’s ability to absorb large new power loads from electrified heat, vehicles, and data centers. \n\nAI-enabled Energy Management Innovations can address these challenges:  Already a burgeoning industry, Energy Management provides the market with energy affordability, integration with increasingly complex grid dynamics, and climate enhancement. As well, emerging tech, including AI-managed electric usage offers breakthrough potential for energy efficiency, electrification, and climate-benefit. \n\n15.S05 engages the New Era of Energy Management: With enabling support from the instructors, industry innovators as guests, materials and assignments; class members address opportunities in their areas of interest such as those that:\n\nEnhance the state of the art in Smart Building Efficiency and Strategic Electrification;\nOptimize Grid Dynamics for Affordability and Climate Benefits with Virtual Peak Power and Microgrids, Distributed Energy Resources, and Demand-Responsive Data Centers ;\nApply AI-enablement strategically – with focus on Agentic solutions for grid-coordinated home and facility management, while addressing emerging privacy and security concerns.\nAddress the dynamic energy and climate policy landscape, to prepare and strategically participate in constructive policy advancement."
+name = "Energy Management and the Grid:  AI-enabled Strategies for a Sustainable Future"
+inCharge = "Harvey Michaels"
+url = "https://mysloan.mit.edu/v2/directories/courses/syllabus/32606"
+
+["15.S08"]
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+level = "G"
+description = "Examines the evolving role of artificial intelligence in the workplace through the dual dynamics of automation and augmentation. Provides frameworks for analyzing how the design and implementation of AI systems shape human judgement, creativity, skill development, and collective intelligence, drawing on theories of work, empirical research in human-AI interaction, and real-world industry cases. Emphasizes worker-centered approaches to the design of AI systems, preparing students with practical skills for prototyping and innovating AI solutions that complement and extend human capabilities rather than replace them. No technical background is required."
+name = "AI-Augmented Work"
+inCharge = "Zana Bucinca"
+new = true
+
+["15.S09"]
+lectureUnits = 0
+labUnits = 0
+preparationUnits = 0
+isVariableUnits = true
+level = "G"
+description = "Privacy management is a strategic, technological, and societal challenge in data-driven markets. This interdisciplinary course examines how organizations and consumers navigate economic trade-offs, behavioral factors, and technological changes that shape the value and risks of personal data in the age of AI.\n\nStudents learn how organizations monetize data, build or lose trust, manage reputational risk, and design privacy-aware products and policies. They analyze how consumers and firms operate in data-driven markets shaped by behavioral economics, digital platforms, AI technologies, and evolving regulatory pressures.\n\nThrough cases, experiments, and applied projects, the course equips future leaders to understand the economic, behavioral, technological, and governance forces shaping the future of data, markets, and privacy, and to design data strategies that balance innovation and trust."
+name = "Data, Markets, and the Future of Privacy"
+inCharge = "Alessandro Acquisti"
+url = "https://mysloan.mit.edu/v2/directories/courses/syllabus/32609"
+
+["15.S13"]
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 3
+isVariableUnits = false
+level = "G"
+name = "Identifying Opportunities in Climate Tech"
+inCharge = "Victoria Pisini, Benjamin Soltoff"
+url = "https://mysloan.mit.edu/v2/directories/courses/syllabus/32613"
+
+["15.S16"]
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+level = "G"
+description = "Disrupting Institutional Finance examines how entrepreneurs disrupt incumbent financial institutions providing services to institutional clients. We will explore how innovators seize clients, talent, and market share from incumbents. Through the course, students will learn how disruption occurs, how to identify opportunities going forward, and how incumbents seek to defend their businesses, all in the context of a complex and dynamic global financial market environment. Guest speakers will visit to bring firsthand experience to the classroom.\n\nWe also will explore how institutional financial subsectors mature, creating incumbents out of innovators, while attracting new entrepreneurs pursuing opportunities of disruption.  \n\nAt the epicenter of the arena of disrupter / incumbent competition are gaps between the needs of institutional end-users and the services provided by incumbents. We will identify how to exploit and successfully implement against such gaps.\n\nWe will study eight sub-sectors—private equity, private credit, hedge funds, principal trading firms, trading infrastructure firms, index investing, prediction markets and boutique investment banks - all examples of entrepreneurial disruption of incumbents with scale and market position. We will track the transformation of disruptive businesses through successive periods. We'll also consider lessons from past and current contenders for disruption such as independent research, direct listings, SPACs, peer-to-peer lending, and blockchain-based finance."
+name = "Disrupting Institutional Finance"
+inCharge = "Gary Gensler, Peter Weinberg"
+url = "https://mysloan.mit.edu/v2/directories/courses/syllabus/32615"
+
+["15.S19"]
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 6
+isVariableUnits = false
+description = "The field of advertising and promotion is constantly evolving, and success requires \nunderstanding how all elements of the marketing mix work together to create an integrated \ncommunications program. The course equips students with the skills to evaluate and analyze the \neffectiveness, appropriateness, and strategic fit of various marketing vehicles, preparing them to \nmake informed decisions about where and how to allocate promotional resources. Understanding \nintegrated marketing communications helps business leaders unify their teams behind a clear \nbrand vision while reaching consumers across various channels. Just as crucial is understanding \nhow audiences perceive and react to these messages, ensuring that brand intentions align with \ncustomer interpretations."
+name = "Advertising and Promotions"
+inCharge = "Jimin Nam"
+url = "https://mysloan.mit.edu/v2/directories/courses/syllabus/31553"
+
+["15.S43"]
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+level = "U"
+description = "How do companies learn how to build new technologies? What explains why some companies can scale their production quickly, while others fall behind or fail to compete? By studying some of the highest-growth companies of the 21st Century, from TSMC and Tesla to SpaceX and Anduril, this class will use case studies, practitioner guest lectures, and factory visits to identify the ingredients required to manufacture new technologies with speed. Ben Armstrong leads the MIT Industrial Performance Center, and co-leads the Initiative for New Manufacturing’s Grow Manufacturing Project with Suzanne Berger."
+name = "New Manufacturing"
+inCharge = "Benjamin Armstrong"
+url = "https://mysloan.mit.edu/v2/directories/courses/syllabus/33150"
+new = true
+
+["15.S51"]
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 3
+isVariableUnits = false
+level = "G"
+description = "Real Life Lessons in the context of M&A, Restructuring, Public Offering, Private Investment and Other Transactions \n\nInstructor – Heather Stone \n\nExamines common complex deals a business leader will encounter, including VC and PE financings, M&A, restructurings and bankruptcy, public offerings, hostile transactions, cross-border deals and transactions in a crisis. \n\nFocus is on how business leaders make decisions under pressure. \n\nStudents will evaluate real-world transactions, board-level dilemmas, term sheets and deal documents, legal compliance, and negotiation scenarios and failures. \n\nThe instructor has 30+ years of hands-on transactional practice in leading private law firms. \n\nNo prerequisites required or recommended.  Undergrads welcome. "
+name = "Transactions, Strategic Dealmaking, and the Law"
+inCharge = "Heather Stone"
+url = "https://mysloan.mit.edu/v2/directories/courses/syllabus/33118"
+
+["15.S70"]
+oldNumber = "15.S59"
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 3
+isVariableUnits = false
+level = "G"
+description = "“Entrepreneurship Through Acquisition” offers students a deep dive into the world of \nsmall/medium business acquisition as an entrepreneurial career path. Through the course, \nstudents will learn skills and tactics that will position them to successfully find, acquire, and \noperate their small businesses. The class format will be seminar-style. Best-in-class operators \nand investors will share their stories with students and guide them sequentially through the steps \nrequired for success. The class will meet once per week for three hours.  "
+name = "Entrepreneurship Through Acquisition"
+inCharge = "Dan Giambrone, Pedro Russell"
+url = "https://mysloan.mit.edu/v2/directories/courses/syllabus/31203"

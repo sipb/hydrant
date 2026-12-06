@@ -9,6 +9,7 @@ import {
 } from "./activity";
 import type { ColorScheme } from "./colors";
 import { fallbackColor } from "./colors";
+import { type TSemester, unitsToWeeklyHours } from "./dates";
 import {
   CI,
   GIR,
@@ -19,30 +20,6 @@ import {
   type RawClass,
   type RawSection,
 } from "./raw";
-
-import nonextImg from "../assets/nonext.gif";
-import underImg from "../assets/under.gif";
-import gradImg from "../assets/grad.gif";
-import fallImg from "../assets/fall.gif";
-import iapImg from "../assets/iap.gif";
-import springImg from "../assets/spring.gif";
-import summerImg from "../assets/summer.gif";
-import repeatImg from "../assets/repeat.gif";
-import bioImg from "../assets/bio.gif";
-import calc1Img from "../assets/calc1.gif";
-import calc2Img from "../assets/calc2.gif";
-import chemImg from "../assets/chem.gif";
-import labImg from "../assets/lab.gif";
-import partlabImg from "../assets/partLab.gif";
-import phys1Img from "../assets/phys1.gif";
-import phys2Img from "../assets/phys2.gif";
-import restImg from "../assets/rest.gif";
-import hassHImg from "../assets/hassH.gif";
-import hassAImg from "../assets/hassA.gif";
-import hassSImg from "../assets/hassS.gif";
-import hassEImg from "../assets/hassE.gif";
-import cihImg from "../assets/cih.gif";
-import cihwImg from "../assets/cihw.gif";
 
 /** Flags. */
 export interface Flags {
@@ -79,47 +56,6 @@ export interface Flags {
   half: number | false;
   limited: boolean;
 }
-
-export const DARK_IMAGES: (keyof Flags)[] = [
-  "calc1",
-  "calc2",
-  "chem",
-  "cih",
-  "cihw",
-  "iap",
-  "repeat",
-  "rest",
-];
-
-const flagImages: { [k in keyof Flags]?: string } = {
-  nonext: nonextImg,
-  under: underImg,
-  grad: gradImg,
-  fall: fallImg,
-  iap: iapImg,
-  spring: springImg,
-  summer: summerImg,
-  repeat: repeatImg,
-  bio: bioImg,
-  calc1: calc1Img,
-  calc2: calc2Img,
-  chem: chemImg,
-  lab: labImg,
-  partLab: partlabImg,
-  phys1: phys1Img,
-  phys2: phys2Img,
-  rest: restImg,
-  hassH: hassHImg,
-  hassA: hassAImg,
-  hassS: hassSImg,
-  hassE: hassEImg,
-  cih: cihImg,
-  cihw: cihwImg,
-};
-
-export const getFlagImg = (flag: keyof Flags): string => {
-  return flagImages[flag] ?? "";
-};
 
 export class ClassSections extends Sections {
   declare cls: Class;
@@ -193,7 +129,11 @@ export class Class implements BaseActivity {
 
   customLocation: string | undefined = undefined;
 
-  constructor(rawClass: RawClass, colorScheme: ColorScheme) {
+  constructor(
+    rawClass: RawClass,
+    colorScheme: ColorScheme,
+    readonly semester?: TSemester,
+  ) {
     this.rawClass = rawClass;
     this.sections = rawClass.sectionKinds
       .map((kind) => {
@@ -293,11 +233,13 @@ export class Class implements BaseActivity {
     );
   }
 
-  /** Hours per week, taking from evals if exists, or units if not. */
+  /** Hours per week, taking from evals if exists, or estimated from units if not. */
   get hours(): number {
     return !this.new && this.rawClass.hours
       ? this.rawClass.hours
-      : this.totalUnits;
+      : this.semester
+        ? unitsToWeeklyHours(this.totalUnits, this.semester, this.half)
+        : this.totalUnits;
   }
 
   /** The half the class lies in; 1 if first, 2 if second, else undefined. */
@@ -438,7 +380,7 @@ export class Class implements BaseActivity {
       if (!this.rawClass.hours || this.new) {
         suffixes.push("*");
         messages.push(
-          "* Class does not have evaluations, so its hours were set to units.",
+          "* Class does not have evaluations, so its hours were estimated from units.",
         );
       }
     }

@@ -29,6 +29,26 @@ const TIMESLOTS = 34;
 /** Type of semester abbreviations. */
 export type TSemester = keyof typeof SEMESTER_NAMES;
 
+/** Approx weeks per term. */
+const WEEKS_IN_TERM: Record<TSemester, number> = {
+  f: 14,
+  s: 14,
+  i: 4,
+  m: 10,
+};
+
+/**
+ * Weekly hours implied by a unit count, see
+ * https://registrar.mit.edu/registration-academics/academic-requirements/subject-levels-credit
+ */
+export function unitsToWeeklyHours(
+  units: number,
+  semester: TSemester,
+  half: number | undefined,
+): number {
+  return units * (14 / WEEKS_IN_TERM[semester]) * (half ? 2 : 1);
+}
+
 /** Strings for each weekday. */
 export const WEEKDAY_STRINGS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 
