@@ -387,7 +387,7 @@ export function PEClassTable() {
         width: 90,
         maxWidth: 90,
         cellDataType: "number",
-        cellClass: (params) => getFeeColor(params.value),
+        cellClass: (params) => [getFeeColor(params.value), styles.data],
         valueFormatter: (params) => "$" + Number(params.value).toFixed(2),
         ...sortProps,
       },

@@ -20,10 +20,14 @@ import { Header, PreferencesDialog } from "../components/Header";
 import { ScheduleSwitcher } from "../components/ScheduleSwitcher";
 import { SelectedActivities } from "../components/SelectedActivities";
 import { TermSwitcher } from "../components/TermSwitcher";
-import { Term } from "../lib/dates";
-import { getClosestUrlName, type LatestTermInfo } from "../lib/dates";
-import { type SemesterData, getStateMaps } from "../lib/hydrant";
-import { useHydrant, HydrantContext, fetchNoCache } from "../lib/hydrant";
+import { Term, getClosestUrlName, type LatestTermInfo } from "../lib/dates";
+import {
+  useHydrant,
+  HydrantContext,
+  fetchNoCache,
+  getStateMaps,
+  type SemesterData,
+} from "../lib/hydrant";
 import { State } from "../lib/state";
 
 export async function clientLoader({ url }: Route.ClientLoaderArgs) {

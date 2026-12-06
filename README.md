@@ -69,7 +69,7 @@ _I want to change..._
   - We use [Chakra UI](https://chakra-ui.com/) as our component library. Avoid writing CSS.
 - _...routes available in Hydrant._
   - Routes are stored in `src/routes.ts` and can be modified there.
-  - Run `npm run typecheck` to make sure route types are still ok once you're done
+  - Run `npm run lint` (which also typechecks) to make sure route types are still ok once you're done
 
 ### Technologies
 

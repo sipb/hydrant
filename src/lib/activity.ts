@@ -363,9 +363,9 @@ export class Sections {
     return this.kind ? this.kind.toLowerCase() : "sec";
   }
 
-  private readonly priotityDefault = 0;
+  private readonly priorityDefault = 0;
   get priority(): number {
-    return this.priotityDefault;
+    return this.priorityDefault;
   }
 
   /** Name for the kind of sections these are. */

@@ -42,6 +42,8 @@ jobs:
           pip install .
       - name: Run scrapers
         run: python3 -m scrapers
+      - name: Lint + Typecheck
+        run: npm run lint
       - name: Build
         run: npm run build
         env:
