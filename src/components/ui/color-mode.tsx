@@ -64,12 +64,7 @@ export const ColorModeButton = forwardRef<
         size="sm"
         ref={ref}
         {...props}
-        css={{
-          _icon: {
-            width: "5",
-            height: "5",
-          },
-        }}
+        css={[{ _icon: { width: "5", height: "5" } }, props.css]}
       >
         <ColorModeIcon />
       </IconButton>
@@ -83,11 +78,13 @@ export const LightMode = forwardRef<HTMLSpanElement, SpanProps>(
       <Span
         color="fg"
         display="contents"
-        className="chakra-theme light"
         colorPalette="gray"
         colorScheme="light"
         ref={ref}
         {...props}
+        className={["chakra-theme light", props.className]
+          .filter(Boolean)
+          .join(" ")}
       />
     );
   },
@@ -99,11 +96,13 @@ export const DarkMode = forwardRef<HTMLSpanElement, SpanProps>(
       <Span
         color="fg"
         display="contents"
-        className="chakra-theme dark"
         colorPalette="gray"
         colorScheme="dark"
         ref={ref}
         {...props}
+        className={["chakra-theme dark", props.className]
+          .filter(Boolean)
+          .join(" ")}
       />
     );
   },
