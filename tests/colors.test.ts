@@ -35,13 +35,13 @@ describe("fallbackColor", () => {
 // a function to create window.matchMedia mocks on the fly
 function makeMatchMediaMock(matchMediaMap: Map<string, boolean>): void {
   // the mock function to assign to window.matchMedia
-  function matchMediaMock(query: string): MediaQueryList {
+  function matchMediaMock(
+    query: string,
+  ): Omit<MediaQueryList, "addListener" | "removeListener"> {
     return {
       matches: matchMediaMap.get(query) ?? false,
       media: query,
       onchange: null,
-      addListener: vi.fn<MediaQueryList["addListener"]>(),
-      removeListener: vi.fn<MediaQueryList["removeListener"]>(),
       addEventListener: vi.fn<MediaQueryList["addEventListener"]>(),
       removeEventListener: vi.fn<MediaQueryList["removeEventListener"]>(),
       dispatchEvent: vi.fn<MediaQueryList["dispatchEvent"]>(),

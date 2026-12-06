@@ -2,15 +2,8 @@ import { expect, test, describe } from "vitest";
 
 import { Class } from "../src/lib/class";
 import { COLOR_SCHEME_LIGHT } from "../src/lib/colors";
-import {
-  CI,
-  GIR,
-  HASS,
-  Level,
-  SectionKind,
-  TermCode,
-  type RawClass,
-} from "../src/lib/raw";
+import type { RawClass } from "../src/lib/raw";
+import { CI, GIR, HASS, Level, SectionKind, TermCode } from "../src/lib/raw";
 import { State } from "../src/lib/state";
 
 const baseRawClass: RawClass = {
@@ -76,10 +69,14 @@ function makeClass(number: string, hasFinal: boolean): Class {
   );
 }
 
-function makeStateWithClasses(classes: Class[]): State {
-  const state = Object.create(State.prototype);
-  state.selectedClasses = classes;
+function makeState(fields: object): State {
+  const state: unknown = Object.assign(Object.create(State.prototype), fields);
+  if (!(state instanceof State)) throw new Error("expected a State");
   return state;
+}
+
+function makeStateWithClasses(classes: Class[]): State {
+  return makeState({ selectedClasses: classes });
 }
 
 describe("State.finalsCount", () => {
@@ -124,15 +121,12 @@ function makeStateWithStarredClasses(
   starredClasses: Set<string>,
   classes: Class[],
 ): State {
-  const state = Object.create(State.prototype);
-  state.starred = {
-    starredClasses,
-    starredPEClasses: new Set(),
-  };
-  state.store = { set: () => undefined };
-  state.updateState = () => undefined;
-  state.classes = new Map(classes.map((cls) => [cls.number, cls]));
-  return state;
+  return makeState({
+    starred: { starredClasses, starredPEClasses: new Set() },
+    store: { set: () => undefined },
+    updateState: () => undefined,
+    classes: new Map(classes.map((cls) => [cls.number, cls])),
+  });
 }
 
 describe("State.isClassStarred", () => {
@@ -198,16 +192,16 @@ function makeStateWithNotes(
   classes: Class[],
   writes: StoreWrite[] = [],
 ): State {
-  const state = Object.create(State.prototype);
-  state.notes = notes;
-  state.store = {
-    globalSet: (key: string, value: [string, string][]) => {
-      writes.push({ key, value });
+  return makeState({
+    notes,
+    store: {
+      globalSet: (key: string, value: [string, string][]) => {
+        writes.push({ key, value });
+      },
     },
-  };
-  state.updateState = () => undefined;
-  state.classes = new Map(classes.map((cls) => [cls.number, cls]));
-  return state;
+    updateState: () => undefined,
+    classes: new Map(classes.map((cls) => [cls.number, cls])),
+  });
 }
 
 describe("State.getNote", () => {

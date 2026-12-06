@@ -1,14 +1,9 @@
-import {
-  Flex,
-  Text,
-  Button,
-  ButtonGroup,
-  type ButtonProps,
-} from "@chakra-ui/react";
 import { LuPlus } from "react-icons/lu";
 
-import type { Activity } from "../lib/activity";
+import type { ButtonProps } from "@chakra-ui/react";
+import { Flex, Text, Button, ButtonGroup } from "@chakra-ui/react";
 
+import type { Activity } from "../lib/activity";
 import { Class } from "../lib/class";
 import { textColor } from "../lib/colors";
 import { useHydrantContext } from "../lib/hydrant";

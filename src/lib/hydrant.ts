@@ -1,12 +1,11 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
-import type { TermInfo } from "../lib/dates";
-import type { HydrantState } from "../lib/schema";
-import type { State } from "../lib/state";
-import type { RawClass, RawPEClass, BuildingInfo } from "./raw";
-
 import { useColorMode } from "../components/ui/color-mode";
-import { DEFAULT_STATE } from "../lib/schema";
+import type { TermInfo } from "./dates";
+import type { RawClass, RawPEClass, BuildingInfo } from "./raw";
+import type { HydrantState } from "./schema";
+import { DEFAULT_STATE } from "./schema";
+import type { State } from "./state";
 
 export interface SemesterData {
   classes: Record<string, RawClass>;

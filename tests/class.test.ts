@@ -1,22 +1,11 @@
 import { expect, test } from "vitest";
 
-import {
-  type DeflatedClass,
-  type Flags,
-  Class,
-  ClassSections,
-} from "../src/lib/class";
+import type { DeflatedClass, Flags } from "../src/lib/class";
+import { Class, ClassSections } from "../src/lib/class";
 import { COLOR_SCHEME_LIGHT } from "../src/lib/colors";
 import { getFlagImg } from "../src/lib/flags";
-import {
-  CI,
-  GIR,
-  HASS,
-  Level,
-  SectionKind,
-  TermCode,
-  type RawClass,
-} from "../src/lib/raw";
+import type { RawClass } from "../src/lib/raw";
+import { CI, GIR, HASS, Level, SectionKind, TermCode } from "../src/lib/raw";
 
 // auxiliary object for testing getFlagImg; change as needed
 const flagNameValidity: [keyof Flags, boolean][] = [

@@ -1,14 +1,12 @@
 import type { EventInput } from "@fullcalendar/react";
-
 import { nanoid } from "nanoid";
 
 import type { Class } from "./class";
 import type { ColorScheme } from "./colors";
-import type { PEClass } from "./pe";
-import type { RawSection, RawTimeslot } from "./raw";
-
 import { fallbackColor, textColor } from "./colors";
 import { Slot } from "./dates";
+import type { PEClass } from "./pe";
+import type { RawSection, RawTimeslot } from "./raw";
 import { sum } from "./utils";
 
 interface ActivityEventInput extends EventInput {

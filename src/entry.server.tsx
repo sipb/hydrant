@@ -1,13 +1,12 @@
+import { renderToPipeableStream } from "react-dom/server";
+import type { RenderToPipeableStreamOptions } from "react-dom/server";
 import type { EntryContext } from "react-router";
 import { ServerRouter } from "react-router";
-
-import type { RenderToPipeableStreamOptions } from "react-dom/server";
 
 import { CacheProvider } from "@emotion/react";
 import { createReadableStreamFromReadable } from "@react-router/node";
 import { isbot } from "isbot";
 import { PassThrough } from "node:stream";
-import { renderToPipeableStream } from "react-dom/server";
 
 import { createEmotionCache } from "./emotion/emotion-cache";
 
@@ -58,7 +57,11 @@ export default function handleRequest(
           pipe(body);
         },
         onShellError(error: unknown) {
-          reject(error);
+          reject(
+            error instanceof Error
+              ? error
+              : new Error("Shell render failed", { cause: error }),
+          );
         },
         onError(error: unknown) {
           responseStatusCode = 500;

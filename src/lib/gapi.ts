@@ -1,13 +1,11 @@
 import type { ICalEventData } from "ical-generator";
-
 import { ICalCalendar } from "ical-generator";
 import { RRuleTemporal } from "rrule-temporal";
 import { tzlib_get_ical_block } from "timezones-ical-library";
 
 import type { Activity } from "./activity";
-import type { Term } from "./dates";
-
 import { Class } from "./class";
+import type { Term } from "./dates";
 import { useHydrantContext } from "./hydrant";
 
 /** MIT's Timezone string. */

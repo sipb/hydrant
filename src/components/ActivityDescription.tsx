@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LuExternalLink, LuBadgePlus, LuStar } from "react-icons/lu";
 
 import {
   Flex,
@@ -10,10 +11,11 @@ import {
   Textarea,
 } from "@chakra-ui/react";
 import { decode } from "html-entities";
-import { LuExternalLink, LuBadgePlus, LuStar } from "react-icons/lu";
 
-import { type Activity, CustomActivity } from "../lib/activity";
-import { Class, type Flags } from "../lib/class";
+import type { Activity } from "../lib/activity";
+import { CustomActivity } from "../lib/activity";
+import type { Flags } from "../lib/class";
+import { Class } from "../lib/class";
 import { useHydrantContext } from "../lib/hydrant";
 import { PEClass } from "../lib/pe";
 import { linkClasses } from "../lib/utils";
@@ -60,8 +62,7 @@ function ClassTypes(props: { cls: Class }) {
     ["spring", "Spring"],
     ["summer", "Summer"],
   ])
-    .map((tag) => [tag, ", "])
-    .flat()
+    .flatMap((tag) => [tag, ", "])
     .slice(0, -1);
 
   const types2 = makeFlags([

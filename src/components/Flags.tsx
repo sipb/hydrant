@@ -1,19 +1,13 @@
 import type { IconType } from "react-icons";
-
-import {
-  Flex,
-  Image,
-  Span,
-  VisuallyHidden,
-  type ImageProps,
-} from "@chakra-ui/react";
 import { LuCalendarRange } from "react-icons/lu";
 
-import type { Flags } from "../lib/class";
-import type { PEClass } from "../lib/pe";
+import type { ImageProps } from "@chakra-ui/react";
+import { Flex, Image, Span, VisuallyHidden } from "@chakra-ui/react";
 
+import type { Flags } from "../lib/class";
 import { DARK_IMAGES, PE_ICON_FLAGS, getFlagImg } from "../lib/flags";
 import { useHydrantContext } from "../lib/hydrant";
+import type { PEClass } from "../lib/pe";
 import { useColorModeValue } from "./ui/color-mode";
 import { Tooltip } from "./ui/tooltip";
 

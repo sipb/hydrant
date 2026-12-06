@@ -228,7 +228,7 @@ function getNextUrlName(urlName: string): string {
 }
 
 /** urlNames that don't have a State */
-const EXCLUDED_URLS = ["i23", "m23", "i24", "m24"];
+const EXCLUDED_URLS = new Set(["i23", "m23", "i24", "m24"]);
 
 /** Earliest urlName we have a State for. */
 const EARLIEST_URL = "f22";
@@ -241,7 +241,7 @@ export function getUrlNames(latestUrlName: string): string[] {
     res.push(urlName);
     do {
       urlName = getLastUrlName(urlName);
-    } while (EXCLUDED_URLS.includes(urlName));
+    } while (EXCLUDED_URLS.has(urlName));
   }
   res.push(EARLIEST_URL);
   return res;
@@ -269,7 +269,7 @@ export function getClosestUrlName(
   }
 
   // IAP or summer for a year where those were folded into spring/fall
-  if (EXCLUDED_URLS.includes(urlName)) {
+  if (EXCLUDED_URLS.has(urlName)) {
     const nextUrlName = getNextUrlName(urlName);
     if (urlNames.includes(nextUrlName)) {
       // modified: false because in these cases, e.g. s24 includes the data

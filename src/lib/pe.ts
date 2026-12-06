@@ -1,8 +1,9 @@
-import { Section, Sections, type BaseActivity } from "./activity";
-import { Event } from "./activity";
-import { type DeflatedClassEntry } from "./class";
-import { fallbackColor, type ColorScheme } from "./colors";
-import { type RawPEClass, type RawSection } from "./raw";
+import type { BaseActivity } from "./activity";
+import { Section, Sections, Event } from "./activity";
+import type { DeflatedClassEntry } from "./class";
+import type { ColorScheme } from "./colors";
+import { fallbackColor } from "./colors";
+import type { RawPEClass, RawSection } from "./raw";
 
 export const W35_PLUS_TEXT =
   "W31, W32, W33, W34 and W35 are all connected. Enter through W35.";

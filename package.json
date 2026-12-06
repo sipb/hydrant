@@ -10,7 +10,7 @@
     "dev": "react-router dev",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint": "oxlint",
+    "lint": "oxlint --deny-warnings",
     "lint:fix": "oxlint --fix",
     "postinstall": "chakra typegen src/components/ui/theme.ts && react-router typegen",
     "preview": "vite preview",

@@ -1,11 +1,12 @@
 import { redirect } from "react-router";
 
-import type { Route } from "./+types/export";
-
 import { Class } from "../lib/class";
-import { getClosestUrlName, Term, type LatestTermInfo } from "../lib/dates";
-import { fetchNoCache, type SemesterData, getStateMaps } from "../lib/hydrant";
+import type { LatestTermInfo } from "../lib/dates";
+import { getClosestUrlName, Term } from "../lib/dates";
+import type { SemesterData } from "../lib/hydrant";
+import { fetchNoCache, getStateMaps } from "../lib/hydrant";
 import { State } from "../lib/state";
+import type { Route } from "./+types/export";
 
 /**
  * "Integration callbacks" allow other SIPB projects to integrate with Hydrant by redirecting to
@@ -15,10 +16,10 @@ import { State } from "../lib/state";
  * but in the future, a prompt "[Application name] would like to access your Hydrant class list"
  * could be implemented.
  */
-const ALLOWED_INTEGRATION_CALLBACKS = [
+const ALLOWED_INTEGRATION_CALLBACKS = new Set([
   "https://matrix.mit.edu/classes/hydrantCallback",
   "https://uplink.mit.edu/classes/hydrantCallback",
-];
+]);
 
 export async function clientLoader({ url }: Route.ClientLoaderArgs) {
   const searchParams = url.searchParams;
@@ -52,7 +53,7 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
     latestTerm.semester.urlName,
   );
 
-  if (!callback || !ALLOWED_INTEGRATION_CALLBACKS.includes(callback)) {
+  if (!callback || !ALLOWED_INTEGRATION_CALLBACKS.has(callback)) {
     console.warn("callback", callback, "not in allowed callbacks list!");
     window.alert(`${callback ?? ""} is not allowed to read your class list!`);
 

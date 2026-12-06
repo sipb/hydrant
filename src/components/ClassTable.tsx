@@ -1,15 +1,13 @@
+import { useEffect, useMemo, useRef, useState, useId } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useId,
-  type Dispatch,
-  type ReactNode,
-  type SetStateAction,
-} from "react";
-
-import type { IRowNode, ColDef } from "ag-grid-community";
+  LuPlus,
+  LuMinus,
+  LuSearch,
+  LuStar,
+  LuBadgePlus,
+  LuX,
+} from "react-icons/lu";
 
 import {
   Badge,
@@ -23,22 +21,16 @@ import {
   Span,
   useBreakpointValue,
 } from "@chakra-ui/react";
-import { AgGridReact, type CustomCellRendererProps } from "ag-grid-react";
-import {
-  LuPlus,
-  LuMinus,
-  LuSearch,
-  LuStar,
-  LuBadgePlus,
-  LuX,
-} from "react-icons/lu";
+import type { IRowNode, ColDef } from "ag-grid-community";
+import type { CustomCellRendererProps } from "ag-grid-react";
+import { AgGridReact } from "ag-grid-react";
 
 import type { Class, Flags } from "../lib/class";
-import type { State } from "../lib/state";
-
 import { ColorStyles } from "../lib/colors";
-import { type TSemester, unitsToWeeklyHours } from "../lib/dates";
+import type { TSemester } from "../lib/dates";
+import { unitsToWeeklyHours } from "../lib/dates";
 import { useHydrantContext } from "../lib/hydrant";
+import type { State } from "../lib/state";
 import {
   HYDRANT_THEME,
   INITIAL_SORT,

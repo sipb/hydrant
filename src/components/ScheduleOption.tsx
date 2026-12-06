@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { LuArrowLeft, LuArrowRight } from "react-icons/lu";
 
 import { IconButton, Flex, CloseButton } from "@chakra-ui/react";
-import { LuArrowLeft, LuArrowRight } from "react-icons/lu";
 
 import { useHydrantContext } from "../lib/hydrant";
 import { Alert } from "./ui/alert";

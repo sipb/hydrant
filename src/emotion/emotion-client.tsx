@@ -8,7 +8,6 @@ import {
 } from "react";
 
 import type { EmotionCache } from "@emotion/react";
-
 import { CacheProvider } from "@emotion/react";
 
 import { createEmotionCache } from "./emotion-cache";

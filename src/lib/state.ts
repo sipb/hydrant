@@ -8,20 +8,19 @@ import type {
   SectionLockOption,
   Sections,
 } from "./activity";
-import type { DeflatedClass } from "./class";
-import type { ColorScheme } from "./colors";
-import type { Term } from "./dates";
-import type { MeasurementSystem } from "./measurement";
-import type { DeflatedPEClass } from "./pe";
-import type { RawClass, RawPEClass, BuildingInfo } from "./raw";
-import type { HydrantState, Preferences, Save } from "./schema";
-
 import { CustomActivity } from "./activity";
 import { scheduleSlots } from "./calendarSlots";
+import type { DeflatedClass } from "./class";
 import { Class } from "./class";
+import type { ColorScheme } from "./colors";
 import { chooseColors, fallbackColor, getDefaultColorScheme } from "./colors";
+import type { Term } from "./dates";
+import type { MeasurementSystem } from "./measurement";
 import { getDefaultMeasurementSystem } from "./measurement";
+import type { DeflatedPEClass } from "./pe";
 import { PEClass } from "./pe";
+import type { RawClass, RawPEClass, BuildingInfo } from "./raw";
+import type { HydrantState, Preferences, Save } from "./schema";
 import { BANNER_LAST_CHANGED, DEFAULT_PREFERENCES } from "./schema";
 import { Store } from "./store";
 import { sum, urldecode, urlencode } from "./utils";
@@ -36,7 +35,8 @@ export type DeflatedProgramState = [
 function isDeflatedProgramState(obj: unknown): obj is DeflatedProgramState {
   if (!Array.isArray(obj) || !(obj.length === 4 || obj.length === 3))
     return false;
-  const [classes, customActivities, option, peClasses] = obj;
+  const items: unknown[] = obj;
+  const [classes, customActivities, option, peClasses] = items;
   if (!Array.isArray(classes)) return false;
   if (customActivities !== null && !Array.isArray(customActivities))
     return false;

@@ -1,18 +1,11 @@
+import type { BaseActivity, Section } from "./activity";
+import { Event, Sections } from "./activity";
 import type { ColorScheme } from "./colors";
-
-import { Event, Sections, type BaseActivity, type Section } from "./activity";
 import { fallbackColor } from "./colors";
-import { type TSemester, unitsToWeeklyHours } from "./dates";
-import {
-  CI,
-  GIR,
-  HASS,
-  Level,
-  SectionKind,
-  TermCode,
-  type RawClass,
-  type RawSection,
-} from "./raw";
+import type { TSemester } from "./dates";
+import { unitsToWeeklyHours } from "./dates";
+import type { RawClass, RawSection } from "./raw";
+import { CI, GIR, HASS, Level, SectionKind, TermCode } from "./raw";
 
 /** Flags. */
 export interface Flags {

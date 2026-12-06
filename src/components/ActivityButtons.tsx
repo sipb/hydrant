@@ -1,10 +1,8 @@
-import {
-  useState,
-  type Dispatch,
-  type SetStateAction,
-  type SubmitEventHandler,
-} from "react";
+import { useState } from "react";
+import type { Dispatch, SetStateAction, SubmitEventHandler } from "react";
+import { LuCheck as CheckIcon, LuX as CloseIcon } from "react-icons/lu";
 
+import type { ButtonProps } from "@chakra-ui/react";
 import {
   Button,
   ButtonGroup,
@@ -20,23 +18,19 @@ import {
   Text,
   createListCollection,
   parseColor,
-  type ButtonProps,
 } from "@chakra-ui/react";
-import { LuCheck as CheckIcon, LuX as CloseIcon } from "react-icons/lu";
 
-import type { Class } from "../lib/class";
-import type { PEClass } from "../lib/pe";
-
-import {
-  Timeslot,
-  LockOption,
-  type Activity,
-  type CustomActivity,
-  type Sections,
-  type SectionLockOption,
+import type {
+  Activity,
+  CustomActivity,
+  Sections,
+  SectionLockOption,
 } from "../lib/activity";
+import { Timeslot, LockOption } from "../lib/activity";
+import type { Class } from "../lib/class";
 import { Slot, TIMESLOT_STRINGS, WEEKDAY_STRINGS } from "../lib/dates";
 import { useHydrantContext } from "../lib/hydrant";
+import type { PEClass } from "../lib/pe";
 import { PESection } from "../lib/pe";
 import { Checkbox } from "./ui/checkbox";
 import { ColorPickerInput } from "./ui/colorpicker-input";

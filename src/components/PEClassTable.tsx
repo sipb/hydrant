@@ -1,14 +1,6 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type Dispatch,
-  type ReactNode,
-  type SetStateAction,
-} from "react";
-
-import type { IRowNode, ColDef } from "ag-grid-community";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
+import { LuStar } from "react-icons/lu";
 
 import {
   Box,
@@ -18,16 +10,15 @@ import {
   Span,
   useBreakpointValue,
 } from "@chakra-ui/react";
-import { type CustomCellRendererProps } from "ag-grid-react";
+import type { IRowNode, ColDef } from "ag-grid-community";
+import type { CustomCellRendererProps } from "ag-grid-react";
 import { AgGridReact } from "ag-grid-react";
-import { LuStar } from "react-icons/lu";
-
-import type { State } from "../lib/state";
 
 import { ColorStyles } from "../lib/colors";
 import { PE_ICON_FLAGS } from "../lib/flags";
 import { useHydrantContext } from "../lib/hydrant";
-import { type PEFlags, type PEClass } from "../lib/pe";
+import type { PEFlags, PEClass } from "../lib/pe";
+import type { State } from "../lib/state";
 import {
   HYDRANT_THEME,
   INITIAL_SORT,

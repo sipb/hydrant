@@ -1,3 +1,8 @@
+import type {
+  Module,
+  CellKeyDownEvent,
+  FullWidthCellKeyDownEvent,
+} from "ag-grid-community";
 import {
   ModuleRegistry,
   ClientSideRowModelModule,
@@ -7,9 +12,6 @@ import {
   CellStyleModule,
   RowStyleModule,
   themeQuartz,
-  type Module,
-  type CellKeyDownEvent,
-  type FullWidthCellKeyDownEvent,
 } from "ag-grid-community";
 
 export const HYDRANT_THEME = themeQuartz.withParams({

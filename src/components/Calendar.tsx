@@ -8,10 +8,8 @@ import {
   Text,
   VisuallyHidden,
 } from "@chakra-ui/react";
-import FullCalendar, {
-  type EventDisplayInfo,
-  type EventApi,
-} from "@fullcalendar/react";
+import type { EventDisplayInfo, EventApi } from "@fullcalendar/react";
+import FullCalendar from "@fullcalendar/react";
 import interactionPlugin from "@fullcalendar/react/interaction";
 import themePlugin from "@fullcalendar/react/themes/monarch";
 import timeGridPlugin from "@fullcalendar/react/timegrid";
@@ -187,7 +185,8 @@ export function Calendar() {
       return null;
     }
 
-    const room = event.extendedProps.room;
+    const room: unknown = event.extendedProps.room;
+    const roomClarification: unknown = event.extendedProps.roomClarification;
     const activity = event.extendedProps.activity;
     const distanceWarning = getDistanceWarning(event);
     const smallText = isNarrow || isShort;
@@ -196,8 +195,6 @@ export function Calendar() {
     if (typeof room !== "string" && room !== undefined) {
       return null;
     }
-
-    room satisfies string | undefined;
 
     return (
       <>
@@ -220,9 +217,9 @@ export function Calendar() {
             title={event.title}
           />
         )}
-        {event.extendedProps.roomClarification ? (
+        {typeof roomClarification === "string" && roomClarification ? (
           <Tooltip
-            content={event.extendedProps.roomClarification}
+            content={roomClarification}
             portalled
             positioning={{ placement: "top" }}
           >

@@ -1,9 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router";
 
-import type { CustomValidator, RJSFSchema, UiSchema } from "@rjsf/utils";
-import type { JSONSchema7Definition } from "json-schema";
-
 import {
   Container,
   Link,
@@ -21,10 +18,10 @@ import {
 } from "@chakra-ui/react";
 import { Theme as ChakraUITheme } from "@rjsf/chakra-ui";
 import { withTheme } from "@rjsf/core";
+import type { CustomValidator, RJSFSchema, UiSchema } from "@rjsf/utils";
 import { customizeValidator } from "@rjsf/validator-ajv8";
+import type { JSONSchema7Definition } from "json-schema";
 import { stringify as tomlStringify, parse as tomlParse } from "smol-toml";
-
-import type { Route } from "./+types/overrides.($prefillId)";
 
 import {
   additionalProperties,
@@ -32,6 +29,7 @@ import {
 } from "../../scrapers/overrides.toml.d/override-schema.json";
 import logo from "../assets/logo.svg";
 import { Alert } from "../components/ui/alert";
+import type { Route } from "./+types/overrides.($prefillId)";
 
 type FormData = Record<string, unknown>[];
 
@@ -59,10 +57,9 @@ type OverridesRecord = Record<
   { name: string; data: () => Promise<string> }
 >;
 
-const overrides: OverridesRecord = Object.assign(
-  {} as OverridesRecord,
-  ...Object.entries(
-    import.meta.glob("../../scrapers/overrides.toml.d/**/*.toml", {
+const overrides: OverridesRecord = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>("../../scrapers/overrides.toml.d/**/*.toml", {
       query: "raw",
       import: "default",
     }),
@@ -70,7 +67,7 @@ const overrides: OverridesRecord = Object.assign(
     const split = key.split("/");
     const name = split.slice(-1)[0].split(".")[0].toUpperCase();
 
-    return { [key]: { name, data } };
+    return [key, { name, data }] as const;
   }),
 );
 
@@ -296,7 +293,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
         },
         ...Object.fromEntries(
           Object.entries(additionalProperties.properties).map(
-            ([key, value]) => {
+            ([key, value]): [string, UiSchema] => {
               if ("description" in value) {
                 return [
                   key,
@@ -306,6 +303,9 @@ export default function App({ loaderData }: Route.ComponentProps) {
                     "ui:description": value.description,
                     ...("type" in value && value.type === "boolean"
                       ? { "ui:widget": "checkbox" }
+                      : {}),
+                    ...(key === "description"
+                      ? { "ui:widget": "textarea" }
                       : {}),
                   },
                 ];
@@ -317,8 +317,6 @@ export default function App({ loaderData }: Route.ComponentProps) {
         ),
       },
     } satisfies UiSchema;
-
-    uiSchema.items.description["ui:widget"] = "textarea";
 
     return uiSchema;
   }, [data.length, error]);
