@@ -1,9 +1,13 @@
-import { type DeflatedClass, parseDeflatedClass } from "./activity";
+import {
+  type DeflatedClass,
+  deflatedClassId,
+  parseDeflatedClass,
+} from "./activity";
 import type { DeflatedSave } from "./schema";
 import type { Class } from "./class";
 import type { Term } from "./dates";
 import { SectionKind } from "./raw";
-import type { ScheduleContents } from "./auth";
+import type { ScheduleContents, ScheduleSubject } from "./auth";
 import { UAParser } from "ua-parser-js";
 
 import "temporal-polyfill/global";
@@ -29,15 +33,13 @@ export function toScheduleContents(
   classes: Map<string, Class>,
 ): ScheduleContents {
   const selectedSubjects = state[0].flatMap((deflated) => {
-    const number = typeof deflated === "string" ? deflated : deflated[0];
+    const number = deflatedClassId(deflated);
     const cls = classes.get(number);
     if (!cls) return [];
 
     const locked = parseDeflatedClass(deflated).sections;
-    const allowedSections: ScheduleContents["selectedSubjects"][number]["allowedSections"] =
-      {};
-    const selectedSections: ScheduleContents["selectedSubjects"][number]["selectedSections"] =
-      {};
+    const allowedSections: ScheduleSubject["allowedSections"] = {};
+    const selectedSections: ScheduleSubject["selectedSections"] = {};
     cls.sections.forEach((secs, i) => {
       const index = locked[i];
       if (typeof index !== "number") return;
@@ -89,12 +91,10 @@ export function fromScheduleContents(
 }
 
 /** Whether a deflated save has nothing in it. */
-export function isEmptyState(state: unknown[] | null): boolean {
+export function isEmptyState(state: DeflatedSave | null): boolean {
   if (!state) return true;
-  const [classes, customActivities, , peClasses] = state as (
-    unknown[] | null | undefined
-  )[];
-  return !classes?.length && !customActivities?.length && !peClasses?.length;
+  const [classes, customActivities, , peClasses] = state;
+  return !classes.length && !customActivities?.length && !peClasses?.length;
 }
 
 /** End of a Hydrant save's Fireroad name, e.g. " (Fall 2026)". */

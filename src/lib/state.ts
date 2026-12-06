@@ -8,7 +8,7 @@ import type {
   SectionLockOption,
   Sections,
 } from "./activity";
-import { CustomActivity } from "./activity";
+import { CustomActivity, deflatedClassId } from "./activity";
 import { scheduleSlots } from "./calendarSlots";
 import { Class } from "./class";
 import { Term, getTerms } from "./dates";
@@ -409,17 +409,18 @@ export class State {
 
   /** Star or unstar a class */
   toggleStarClass(cls: Class): void {
-    if (this.starredClasses.has(cls.id)) {
-      this.starredClasses.delete(cls.id);
-    } else {
-      this.starredClasses.add(cls.id);
-    }
+    toggle(this.starredClasses, cls.id);
     const starredArray = Array.from(this.starredClasses);
 
     this.store.globalSet("starredClasses", starredArray);
-    if (this.accessToken)
-      void setFavoriteCourses(this.accessToken, starredArray);
-    this.updateState();
+    if (this.accessToken) {
+      setFavoriteCourses(this.accessToken, starredArray).catch(
+        (err: unknown) => {
+          console.error("Failed to sync favorite courses:", err);
+        },
+      );
+    }
+    this.updateState(false);
   }
 
   /** Check if a class is starred */
@@ -451,13 +452,9 @@ export class State {
 
   /** Star or unstar a PE class */
   toggleStarPEClass(cls: PEClass): void {
-    if (this.starredPEClasses.has(cls.id)) {
-      this.starredPEClasses.delete(cls.id);
-    } else {
-      this.starredPEClasses.add(cls.id);
-    }
+    toggle(this.starredPEClasses, cls.id);
     this.store.set("starredPEClasses", Array.from(this.starredPEClasses));
-    this.updateState();
+    this.updateState(false);
   }
 
   /** Check if a PE class is starred */
@@ -597,7 +594,7 @@ export class State {
     const result: T[] = [];
     for (const item of deflated) {
       // old saves stored a bare id instead of an array
-      const id = typeof item === "string" ? item : item[0];
+      const id = deflatedClassId(item);
       const cls = lookup(id);
       if (!cls) {
         this.unknownSubjects.add(id);
@@ -617,7 +614,7 @@ export class State {
       url.searchParams.delete("s");
       window.history.pushState({}, "", url);
     }
-    const storage = this.storedSave(id);
+    const storage = this.store.getSave(id);
     if (!storage) return;
     this.inflate(storage);
     this.saveId = id;
@@ -628,7 +625,7 @@ export class State {
   storeSave(id?: string, update = true): void {
     if (id) {
       const deflated = this.deflate();
-      if (JSON.stringify(deflated) !== JSON.stringify(this.storedSave(id))) {
+      if (JSON.stringify(deflated) !== JSON.stringify(this.store.getSave(id))) {
         this.store.set(id, deflated);
         this.markChanged(id);
       }
@@ -731,8 +728,7 @@ export class State {
     this.starredClasses = new Set(this.store.globalGet("starredClasses"));
 
     // backwards compatibility, change from term store to global store
-    const storedStarredTerm = this.store.get("starredClasses") as
-      string[] | null;
+    const storedStarredTerm = this.store.get("starredClasses");
     if (storedStarredTerm) {
       storedStarredTerm.forEach((cls) => this.starredClasses.add(cls));
       this.store.globalSet("starredClasses", Array.from(this.starredClasses));
@@ -777,6 +773,10 @@ export class State {
       // user signed in, merge remote favorites with local ones
       getFavoriteCourses(token)
         .then(async (favoriteCourses) => {
+          const remote = new Set(favoriteCourses);
+          const localOnly = [...this.starredClasses].some(
+            (cls) => !remote.has(cls),
+          );
           favoriteCourses.forEach((cls) => this.starredClasses.add(cls));
 
           const starredArray = Array.from(this.starredClasses);
@@ -784,7 +784,7 @@ export class State {
           this.updateState(false);
 
           // push stars made while signed out back up to fireroad
-          if (starredArray.length > favoriteCourses.length) {
+          if (localOnly) {
             await setFavoriteCourses(token, starredArray);
           }
         })
@@ -822,10 +822,6 @@ export class State {
       unique = `${base} (${i.toString()})`;
     }
     return unique;
-  }
-
-  private storedSave(id: string): DeflatedSave | null {
-    return this.store.get(id) as DeflatedSave | null;
   }
 
   private findSave(id: string): Save | undefined {
@@ -919,7 +915,8 @@ export class State {
     );
     // if this device only has blank schedules, replace them
     const blankIds = this.saves.every(
-      (save) => !this.remoteOf(save) && isEmptyState(this.storedSave(save.id)),
+      (save) =>
+        !this.remoteOf(save) && isEmptyState(this.store.getSave(save.id)),
     )
       ? new Set(this.saves.map((save) => save.id))
       : new Set<string>();
@@ -1050,7 +1047,7 @@ export class State {
     const token = this.accessToken;
     const username = this.username;
     const save = this.findSave(id);
-    const state = this.storedSave(id);
+    const state = this.store.getSave(id);
     if (!token || !username || !save || !state) return;
 
     const remote = this.remoteOf(save);
@@ -1175,3 +1172,8 @@ export class State {
 
 /** How long to wait after the last change before syncing a save, in ms. */
 const SYNC_DELAY = 2000;
+
+/** Add id to set if missing, otherwise remove it. */
+function toggle(set: Set<string>, id: string): void {
+  if (!set.delete(id)) set.add(id);
+}

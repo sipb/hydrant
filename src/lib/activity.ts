@@ -417,6 +417,11 @@ export function deflateClass(id: string, cls: SavedClass): DeflatedClass {
   ];
 }
 
+/** get id of a deflated class. */
+export function deflatedClassId(deflated: DeflatedClass): string {
+  return typeof deflated === "string" ? deflated : deflated[0];
+}
+
 /** split a deflated class into its color, room overrides, and locked section indices. */
 export function parseDeflatedClass(parsed: DeflatedClass): {
   color?: string;
@@ -427,8 +432,9 @@ export function parseDeflatedClass(parsed: DeflatedClass): {
   let offset = 1;
   const color = typeof parsed[1] === "string" ? parsed[1] : undefined;
   if (color !== undefined) offset += 1;
-  const roomOverrides = Array.isArray(parsed[offset])
-    ? (parsed[offset] as string[])
+  const maybeOverrides = parsed[offset];
+  const roomOverrides = Array.isArray(maybeOverrides)
+    ? maybeOverrides
     : undefined;
   if (roomOverrides) offset += 1;
   const sections = parsed

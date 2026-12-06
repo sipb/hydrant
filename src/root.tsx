@@ -99,22 +99,29 @@ export const Layout = withEmotionCache((props: LayoutProps, cache) => {
   );
 });
 
+let verifiedToken: string | undefined;
+
 export async function clientLoader() {
   const session = await getSession(document.cookie);
+  const token = session.get("access_token");
 
-  if (session.has("access_token")) {
-    const response = await fetch(FIREROAD_VERIFY_URL, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${session.get("access_token") ?? ""}`,
-      },
-    });
+  if (token && token !== verifiedToken) {
+    let response: Response;
+    try {
+      response = await fetch(FIREROAD_VERIFY_URL, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      // fireroad is down, dont auto log the user out
+      return { session };
+    }
 
     if (!response.ok) {
       // token expired
       document.cookie = await destroySession(session);
       return { session: null };
     }
+    verifiedToken = token;
   }
 
   return { session };

@@ -1,10 +1,12 @@
-import type { Preferences, Save } from "./schema";
+import type { DeflatedSave, Preferences, Save } from "./schema";
 
 export interface TermStore {
   saves: Save[];
   /** Array of PE class ids that are starred */
   starredPEClasses: string[];
-  [saveId: string]: unknown[];
+  /** Starred classes from before they moved to {@link GlobalStore} */
+  starredClasses: string[];
+  [saveId: string]: DeflatedSave | Save[] | string[];
 }
 
 export interface GlobalStore {
@@ -39,6 +41,12 @@ export class Store {
     return result !== null ? (JSON.parse(result) as TermStore[T]) : null;
   }
 
+  /** Return the saved schedule with the given id. */
+  getSave(id: string): DeflatedSave | null {
+    const result = localStorage.getItem(this.toKey(id, false));
+    return result !== null ? (JSON.parse(result) as DeflatedSave) : null;
+  }
+
   /** Return the corresponding global saved value. */
   globalGet<T extends keyof GlobalStore>(key: T): GlobalStore[T] | null {
     const result = localStorage.getItem(this.toKey(key, true));
@@ -60,9 +68,5 @@ export class Store {
 
   delete(key: keyof TermStore): void {
     localStorage.removeItem(this.toKey(key.toString(), false));
-  }
-
-  globalDelete(key: keyof GlobalStore): void {
-    localStorage.removeItem(this.toKey(key, true));
   }
 }

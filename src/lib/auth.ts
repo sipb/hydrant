@@ -156,17 +156,19 @@ export interface HydrantScheduleData {
   state?: DeflatedSave;
 }
 
+export interface ScheduleSubject {
+  subject_id: string;
+  title: string;
+  /** Total units; old app reads this as a number */
+  units: number;
+  /** Section indices the user allows, omitted by apps when unconstrained */
+  allowedSections?: Partial<Record<FireroadSectionKind, number[]>>;
+  /** Chosen section indices, omitted by apps before a schedule is picked */
+  selectedSections?: Partial<Record<FireroadSectionKind, number>>;
+}
+
 export interface ScheduleContents {
-  selectedSubjects: {
-    subject_id: string;
-    title: string;
-    /** Total units; old app reads this as a number */
-    units: number;
-    /** Section indices the user allows, omitted by apps when unconstrained */
-    allowedSections?: Partial<Record<FireroadSectionKind, number[]>>;
-    /** Chosen section indices, omitted by apps before a schedule is picked */
-    selectedSections?: Partial<Record<FireroadSectionKind, number>>;
-  }[];
+  selectedSubjects: ScheduleSubject[];
   hydrant?: HydrantScheduleData;
 }
 
