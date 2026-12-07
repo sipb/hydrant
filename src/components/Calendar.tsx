@@ -5,6 +5,7 @@ import {
   Circle,
   Flex,
   Float,
+  Span,
   Text,
   VisuallyHidden,
 } from "@chakra-ui/react";
@@ -245,7 +246,7 @@ export function Calendar() {
                 tabIndex={0}
                 _print={{ boxShadow: "none" }}
               >
-                <span aria-hidden="true">!</span>
+                <Span aria-hidden="true">!</Span>
                 <VisuallyHidden>Long walk before this class</VisuallyHidden>
               </Circle>
             </Tooltip>
