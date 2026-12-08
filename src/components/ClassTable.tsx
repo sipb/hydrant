@@ -439,6 +439,7 @@ function ClassFlags(props: {
                 onChange(flag, !checked);
               }}
               title={label}
+              aria-pressed={checked}
               variant={checked ? "solid" : "outline"}
             >
               {image}
@@ -449,6 +450,7 @@ function ClassFlags(props: {
               onClick={() => {
                 onChange(flag, !checked);
               }}
+              aria-pressed={checked}
               variant={checked ? "solid" : "outline"}
             >
               {label}
@@ -465,9 +467,11 @@ function ClassFlags(props: {
         {renderGroup(CLASS_FLAGS_1)}
         <Button
           onClick={() => {
-            setAllFlags(!allFlags);
+            setAllFlags((prev) => !prev);
           }}
           size="sm"
+          aria-pressed={allFlags}
+          variant={allFlags ? "solid" : undefined}
         >
           {allFlags ? <LuMinus /> : <LuPlus />}
           {allFlags ? "Less filters" : "More filters"}

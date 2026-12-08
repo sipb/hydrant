@@ -61,6 +61,11 @@ export const system = createSystem(defaultConfig, {
       bg: "bg",
       color: "fg",
     },
+    '[data-state="open"], [data-state="closed"]': {
+      _motionReduce: {
+        animationDuration: "1ms !important",
+      },
+    },
   },
   theme: {
     tokens: {
