@@ -615,7 +615,7 @@ export function ClassTable() {
           <Flex align="center" gap={1} h="100%">
             {params.data.class.new && (
               <Tooltip content="New class!">
-                <Span display="inline-flex" color="hydrant.solid">
+                <Span display="inline-flex" color="hydrant.fg">
                   <LuBadgePlus />
                 </Span>
               </Tooltip>

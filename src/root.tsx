@@ -16,6 +16,7 @@ import { Flex, Spinner, Text, Stack, Code, Link } from "@chakra-ui/react";
 
 import "@fontsource-variable/ibm-plex-sans/index.css";
 import "@fontsource/ibm-plex-mono/index.css";
+import "@fontsource/ibm-plex-mono/600.css";
 
 import "temporal-polyfill/global";
 

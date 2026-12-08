@@ -74,39 +74,59 @@ export const system = createSystem(defaultConfig, {
         gray: slate,
         red: rose,
       },
-      shadows: {
-        // shadows a bit tinted instead of pure black
-        xs: { value: "0 1px 2px 0 rgba(15, 23, 42, 0.06)" },
-        sm: {
-          value:
-            "0 1px 2px 0 rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.07)",
-        },
-        md: {
-          value:
-            "0 2px 4px -1px rgba(15, 23, 42, 0.05), 0 6px 16px -2px rgba(15, 23, 42, 0.09)",
-        },
-        lg: {
-          value:
-            "0 4px 8px -2px rgba(15, 23, 42, 0.05), 0 12px 28px -4px rgba(15, 23, 42, 0.12)",
-        },
-        xl: {
-          value:
-            "0 8px 16px -4px rgba(15, 23, 42, 0.06), 0 24px 48px -8px rgba(15, 23, 42, 0.16)",
-        },
-      },
     },
     semanticTokens: {
+      shadows: {
+        xs: {
+          value: {
+            _light: "0 1px 2px 0 {colors.gray.900/6}",
+            _dark:
+              "0 1px 1px {colors.black/64}, 0 0 1px inset {colors.gray.300/20}",
+          },
+        },
+        sm: {
+          value: {
+            _light:
+              "0 1px 2px 0 {colors.gray.900/5}, 0 2px 6px -1px {colors.gray.900/7}",
+            _dark:
+              "0 2px 4px {colors.black/64}, 0 0 1px inset {colors.gray.300/30}",
+          },
+        },
+        md: {
+          value: {
+            _light:
+              "0 2px 4px -1px {colors.gray.900/5}, 0 6px 16px -2px {colors.gray.900/9}",
+            _dark:
+              "0 4px 8px {colors.black/64}, 0 0 1px inset {colors.gray.300/30}",
+          },
+        },
+        lg: {
+          value: {
+            _light:
+              "0 4px 8px -2px {colors.gray.900/5}, 0 12px 28px -4px {colors.gray.900/12}",
+            _dark:
+              "0 8px 16px {colors.black/64}, 0 0 1px inset {colors.gray.300/30}",
+          },
+        },
+        xl: {
+          value: {
+            _light:
+              "0 8px 16px -4px {colors.gray.900/6}, 0 24px 48px -8px {colors.gray.900/16}",
+            _dark:
+              "0 16px 24px {colors.black/64}, 0 0 1px inset {colors.gray.300/30}",
+          },
+        },
+      },
       radii: {
-        // a bit softer
-        l1: { value: "6px" },
-        l2: { value: "10px" },
-        l3: { value: "14px" },
+        l1: { value: "4px" },
+        l2: { value: "6px" },
+        l3: { value: "10px" },
       },
       colors: {
         // makes `colorPalette="hydrant"` work
         hydrant: {
           contrast: {
-            value: { _light: "white", _dark: "{colors.hydrant.950}" },
+            value: "white",
           },
           fg: {
             value: {
@@ -133,21 +153,18 @@ export const system = createSystem(defaultConfig, {
             },
           },
           solid: {
-            value: {
-              _light: "{colors.hydrant.700}",
-              _dark: "{colors.hydrant.400}",
-            },
+            value: "{colors.hydrant.700}",
           },
           focusRing: {
             value: {
-              _light: "{colors.hydrant.500}",
+              _light: "{colors.hydrant.600}",
               _dark: "{colors.hydrant.400}",
             },
           },
           // this one is important for outline buttons
           border: {
             value: {
-              _light: "{colors.hydrant.500}",
+              _light: "{colors.hydrant.600}",
               _dark: "{colors.hydrant.400}",
             },
           },
@@ -160,7 +177,11 @@ export const system = createSystem(defaultConfig, {
             value: { _light: "white", _dark: "{colors.gray.900}" },
           },
           subtle: {
-            value: { _light: "{colors.gray.100}", _dark: "{colors.gray.900}" },
+            value: {
+              _light: "{colors.gray.100}",
+              _dark:
+                "color-mix(in oklab, {colors.gray.950}, {colors.gray.900})",
+            },
           },
           muted: {
             value: { _light: "{colors.gray.200}", _dark: "{colors.gray.800}" },
@@ -174,10 +195,14 @@ export const system = createSystem(defaultConfig, {
             value: { _light: "{colors.gray.900}", _dark: "{colors.gray.100}" },
           },
           muted: {
-            value: { _light: "{colors.gray.600}", _dark: "{colors.gray.400}" },
+            value: { _light: "{colors.gray.600}", _dark: "{colors.gray.300}" },
           },
           subtle: {
-            value: { _light: "{colors.gray.500}", _dark: "{colors.gray.500}" },
+            value: {
+              _light:
+                "color-mix(in oklab, {colors.gray.500}, {colors.gray.600})",
+              _dark: "{colors.gray.400}",
+            },
           },
         },
         border: {
@@ -185,7 +210,11 @@ export const system = createSystem(defaultConfig, {
             value: { _light: "{colors.gray.200}", _dark: "{colors.gray.800}" },
           },
           muted: {
-            value: { _light: "{colors.gray.100}", _dark: "{colors.gray.900}" },
+            value: {
+              _light: "{colors.gray.100}",
+              _dark:
+                "color-mix(in oklab, {colors.gray.900}, {colors.gray.800})",
+            },
           },
           emphasized: {
             value: { _light: "{colors.gray.300}", _dark: "{colors.gray.700}" },
