@@ -73,7 +73,7 @@
         "title": "Lecture sections",
         "description": "Lecture timeslots and rooms",
         "items": {
-          "$ref": "#/definitions/rawSection"
+          "$ref": "#/$defs/rawSection"
         }
       },
       "recitationSections": {
@@ -81,7 +81,7 @@
         "title": "Recitation sections",
         "description": "Recitation timeslots and rooms",
         "items": {
-          "$ref": "#/definitions/rawSection"
+          "$ref": "#/$defs/rawSection"
         }
       },
       "labSections": {
@@ -89,7 +89,7 @@
         "title": "Lab sections",
         "description": "Lab timeslots and rooms",
         "items": {
-          "$ref": "#/definitions/rawSection"
+          "$ref": "#/$defs/rawSection"
         }
       },
       "designSections": {
@@ -97,7 +97,7 @@
         "title": "Design sections",
         "description": "Design timeslots and rooms",
         "items": {
-          "$ref": "#/definitions/rawSection"
+          "$ref": "#/$defs/rawSection"
         }
       },
       "lectureRawSections": {
@@ -430,11 +430,11 @@
         "properties": {
           "start": {
             "title": "Start Date",
-            "$ref": "#/definitions/quarterDate"
+            "$ref": "#/$defs/quarterDate"
           },
           "end": {
             "title": "End Date",
-            "$ref": "#/definitions/quarterDate"
+            "$ref": "#/$defs/quarterDate"
           }
         }
       },
@@ -625,7 +625,7 @@
       }
     ]
   },
-  "definitions": {
+  "$defs": {
     "rawTimeSlot": {
       "type": "array",
       "title": "Raw timeslot",
@@ -652,7 +652,7 @@
         {
           "type": "array",
           "items": {
-            "$ref": "#/definitions/rawTimeSlot"
+            "$ref": "#/$defs/rawTimeSlot"
           }
         },
         {

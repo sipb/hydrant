@@ -22,13 +22,10 @@ import { Theme as ChakraUITheme } from "@rjsf/chakra-ui";
 import { withTheme } from "@rjsf/core";
 import type { CustomValidator, RJSFSchema, UiSchema } from "@rjsf/utils";
 import { customizeValidator } from "@rjsf/validator-ajv8";
-import type { JSONSchema7Definition } from "json-schema";
+import type { JSONSchema7 } from "json-schema";
 import { stringify as tomlStringify, parse as tomlParse } from "smol-toml";
 
-import {
-  additionalProperties,
-  definitions,
-} from "../../scrapers/overrides.toml.d/override-schema.json";
+import overrideSchema from "../../scrapers/overrides.toml.d/override-schema.json";
 import type { Route } from "./+types/overrides.($prefillId)";
 
 import logo from "../assets/logo.svg";
@@ -38,16 +35,19 @@ type FormData = Record<string, unknown>[];
 const Form = withTheme<FormData>(ChakraUITheme);
 const validator = customizeValidator<FormData>();
 
+const itemSchema: JSONSchema7 = (() => {
+  const items = overrideSchema.additionalProperties;
+  if (typeof items !== "object") {
+    throw new Error("override schema items must be an object");
+  }
+  return items;
+})();
+
 const schema: RJSFSchema = {
   title: "Overrides",
   type: "array",
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  items: {
-    ...additionalProperties,
-    required: ["number"],
-  } as unknown as JSONSchema7Definition,
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  definitions: definitions as Record<string, JSONSchema7Definition>,
+  items: { ...itemSchema, required: ["number"] },
+  $defs: overrideSchema.$defs,
 };
 
 // less columns on smaller screens :/
@@ -294,26 +294,25 @@ export default function App({ loaderData }: Route.ComponentProps) {
           "ui:field": "LayoutHeaderField",
         },
         ...Object.fromEntries(
-          Object.entries(additionalProperties.properties).map(
+          Object.entries(itemSchema.properties ?? {}).map(
             ([key, value]): [string, UiSchema] => {
-              if ("description" in value) {
-                return [
-                  key,
-                  {
-                    ...value,
-                    "ui:title": value.title,
-                    "ui:description": value.description,
-                    ...("type" in value && value.type === "boolean"
-                      ? { "ui:widget": "checkbox" }
-                      : {}),
-                    ...(key === "description"
-                      ? { "ui:widget": "textarea" }
-                      : {}),
-                  },
-                ];
-              } else {
-                return [key, value];
+              if (typeof value !== "object") {
+                // boolean, not valid for ui schema
+                return [key, {}];
               }
+              return [
+                key,
+                {
+                  "ui:title": value.title,
+                  "ui:description": value.description,
+                  "ui:widget":
+                    key === "description"
+                      ? "textarea"
+                      : value.type === "boolean"
+                        ? "checkbox"
+                        : undefined,
+                },
+              ];
             },
           ),
         ),
