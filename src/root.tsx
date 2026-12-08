@@ -18,6 +18,7 @@ import "temporal-polyfill/global";
 
 import "@fontsource-variable/ibm-plex-sans/index.css";
 import "@fontsource/ibm-plex-mono/index.css";
+import "@fontsource/ibm-plex-mono/600.css";
 
 export const links: Route.LinksFunction = () => [
   {
