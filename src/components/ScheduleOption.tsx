@@ -1,10 +1,11 @@
 import { useState } from "react";
 
 import { IconButton, Flex, CloseButton } from "@chakra-ui/react";
+import { Alert } from "./ui/alert";
+
 import { LuArrowLeft, LuArrowRight } from "react-icons/lu";
 
 import { useHydrantContext } from "../lib/hydrant";
-import { Alert } from "./ui/alert";
 
 export function ScheduleOption() {
   const [tooManyOptions, setTooManyOptions] = useState(true);

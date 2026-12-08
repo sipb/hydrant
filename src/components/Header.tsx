@@ -14,19 +14,21 @@ import {
   Portal,
 } from "@chakra-ui/react";
 import { useColorModeValue } from "./ui/color-mode";
+
 import { LuSettings, LuX } from "react-icons/lu";
+
 import { keyframes } from "@emotion/react";
 
 import { COLOR_SCHEME_PRESETS } from "../lib/colors";
+import { useHydrantContext } from "../lib/hydrant";
 import { MEASUREMENT_SYSTEM_PRESETS } from "../lib/measurement";
 import type { Preferences } from "../lib/schema";
 import { DEFAULT_PREFERENCES } from "../lib/schema";
-import { useHydrantContext } from "../lib/hydrant";
-
-import logo from "../assets/logo.svg";
-import logoDark from "../assets/logo-dark.svg";
-import hydraAnt from "../assets/hydraAnt.png";
 import { SIPBLogo } from "./ButtonsLinks";
+
+import hydraAnt from "../assets/hydraAnt.png";
+import logoDark from "../assets/logo-dark.svg";
+import logo from "../assets/logo.svg";
 
 // Brief nudge when someone clicks outside the dialog, to hint that the click
 // was ignored rather than just doing nothing. Skipped under reduced motion.
@@ -238,9 +240,9 @@ export function Header() {
   const [show, setShow] = useState(urlNameOrig !== null);
 
   const onClose = () => {
-    setSearchParams((searchParams) => {
-      searchParams.delete("ti");
-      return searchParams;
+    setSearchParams((searchParamsNew) => {
+      searchParamsNew.delete("ti");
+      return searchParamsNew;
     });
     setShow(false);
   };

@@ -1,11 +1,11 @@
+import type { GridProps } from "@chakra-ui/react";
 import {
   Box,
   Flex,
   Grid,
   Group,
-  SkipNavContent,
   SkipNavLink,
-  type GridProps,
+  SkipNavContent,
 } from "@chakra-ui/react";
 
 import { ActivityDescription } from "../components/ActivityDescription";
@@ -15,20 +15,19 @@ import { CalendarPanel } from "../components/Calendar";
 import { ClassTypesSwitcher } from "../components/ClassTypes";
 import { Footer } from "../components/Footers";
 import { Header, PreferencesDialog } from "../components/Header";
-import { SelectedActivities } from "../components/SelectedActivities";
 import { ScheduleSwitcher } from "../components/ScheduleSwitcher";
+import { SelectedActivities } from "../components/SelectedActivities";
 import { TermSwitcher } from "../components/TermSwitcher";
-
-import { State } from "../lib/state";
-import { Term, getClosestUrlName, type LatestTermInfo } from "../lib/dates";
+import type { LatestTermInfo } from "../lib/dates";
+import { Term, getClosestUrlName } from "../lib/dates";
+import type { SemesterData } from "../lib/hydrant";
 import {
   useHydrant,
   HydrantContext,
   fetchNoCache,
   getStateMaps,
-  type SemesterData,
 } from "../lib/hydrant";
-
+import { State } from "../lib/state";
 import type { Route } from "./+types/_index";
 
 export async function clientLoader({ url }: Route.ClientLoaderArgs) {

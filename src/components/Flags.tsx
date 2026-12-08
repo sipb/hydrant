@@ -1,13 +1,15 @@
-import { Flex, Image, Span, type ImageProps } from "@chakra-ui/react";
-import type { IconType } from "react-icons";
-import { LuCalendarRange } from "react-icons/lu";
+import type { ImageProps } from "@chakra-ui/react";
+import { Flex, Image, Span, VisuallyHidden } from "@chakra-ui/react";
 import { useColorModeValue } from "./ui/color-mode";
 import { Tooltip } from "./ui/tooltip";
 
+import type { IconType } from "react-icons";
+import { LuCalendarRange } from "react-icons/lu";
+
 import type { Flags } from "../lib/class";
-import type { PEClass } from "../lib/pe";
-import { useHydrantContext } from "../lib/hydrant";
 import { DARK_IMAGES, PE_ICON_FLAGS, getFlagImg } from "../lib/flags";
+import { useHydrantContext } from "../lib/hydrant";
+import type { PEClass } from "../lib/pe";
 
 /** Image for an academic flag, inverted in dark mode where needed. */
 export function FlagImage(props: { flag: keyof Flags } & ImageProps) {
@@ -47,13 +49,9 @@ function FlagIcon(props: {
 
   return (
     <Tooltip content={label}>
-      <Span
-        role="img"
-        aria-label={label}
-        display="inline-flex"
-        tabIndex={focusable ? 0 : undefined}
-      >
-        <Icon />
+      <Span display="inline-flex" tabIndex={focusable ? 0 : undefined}>
+        <Icon aria-hidden="true" />
+        <VisuallyHidden>{label}</VisuallyHidden>
       </Span>
     </Tooltip>
   );

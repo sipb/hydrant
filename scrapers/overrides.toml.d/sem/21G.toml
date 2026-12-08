@@ -1,7 +1,7 @@
 #:schema ../override-schema.json
 
 ["21G.312"]
-hass = [ "H" ]
+hass = ["H"]
 lectureUnits = 3
 labUnits = 0
 preparationUnits = 9
@@ -15,7 +15,7 @@ url = "https://sites.mit.edu/languages/areas-of-study/french-studies/"
 new = true
 
 ["21G.346"]
-hass = [ "H" ]
+hass = ["H"]
 lectureUnits = 3
 labUnits = 0
 preparationUnits = 9
@@ -28,7 +28,7 @@ inCharge = "Larysa Smirnova"
 url = "https://sites.mit.edu/languages/areas-of-study/french-studies/"
 
 ["21G.710"]
-hass = [ "H" ]
+hass = ["H"]
 lectureUnits = 3
 labUnits = 0
 preparationUnits = 9
@@ -45,7 +45,7 @@ new = true
 lectureUnits = 0
 labUnits = 0
 preparationUnits = 0
-hass = [ "H" ]
+hass = ["H"]
 isVariableUnits = true
 level = "U"
 prereqs = "21G.704 or permission of instructor"

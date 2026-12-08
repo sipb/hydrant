@@ -1,16 +1,10 @@
 import { expect, test, describe } from "vitest";
-import { State } from "../src/lib/state";
+
 import { Class } from "../src/lib/class";
 import { COLOR_SCHEME_LIGHT } from "../src/lib/colors";
-import {
-  CI,
-  GIR,
-  HASS,
-  Level,
-  SectionKind,
-  TermCode,
-  type RawClass,
-} from "../src/lib/raw";
+import type { RawClass } from "../src/lib/raw";
+import { CI, GIR, HASS, Level, SectionKind, TermCode } from "../src/lib/raw";
+import { State } from "../src/lib/state";
 
 const baseRawClass: RawClass = {
   number: "21H.143",
@@ -75,10 +69,14 @@ function makeClass(number: string, hasFinal: boolean): Class {
   );
 }
 
-function makeStateWithClasses(classes: Class[]): State {
-  const state = Object.create(State.prototype) as State;
-  (state as unknown as { selectedClasses: Class[] }).selectedClasses = classes;
+function makeState(fields: object): State {
+  const state: unknown = Object.assign(Object.create(State.prototype), fields);
+  if (!(state instanceof State)) throw new Error("expected a State");
   return state;
+}
+
+function makeStateWithClasses(classes: Class[]): State {
+  return makeState({ selectedClasses: classes });
 }
 
 describe("State.finalsCount", () => {
@@ -123,20 +121,12 @@ function makeStateWithStarredClasses(
   starredClasses: Set<string>,
   classes: Class[],
 ): State {
-  const state = Object.create(State.prototype) as State;
-  (state as unknown as { starred: Record<string, Set<string>> }).starred = {
-    starredClasses,
-    starredPEClasses: new Set(),
-  };
-  (state as unknown as { store: { set: () => void } }).store = {
-    set: () => undefined,
-  };
-  (state as unknown as { updateState: () => void }).updateState = () =>
-    undefined;
-  (state as unknown as { classes: Map<string, Class> }).classes = new Map(
-    classes.map((cls) => [cls.number, cls]),
-  );
-  return state;
+  return makeState({
+    starred: { starredClasses, starredPEClasses: new Set() },
+    store: { set: () => undefined },
+    updateState: () => undefined,
+    classes: new Map(classes.map((cls) => [cls.number, cls])),
+  });
 }
 
 describe("State.isClassStarred", () => {
@@ -194,7 +184,7 @@ describe("State.getStarredClasses", () => {
 
 interface StoreWrite {
   key: string;
-  value: unknown;
+  value: [string, string][];
 }
 
 function makeStateWithNotes(
@@ -202,23 +192,16 @@ function makeStateWithNotes(
   classes: Class[],
   writes: StoreWrite[] = [],
 ): State {
-  const state = Object.create(State.prototype) as State;
-  (state as unknown as { notes: Map<string, string> }).notes = notes;
-  (
-    state as unknown as {
-      store: { globalSet: (key: string, value: unknown) => void };
-    }
-  ).store = {
-    globalSet: (key, value) => {
-      writes.push({ key, value });
+  return makeState({
+    notes,
+    store: {
+      globalSet: (key: string, value: [string, string][]) => {
+        writes.push({ key, value });
+      },
     },
-  };
-  (state as unknown as { updateState: () => void }).updateState = () =>
-    undefined;
-  (state as unknown as { classes: Map<string, Class> }).classes = new Map(
-    classes.map((cls) => [cls.number, cls]),
-  );
-  return state;
+    updateState: () => undefined,
+    classes: new Map(classes.map((cls) => [cls.number, cls])),
+  });
 }
 
 describe("State.getNote", () => {
@@ -297,7 +280,7 @@ describe("State.setNote", () => {
     const writes: StoreWrite[] = [];
     const state = makeStateWithNotes(new Map(), [cls], writes);
     state.setNote(cls, "ipsum");
-    const stored = writes.at(-1)?.value as [string, string][];
+    const stored = writes.at(-1)?.value;
     const reloaded = makeStateWithNotes(new Map(stored), [cls]);
     expect(reloaded.getNote(cls)).toStrictEqual("ipsum");
   });

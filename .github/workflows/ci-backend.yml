@@ -8,8 +8,7 @@ on:
       - "{.vscode,deploy/cron_scripts,public}/**/*"
       - ".editorconfig"
       - ".gitignore"
-      - ".prettierignore"
-      - "{package,package-lock,tsconfig}.json"
+      - "{package,package-lock,tsconfig,tsconfig.node,tsconfig.vite}.json"
       - "scrapers/overrides.toml.d/override-schema.json"
   pull_request:
     branches: [main]
@@ -18,8 +17,7 @@ on:
       - "{.vscode,deploy/cron_scripts,public}/**/*"
       - ".editorconfig"
       - ".gitignore"
-      - ".prettierignore"
-      - "{package,package-lock,tsconfig}.json"
+      - "{package,package-lock,tsconfig,tsconfig.node,tsconfig.vite}.json"
       - "scrapers/overrides.toml.d/override-schema.json"
 
 jobs:
