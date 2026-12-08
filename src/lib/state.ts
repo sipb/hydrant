@@ -14,7 +14,10 @@ import type { Term } from "./dates";
 import type { ColorScheme } from "./colors";
 import { chooseColors, fallbackColor, getDefaultColorScheme } from "./colors";
 import type { MeasurementSystem } from "./measurement";
-import { getDefaultMeasurementSystem } from "./measurement";
+import {
+  getDefaultMeasurementSystem,
+  MEASUREMENT_SYSTEM_PRESETS,
+} from "./measurement";
 import type { RawClass, RawTimeslot, RawPEClass, BuildingInfo } from "./raw";
 import { Store } from "./store";
 import { sum, urldecode, urlencode } from "./utils";
@@ -132,8 +135,12 @@ export class State {
 
   /** The measurement system. */
   get measurementSystem(): MeasurementSystem {
-    if (this.preferences.measurementSystem) {
-      return this.preferences.measurementSystem;
+    const stored = this.preferences.measurementSystem;
+    const preset = MEASUREMENT_SYSTEM_PRESETS.find(
+      (system) => system.name === stored?.name,
+    );
+    if (preset) {
+      return preset;
     }
 
     // If no measurement system is set, use the default one
