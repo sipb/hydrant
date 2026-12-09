@@ -288,7 +288,7 @@ function ClassDescription(props: { cls: Class }) {
             </Span>
             {cls.new && (
               <Tooltip content="New class!">
-                <Span display="inline-flex" color="hydrant.solid">
+                <Span display="inline-flex" color="hydrant.fg">
                   <LuBadgePlus />
                 </Span>
               </Tooltip>

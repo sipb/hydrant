@@ -242,6 +242,7 @@ function ClassFlags(props: {
                 onChange(flag, !checked);
               }}
               title={label}
+              aria-pressed={checked}
               variant={checked ? "solid" : "outline"}
             >
               {image}
@@ -252,6 +253,7 @@ function ClassFlags(props: {
               onClick={() => {
                 onChange(flag, !checked);
               }}
+              aria-pressed={checked}
               variant={checked ? "solid" : "outline"}
             >
               {label}
