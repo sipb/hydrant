@@ -35,9 +35,11 @@ import type { ScheduleContents, SyncScheduleOperation } from "./auth";
 import {
   deleteSchedule,
   getFavoriteCourses,
+  getNotes,
   getSchedule,
   getSchedules,
   setFavoriteCourses,
+  setNotes,
   syncSchedule,
 } from "./auth";
 import {
@@ -45,6 +47,7 @@ import {
   fromScheduleContents,
   isEmptyState,
   isoNow,
+  mergeSynced,
   notBefore,
   remoteName,
   termSuffix,
@@ -125,6 +128,8 @@ export class State {
   private syncQueue: Promise<void> = Promise.resolve();
   /** Map of activity ID to notes */
   private notes = new Map<string, string>();
+  /** Debounce timer for syncing notes */
+  private notesTimer?: ReturnType<typeof setTimeout>;
 
   /** React callback to update state. */
   callback: ((state: HydrantState) => void) | undefined;
@@ -427,20 +432,61 @@ export class State {
   }
 
   /** Star or unstar an id in the given starred set. */
-  private toggleStar(key: StarKey, id: string): string[] {
+  private toggleStar(key: StarKey, id: string): void {
     const set = this.starred[key];
     if (!set.delete(id)) set.add(id);
-    const starred = this.storeStars(key);
+    this.storeStars(key);
     this.updateState(false);
-    return starred;
   }
 
   /** Star or unstar a class */
   toggleStarClass(cls: Class): void {
-    const starred = this.toggleStar("starredClasses", cls.id);
-    if (this.accessToken) {
-      setFavoriteCourses(this.accessToken, starred).catch((err: unknown) => {
-        console.error("Failed to sync favorite courses:", err);
+    this.toggleStar("starredClasses", cls.id);
+    const token = this.accessToken;
+    const username = this.username;
+    if (!token || !username) return;
+    this.pushStarredClasses(token, username).catch((err: unknown) => {
+      console.error("Failed to sync favorite courses:", err);
+    });
+  }
+
+  /** Upload starred classes to Fireroad, and remember them as synced. */
+  private async pushStarredClasses(
+    token: string,
+    username: string,
+  ): Promise<void> {
+    const starred = Array.from(this.starred.starredClasses);
+    await setFavoriteCourses(token, starred);
+    this.store.globalSet("starredSynced", { user: username, starred });
+  }
+
+  /** Merge Fireroad favorites with local starred classes, via {@link mergeSynced}. */
+  private async mergeStarredClasses(
+    token: string,
+    username: string,
+    favorites: string[],
+  ): Promise<void> {
+    const stored = this.store.globalGet("starredSynced");
+    const synced = stored?.user === username ? stored.starred : [];
+    const asMap = (ids: Iterable<string>) =>
+      new Map([...ids].map((id) => [id, true]));
+
+    const { merged, push } = mergeSynced(
+      asMap(this.starred.starredClasses),
+      asMap(synced),
+      asMap(favorites),
+    );
+    this.starred.starredClasses = new Set(merged.keys());
+    this.storeStars("starredClasses");
+    this.updateState(false);
+
+    // push stars changed while signed out back up to Fireroad
+    if (push) {
+      await this.pushStarredClasses(token, username);
+    } else {
+      this.store.globalSet("starredSynced", {
+        user: username,
+        starred: favorites,
       });
     }
   }
@@ -459,17 +505,71 @@ export class State {
 
   /** Get note for an activity */
   getNote(activity: Activity): string {
-    return this.notes.get(activity.id) ?? "";
+    return this.notes.get(noteId(activity)) ?? "";
   }
 
   /** Set or clear note for an activity */
   setNote(activity: Activity, note: string): void {
     if (note) {
-      this.notes.set(activity.id, note);
+      this.notes.set(noteId(activity), note);
     } else {
-      this.notes.delete(activity.id);
+      this.notes.delete(noteId(activity));
     }
     this.store.globalSet("notes", Array.from(this.notes));
+
+    const token = this.accessToken;
+    const username = this.username;
+    if (!token || !username) return;
+    // notes change on every keystroke, so wait until typing stops
+    clearTimeout(this.notesTimer);
+    this.notesTimer = setTimeout(() => {
+      this.pushNotes(token, username).catch((err: unknown) => {
+        console.error("Failed to sync notes:", err);
+      });
+    }, SYNC_DELAY);
+  }
+
+  /** Upload notes to Fireroad, and remember them as synced. */
+  private async pushNotes(token: string, username: string): Promise<void> {
+    const notes = Object.fromEntries(this.notes);
+    await setNotes(token, notes);
+    this.store.globalSet("notesSynced", { user: username, notes });
+  }
+
+  /** Merge Fireroad notes with local ones, via {@link mergeSynced}. */
+  private async mergeNotes(
+    token: string,
+    username: string,
+    remote: Record<string, unknown>,
+  ): Promise<void> {
+    const stored = this.store.globalGet("notesSynced");
+    const synced = stored?.user === username ? stored.notes : {};
+    // other clients could store anything, so only keep non-empty strings
+    const remoteNotes = new Map(
+      Object.entries(remote).filter(
+        (entry): entry is [string, string] =>
+          typeof entry[1] === "string" && entry[1] !== "",
+      ),
+    );
+
+    const { merged, push } = mergeSynced(
+      this.notes,
+      new Map(Object.entries(synced)),
+      remoteNotes,
+    );
+    this.notes = merged;
+    this.store.globalSet("notes", Array.from(this.notes));
+    this.updateState(false);
+
+    // push notes made while signed out back up to Fireroad
+    if (push) {
+      await this.pushNotes(token, username);
+    } else {
+      this.store.globalSet("notesSynced", {
+        user: username,
+        notes: Object.fromEntries(remoteNotes),
+      });
+    }
   }
 
   /** Star or unstar a PE class */
@@ -750,10 +850,7 @@ export class State {
       // backwards compatibility, change from term store to global store
       const stored = this.store.get(key);
       if (stored) {
-        // PE stars used to include the quarter as a prefix
-        stored.forEach((id) =>
-          this.starred[key].add(id.replace(/^Q\d+\./, "")),
-        );
+        stored.forEach((id) => this.starred[key].add(withoutQuarter(id)));
         this.storeStars(key);
         this.store.delete(key);
       }
@@ -761,7 +858,13 @@ export class State {
     // Load notes from storage
     const storedNotes = this.store.globalGet("notes");
     if (storedNotes) {
-      this.notes = new Map(storedNotes);
+      this.notes = new Map(
+        storedNotes.map(([id, note]) => [withoutQuarter(id), note]),
+      );
+      // backwards compatibility, PE notes are no longer per quarter
+      if (storedNotes.some(([id]) => withoutQuarter(id) !== id)) {
+        this.store.globalSet("notes", Array.from(this.notes));
+      }
     }
   }
 
@@ -775,6 +878,8 @@ export class State {
     this.syncTimers.forEach((_, id) => {
       this.cancelSync(id);
     });
+    // safe to drop: unsynced edits differ from notesSynced, so sign in pushes them
+    clearTimeout(this.notesTimer);
     this.syncConflicts = [];
     this.untaggedSchedules = [];
 
@@ -786,30 +891,19 @@ export class State {
           this.enqueueSync(() => this.syncSave(save.id));
         });
       });
-    }
 
-    if (token) {
-      // user signed in, merge remote favorites with local ones
       getFavoriteCourses(token)
-        .then(async (favoriteCourses) => {
-          const remote = new Set(favoriteCourses);
-          const localOnly = [...this.starred.starredClasses].some(
-            (cls) => !remote.has(cls),
-          );
-          favoriteCourses.forEach((cls) =>
-            this.starred.starredClasses.add(cls),
-          );
-
-          const starred = this.storeStars("starredClasses");
-          this.updateState(false);
-
-          // push stars made while signed out back up to fireroad
-          if (localOnly) {
-            await setFavoriteCourses(token, starred);
-          }
-        })
+        .then((favorites) =>
+          this.mergeStarredClasses(token, username, favorites),
+        )
         .catch((err: unknown) => {
           console.error("Failed to sync favorite courses:", err);
+        });
+
+      getNotes(token)
+        .then((notes) => this.mergeNotes(token, username, notes))
+        .catch((err: unknown) => {
+          console.error("Failed to sync notes:", err);
         });
     }
     // on sign out, keep local favorites but don't sync anything
@@ -1192,3 +1286,13 @@ export class State {
 
 /** How long to wait after the last change before syncing a save, in ms. */
 const SYNC_DELAY = 2000;
+
+/** Drop the quarter from an old PE class id, e.g. "Q1.PE.0201" to "PE.0201". */
+function withoutQuarter(id: string): string {
+  return id.replace(/^Q\d+\./, "");
+}
+
+/** Key for an activity's note; PE notes are shared across quarters. */
+function noteId(activity: Activity): string {
+  return activity instanceof PEClass ? activity.rawClass.number : activity.id;
+}

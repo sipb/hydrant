@@ -140,6 +140,24 @@ export const setFavoriteCourses = async (
   );
 };
 
+/** get notes, keyed by subject id (or PE number / custom activity id). */
+export const getNotes = async (authToken: string) =>
+  (
+    await fireroad<{ notes: Record<string, unknown> }>(
+      authToken,
+      "/prefs/notes/",
+      "Failed to fetch notes",
+    )
+  ).notes;
+
+/** replace all notes, keyed by subject id (or PE number / custom activity id). */
+export const setNotes = async (
+  authToken: string,
+  notes: Record<string, string>,
+) => {
+  await fireroad(authToken, "/prefs/set_notes/", "Failed to set notes", notes);
+};
+
 // Fireroad sync protocol: https://github.com/sipb/fireroad-server/blob/master/sync/operations.py
 
 /** "Custom" is only used by custom courses made in the old fireroad app */

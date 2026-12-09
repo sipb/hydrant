@@ -1,7 +1,7 @@
-import { expect, test, describe } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { State } from "../src/lib/state";
 import { Class } from "../src/lib/class";
-import type { PEClass } from "../src/lib/pe";
+import { PEClass } from "../src/lib/pe";
 import { COLOR_SCHEME_LIGHT } from "../src/lib/colors";
 import {
   CI,
@@ -193,9 +193,11 @@ describe("State.getStarredClasses", () => {
   });
 });
 
-/** Only what PE starring reads from a PE class. */
+/** A PE class with only the fields PE stars and notes read. */
 function makePEClass(number: string, quarter: number): PEClass {
-  return { rawClass: { number, quarter } } as unknown as PEClass;
+  return Object.assign(Object.create(PEClass.prototype) as PEClass, {
+    rawClass: { number, quarter },
+  });
 }
 
 function makeStateWithStarredPEClasses(
@@ -344,5 +346,187 @@ describe("State.setNote", () => {
     const stored = writes.at(-1)?.value as [string, string][];
     const reloaded = makeStateWithNotes(new Map(stored), [cls]);
     expect(reloaded.getNote(cls)).toStrictEqual("ipsum");
+  });
+});
+
+/** A state with notes and an in-memory global store, for testing note sync. */
+function makeStateForNoteSync(
+  notes: Record<string, string>,
+  notesSynced?: { user: string; notes: Record<string, string> },
+) {
+  const state = Object.create(State.prototype) as State;
+  const global = new Map<string, unknown>([["notesSynced", notesSynced]]);
+  (state as unknown as { notes: Map<string, string> }).notes = new Map(
+    Object.entries(notes),
+  );
+  (
+    state as unknown as {
+      store: {
+        globalGet: (key: string) => unknown;
+        globalSet: (key: string, value: unknown) => void;
+      };
+    }
+  ).store = {
+    globalGet: (key) => global.get(key) ?? null,
+    globalSet: (key, value) => {
+      global.set(key, value);
+    },
+  };
+  (state as unknown as { updateState: () => void }).updateState = () =>
+    undefined;
+
+  const merge = (remote: Record<string, unknown>) =>
+    (
+      state as unknown as {
+        mergeNotes: (
+          token: string,
+          username: string,
+          remote: Record<string, unknown>,
+        ) => Promise<void>;
+      }
+    ).mergeNotes("token", "user", remote);
+  const localNotes = () =>
+    Object.fromEntries(
+      (state as unknown as { notes: Map<string, string> }).notes,
+    );
+  return { state, merge, localNotes, global };
+}
+
+/** A state with starred classes and an in-memory global store. */
+function makeStateForStarSync(
+  starred: string[],
+  starredSynced?: { user: string; starred: string[] },
+) {
+  const { state, global } = makeStateForNoteSync({});
+  global.set("starredSynced", starredSynced);
+  (state as unknown as { starred: Record<string, Set<string>> }).starred = {
+    starredClasses: new Set(starred),
+    starredPEClasses: new Set(),
+  };
+  const merge = (favorites: string[]) =>
+    (
+      state as unknown as {
+        mergeStarredClasses: (
+          token: string,
+          username: string,
+          favorites: string[],
+        ) => Promise<void>;
+      }
+    ).mergeStarredClasses("token", "user", favorites);
+  const localStarred = () => [
+    ...(state as unknown as { starred: Record<string, Set<string>> }).starred
+      .starredClasses,
+  ];
+  return { merge, localStarred, global };
+}
+
+describe("State notes and favorites sync", () => {
+  /** Bodies POSTed to Fireroad. */
+  let pushed: unknown[];
+
+  beforeEach(() => {
+    pushed = [];
+    vi.stubGlobal("fetch", (_url: string, init?: RequestInit) => {
+      if (init?.body) pushed.push(JSON.parse(init.body as string));
+      return Promise.resolve(
+        new Response(JSON.stringify({ success: true }), { status: 200 }),
+      );
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  test("takes notes from Fireroad that aren't here", async () => {
+    const { merge, localNotes } = makeStateForNoteSync({});
+    await merge({ "6.031": "ipsum" });
+    expect(localNotes()).toStrictEqual({ "6.031": "ipsum" });
+    expect(pushed).toStrictEqual([]);
+  });
+
+  test("takes Fireroad's edit of a note unchanged here", async () => {
+    const { merge, localNotes } = makeStateForNoteSync(
+      { "6.031": "ipsum" },
+      { user: "user", notes: { "6.031": "ipsum" } },
+    );
+    await merge({ "6.031": "dolor" });
+    expect(localNotes()).toStrictEqual({ "6.031": "dolor" });
+    expect(pushed).toStrictEqual([]);
+  });
+
+  test("keeps and pushes a note edited here since the last sync", async () => {
+    const { merge, localNotes, global } = makeStateForNoteSync(
+      { "6.031": "lorem" },
+      { user: "user", notes: { "6.031": "ipsum" } },
+    );
+    await merge({ "6.031": "dolor" });
+    expect(localNotes()).toStrictEqual({ "6.031": "lorem" });
+    expect(pushed).toStrictEqual([{ "6.031": "lorem" }]);
+    expect(global.get("notesSynced")).toStrictEqual({
+      user: "user",
+      notes: { "6.031": "lorem" },
+    });
+  });
+
+  test("deletes a note deleted on Fireroad", async () => {
+    const { merge, localNotes } = makeStateForNoteSync(
+      { "6.031": "ipsum" },
+      { user: "user", notes: { "6.031": "ipsum" } },
+    );
+    await merge({});
+    expect(localNotes()).toStrictEqual({});
+    expect(pushed).toStrictEqual([]);
+  });
+
+  test("pushes notes made before signing in as this user", async () => {
+    const { merge, localNotes } = makeStateForNoteSync(
+      { "6.031": "ipsum" },
+      { user: "someone else", notes: { "6.031": "ipsum" } },
+    );
+    await merge({ "8.01": "dolor" });
+    expect(localNotes()).toStrictEqual({ "6.031": "ipsum", "8.01": "dolor" });
+    expect(pushed).toStrictEqual([{ "6.031": "ipsum", "8.01": "dolor" }]);
+  });
+
+  test("unstars a class unstarred on Fireroad", async () => {
+    const { merge, localStarred } = makeStateForStarSync(["6.031", "8.01"], {
+      user: "user",
+      starred: ["6.031", "8.01"],
+    });
+    await merge(["6.031"]);
+    expect(localStarred()).toStrictEqual(["6.031"]);
+    expect(pushed).toStrictEqual([]);
+  });
+
+  test("keeps and pushes a class unstarred here since the last sync", async () => {
+    const { merge, localStarred, global } = makeStateForStarSync(["6.031"], {
+      user: "user",
+      starred: ["6.031", "8.01"],
+    });
+    await merge(["6.031", "8.01", "18.06"]);
+    expect(localStarred()).toStrictEqual(["6.031", "18.06"]);
+    expect(pushed).toStrictEqual([["6.031", "18.06"]]);
+    expect(global.get("starredSynced")).toStrictEqual({
+      user: "user",
+      starred: ["6.031", "18.06"],
+    });
+  });
+
+  test("pushes stars made before signing in as this user", async () => {
+    const { merge, localStarred } = makeStateForStarSync(["6.031"]);
+    await merge(["8.01"]);
+    expect(localStarred()).toStrictEqual(["6.031", "8.01"]);
+    expect(pushed).toStrictEqual([["6.031", "8.01"]]);
+  });
+});
+
+describe("State PE notes", () => {
+  test("a PE note is shared across quarters", () => {
+    const q1 = makePEClass("PE.0201", 1);
+    const q2 = makePEClass("PE.0201", 2);
+    const state = makeStateWithNotes(new Map(), []);
+    state.setNote(q1, "ipsum");
+    expect(state.getNote(q2)).toStrictEqual("ipsum");
   });
 });

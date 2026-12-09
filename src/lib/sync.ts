@@ -111,6 +111,32 @@ export function remoteName(name: string, term: Term): string {
   return name.slice(0, MAX_REMOTE_NAME_LENGTH - suffix.length) + suffix;
 }
 
+/**
+ * Merge local values with Fireroad's, by key. Keys changed here since the
+ * last sync keep their local value; the rest follow Fireroad, including
+ * deletions. Also returns whether Fireroad needs the merged values.
+ */
+export function mergeSynced<T>(
+  local: ReadonlyMap<string, T>,
+  synced: ReadonlyMap<string, T>,
+  remote: ReadonlyMap<string, T>,
+): { merged: Map<string, T>; push: boolean } {
+  const merged = new Map(local);
+  for (const key of new Set([...local.keys(), ...remote.keys()])) {
+    if (local.get(key) !== synced.get(key)) continue;
+    const value = remote.get(key);
+    if (value === undefined) {
+      merged.delete(key);
+    } else {
+      merged.set(key, value);
+    }
+  }
+  const push =
+    merged.size !== remote.size ||
+    [...merged].some(([key, value]) => remote.get(key) !== value);
+  return { merged, push };
+}
+
 /** Current time as an ISO string, to the millisecond. */
 export function isoNow(): string {
   return Temporal.Now.instant().toString({ smallestUnit: "millisecond" });

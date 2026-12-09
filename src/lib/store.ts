@@ -13,6 +13,8 @@ export interface GlobalStore {
   preferences: Preferences;
   /** Array of class numbers that are starred */
   starredClasses: string[];
+  /** Starred classes as last synced with Fireroad, to tell which changed since */
+  starredSynced: { user: string; starred: string[] };
   /** Array of PE class ids that are starred */
   starredPEClasses: string[];
   /** Name of this device when syncing with Fireroad */
@@ -21,6 +23,8 @@ export interface GlobalStore {
   syncSkipped: Record<string, number[]>;
   /** Notes as [activity ID, note] pairs */
   notes: [string, string][];
+  /** Notes as last synced with Fireroad, to tell which changed since */
+  notesSynced: { user: string; notes: Record<string, string> };
 }
 
 /** Generic storage. */

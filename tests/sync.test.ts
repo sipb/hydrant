@@ -21,6 +21,7 @@ import { State } from "../src/lib/state";
 import {
   fromScheduleContents,
   isEmptyState,
+  mergeSynced,
   notBefore,
   remoteName,
   agentName,
@@ -746,5 +747,40 @@ describe("State schedule sync", () => {
       id: 43,
       user: "someone-else",
     });
+  });
+});
+
+describe("mergeSynced", () => {
+  const map = (entries: Record<string, string>) =>
+    new Map(Object.entries(entries));
+
+  test("follows Fireroad for keys unchanged here", () => {
+    const { merged, push } = mergeSynced(
+      map({ a: "1", b: "2" }),
+      map({ a: "1", b: "2" }),
+      map({ a: "3", c: "4" }),
+    );
+    expect(Object.fromEntries(merged)).toStrictEqual({ a: "3", c: "4" });
+    expect(push).toBe(false);
+  });
+
+  test("keeps keys changed or deleted here, and asks to push", () => {
+    const { merged, push } = mergeSynced(
+      map({ a: "local", c: "new" }),
+      map({ a: "1", b: "2" }),
+      map({ a: "remote", b: "2" }),
+    );
+    expect(Object.fromEntries(merged)).toStrictEqual({ a: "local", c: "new" });
+    expect(push).toBe(true);
+  });
+
+  test("keeps everything local when nothing was synced", () => {
+    const { merged, push } = mergeSynced(
+      map({ a: "1" }),
+      new Map(),
+      map({ b: "2" }),
+    );
+    expect(Object.fromEntries(merged)).toStrictEqual({ a: "1", b: "2" });
+    expect(push).toBe(true);
   });
 });
