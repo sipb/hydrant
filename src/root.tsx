@@ -14,6 +14,13 @@ import { useInjectStyles } from "./emotion/emotion-client";
 import { Provider } from "./components/ui/provider";
 import { Flex, Spinner, Text, Stack, Code, Link } from "@chakra-ui/react";
 
+import {
+  destroySession,
+  FIREROAD_VERIFY_URL,
+  getSession,
+  SessionContext,
+} from "./lib/auth";
+
 import "@fontsource-variable/ibm-plex-sans/index.css";
 import "@fontsource/ibm-plex-mono/index.css";
 import "@fontsource/ibm-plex-mono/600.css";
@@ -93,8 +100,40 @@ export const Layout = withEmotionCache((props: LayoutProps, cache) => {
   );
 });
 
-export default function Root() {
-  return <Outlet />;
+let verifiedToken: string | undefined;
+
+export async function clientLoader() {
+  const session = await getSession(document.cookie);
+  const token = session.get("access_token");
+
+  if (token && token !== verifiedToken) {
+    let response: Response;
+    try {
+      response = await fetch(FIREROAD_VERIFY_URL, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      // fireroad is down, dont auto log the user out
+      return { session };
+    }
+
+    if (!response.ok) {
+      // token expired
+      document.cookie = await destroySession(session);
+      return { session: null };
+    }
+    verifiedToken = token;
+  }
+
+  return { session };
+}
+
+export default function Root({ loaderData }: Route.ComponentProps) {
+  return (
+    <SessionContext value={loaderData.session}>
+      <Outlet />
+    </SessionContext>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
