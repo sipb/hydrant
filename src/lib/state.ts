@@ -53,6 +53,10 @@ import {
 import { BANNER_LAST_CHANGED, DEFAULT_PREFERENCES } from "./schema";
 import { PEClass } from "./pe";
 
+/** Store keys (store.ts) for different types of starred items. */
+const STAR_KEYS = ["starredClasses", "starredPEClasses"] as const;
+type StarKey = (typeof STAR_KEYS)[number];
+
 /**
  * Global State object. Maintains global program state (selected classes,
  * schedule options selected, activities, etc.).
@@ -96,10 +100,11 @@ export class State {
   private saves: Save[] = [];
   /** Current preferences. */
   private preferences: Preferences = DEFAULT_PREFERENCES;
-  /** Set of starred class numbers */
-  private starredClasses = new Set<string>();
-  /** Set of starred PE class numbers */
-  private starredPEClasses = new Set<string>();
+  /** Sets of starred class and PE class id */
+  private starred: Record<StarKey, Set<string>> = {
+    starredClasses: new Set(),
+    starredPEClasses: new Set(),
+  };
   /** Current access token */
   private accessToken?: string = undefined;
   /** Fireroad username of the current access token */
@@ -414,30 +419,40 @@ export class State {
     this.updateState(save);
   }
 
+  /** Store the given starred set, returning it as an array. */
+  private storeStars(key: StarKey): string[] {
+    const starred = Array.from(this.starred[key]);
+    this.store.globalSet(key, starred);
+    return starred;
+  }
+
+  /** Star or unstar an id in the given starred set. */
+  private toggleStar(key: StarKey, id: string): string[] {
+    const set = this.starred[key];
+    if (!set.delete(id)) set.add(id);
+    const starred = this.storeStars(key);
+    this.updateState(false);
+    return starred;
+  }
+
   /** Star or unstar a class */
   toggleStarClass(cls: Class): void {
-    toggle(this.starredClasses, cls.id);
-    const starredArray = Array.from(this.starredClasses);
-
-    this.store.globalSet("starredClasses", starredArray);
+    const starred = this.toggleStar("starredClasses", cls.id);
     if (this.accessToken) {
-      setFavoriteCourses(this.accessToken, starredArray).catch(
-        (err: unknown) => {
-          console.error("Failed to sync favorite courses:", err);
-        },
-      );
+      setFavoriteCourses(this.accessToken, starred).catch((err: unknown) => {
+        console.error("Failed to sync favorite courses:", err);
+      });
     }
-    this.updateState(false);
   }
 
   /** Check if a class is starred */
   isClassStarred(cls: Class): boolean {
-    return this.starredClasses.has(cls.id);
+    return this.starred.starredClasses.has(cls.id);
   }
 
   /** Get all starred classes */
   getStarredClasses(): Class[] {
-    return Array.from(this.starredClasses)
+    return Array.from(this.starred.starredClasses)
       .map((id) => this.classes.get(id))
       .filter((cls): cls is Class => cls !== undefined);
   }
@@ -459,21 +474,19 @@ export class State {
 
   /** Star or unstar a PE class */
   toggleStarPEClass(cls: PEClass): void {
-    toggle(this.starredPEClasses, cls.id);
-    this.store.set("starredPEClasses", Array.from(this.starredPEClasses));
-    this.updateState(false);
+    this.toggleStar("starredPEClasses", cls.rawClass.number);
   }
 
-  /** Check if a PE class is starred */
+  /** Check if a PE class is starred, in any quarter */
   isPEClassStarred(cls: PEClass): boolean {
-    return this.starredPEClasses.has(cls.id);
+    return this.starred.starredPEClasses.has(cls.rawClass.number);
   }
 
   /** Get all starred PE classes */
   getStarredPEClasses(): PEClass[] {
-    return Array.from(this.starredPEClasses)
-      .map((id) => this.getPEClass(id))
-      .filter((cls): cls is PEClass => cls !== undefined);
+    return Array.from(this.peClasses.values()).filter((cls) =>
+      this.isPEClassStarred(cls),
+    );
   }
 
   /** Look up a PE class (trying Q3 for backwards compatibility). */
@@ -731,20 +744,19 @@ export class State {
         this.loadSave(this.saves[0].id);
       }
     }
-    // Load starred classes from storage
-    this.starredClasses = new Set(this.store.globalGet("starredClasses"));
-
-    // backwards compatibility, change from term store to global store
-    const storedStarredTerm = this.store.get("starredClasses");
-    if (storedStarredTerm) {
-      storedStarredTerm.forEach((cls) => this.starredClasses.add(cls));
-      this.store.globalSet("starredClasses", Array.from(this.starredClasses));
-      this.store.delete("starredClasses");
-    }
-    // Load starred PE classes from storage
-    const storedStarredPE = this.store.get("starredPEClasses");
-    if (storedStarredPE) {
-      this.starredPEClasses = new Set(storedStarredPE);
+    // Load starred items from storage
+    for (const key of STAR_KEYS) {
+      this.starred[key] = new Set(this.store.globalGet(key));
+      // backwards compatibility, change from term store to global store
+      const stored = this.store.get(key);
+      if (stored) {
+        // PE stars used to include the quarter as a prefix
+        stored.forEach((id) =>
+          this.starred[key].add(id.replace(/^Q\d+\./, "")),
+        );
+        this.storeStars(key);
+        this.store.delete(key);
+      }
     }
     // Load notes from storage
     const storedNotes = this.store.globalGet("notes");
@@ -781,18 +793,19 @@ export class State {
       getFavoriteCourses(token)
         .then(async (favoriteCourses) => {
           const remote = new Set(favoriteCourses);
-          const localOnly = [...this.starredClasses].some(
+          const localOnly = [...this.starred.starredClasses].some(
             (cls) => !remote.has(cls),
           );
-          favoriteCourses.forEach((cls) => this.starredClasses.add(cls));
+          favoriteCourses.forEach((cls) =>
+            this.starred.starredClasses.add(cls),
+          );
 
-          const starredArray = Array.from(this.starredClasses);
-          this.store.globalSet("starredClasses", starredArray);
+          const starred = this.storeStars("starredClasses");
           this.updateState(false);
 
           // push stars made while signed out back up to fireroad
           if (localOnly) {
-            await setFavoriteCourses(token, starredArray);
+            await setFavoriteCourses(token, starred);
           }
         })
         .catch((err: unknown) => {
@@ -1179,8 +1192,3 @@ export class State {
 
 /** How long to wait after the last change before syncing a save, in ms. */
 const SYNC_DELAY = 2000;
-
-/** Add id to set if missing, otherwise remove it. */
-function toggle(set: Set<string>, id: string): void {
-  if (!set.delete(id)) set.add(id);
-}

@@ -2,10 +2,10 @@ import type { DeflatedSave, Preferences, Save } from "./schema";
 
 export interface TermStore {
   saves: Save[];
-  /** Array of PE class ids that are starred */
-  starredPEClasses: string[];
   /** Starred classes from before they moved to {@link GlobalStore} */
   starredClasses: string[];
+  /** Starred PE classes from before they moved to {@link GlobalStore} */
+  starredPEClasses: string[];
   [saveId: string]: DeflatedSave | Save[] | string[];
 }
 
@@ -13,6 +13,8 @@ export interface GlobalStore {
   preferences: Preferences;
   /** Array of class numbers that are starred */
   starredClasses: string[];
+  /** Array of PE class ids that are starred */
+  starredPEClasses: string[];
   /** Name of this device when syncing with Fireroad */
   syncAgent: string;
   /** Untagged Fireroad schedules not to import, by Fireroad username */

@@ -1,6 +1,7 @@
 import { expect, test, describe } from "vitest";
 import { State } from "../src/lib/state";
 import { Class } from "../src/lib/class";
+import type { PEClass } from "../src/lib/pe";
 import { COLOR_SCHEME_LIGHT } from "../src/lib/colors";
 import {
   CI,
@@ -124,8 +125,10 @@ function makeStateWithStarredClasses(
   classes: Class[],
 ): State {
   const state = Object.create(State.prototype) as State;
-  (state as unknown as { starredClasses: Set<string> }).starredClasses =
-    starredClasses;
+  (state as unknown as { starred: Record<string, Set<string>> }).starred = {
+    starredClasses,
+    starredPEClasses: new Set(),
+  };
   (state as unknown as { store: { globalSet: () => void } }).store = {
     globalSet: () => undefined,
   };
@@ -187,6 +190,49 @@ describe("State.getStarredClasses", () => {
       cls2,
     ]);
     expect(state.getStarredClasses()).toStrictEqual([cls1, cls2]);
+  });
+});
+
+/** Only what PE starring reads from a PE class. */
+function makePEClass(number: string, quarter: number): PEClass {
+  return { rawClass: { number, quarter } } as unknown as PEClass;
+}
+
+function makeStateWithStarredPEClasses(
+  starredPEClasses: Set<string>,
+  peClasses: PEClass[],
+): State {
+  const state = makeStateWithStarredClasses(new Set(), []);
+  (state as unknown as { starred: Record<string, Set<string>> }).starred = {
+    starredClasses: new Set(),
+    starredPEClasses,
+  };
+  (state as unknown as { peClasses: Map<string, PEClass> }).peClasses = new Map(
+    peClasses.map((cls) => [
+      `Q${cls.rawClass.quarter.toString()}.${cls.rawClass.number}`,
+      cls,
+    ]),
+  );
+  return state;
+}
+
+describe("State PE class stars", () => {
+  test("starring a PE class stars it in every quarter", () => {
+    const q1 = makePEClass("PE.0201", 1);
+    const q2 = makePEClass("PE.0201", 2);
+    const state = makeStateWithStarredPEClasses(new Set(), [q1, q2]);
+    state.toggleStarPEClass(q1);
+    expect(state.isPEClassStarred(q2)).toBe(true);
+    expect(state.getStarredPEClasses()).toStrictEqual([q1, q2]);
+  });
+
+  test("unstarring a PE class unstars it in every quarter", () => {
+    const q1 = makePEClass("PE.0201", 1);
+    const q2 = makePEClass("PE.0201", 2);
+    const state = makeStateWithStarredPEClasses(new Set(["PE.0201"]), [q1, q2]);
+    state.toggleStarPEClass(q2);
+    expect(state.isPEClassStarred(q1)).toBe(false);
+    expect(state.getStarredPEClasses()).toStrictEqual([]);
   });
 });
 
