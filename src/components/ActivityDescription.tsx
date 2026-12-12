@@ -8,6 +8,7 @@ import {
   Button,
   Span,
   Textarea,
+  VisuallyHidden,
 } from "@chakra-ui/react";
 import { Field } from "./ui/field";
 import { Tooltip } from "./ui/tooltip";
@@ -229,7 +230,9 @@ function ClassBody(props: { cls: Class }) {
       <Text lang="en" style={{ hyphens: "auto", whiteSpace: "pre-wrap" }}>
         {linkClasses(state, decode(description))}
       </Text>
-      {inCharge !== "" && <Text>In-charge: {inCharge}.</Text>}
+      {inCharge !== "" && (
+        <Text fontStyle="italic">In-charge: {inCharge}.</Text>
+      )}
       {extraUrls.length > 0 && (
         <Flex columnGap={4} rowGap={1} wrap="wrap">
           {extraUrls.map(({ label, url }) => (
@@ -469,11 +472,27 @@ function PEClassDescription(props: { cls: PEClass }) {
   );
 }
 
-/** Activity description, whether class, PE class, or custom activity. */
+/** Activity description, whether class, PE class, or custom activity.
+ *  Announced to screen readers when the viewed activity changes.
+ */
 export function ActivityDescription() {
   const { hydrantState } = useHydrantContext();
   const { viewedActivity: activity } = hydrantState;
 
+  return (
+    <>
+      <VisuallyHidden aria-live="polite">
+        {activity &&
+          (activity instanceof CustomActivity
+            ? `Showing details for ${activity.name}`
+            : `Showing details for ${activity.shortName}: ${activity.name}`)}
+      </VisuallyHidden>
+      <ActivityDetails activity={activity} />
+    </>
+  );
+}
+
+function ActivityDetails({ activity }: { activity: Activity | undefined }) {
   if (!activity) {
     return null;
   }

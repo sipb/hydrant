@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { Ref } from "react";
 
 import {
   Center,
@@ -10,6 +11,7 @@ import {
   CloseButton,
   Stack,
 } from "@chakra-ui/react";
+import type { StackProps } from "@chakra-ui/react";
 
 import { useHydrantContext } from "../lib/hydrant";
 import { BANNER_MESSAGE } from "../lib/schema";
@@ -35,6 +37,7 @@ export const AnnouncementsBanner = () => {
             </Text>
             <CloseButton
               hideFrom="sm"
+              _print={{ display: "none" }}
               variant="plain"
               color="whiteAlpha.900"
               _hover={{ bg: "blackAlpha.300" }}
@@ -45,7 +48,12 @@ export const AnnouncementsBanner = () => {
             />
           </Flex>
         </Center>
-        <Float placement="middle-end" offset="8" hideBelow="sm">
+        <Float
+          placement="middle-end"
+          offset="8"
+          hideBelow="sm"
+          _print={{ display: "none" }}
+        >
           <CloseButton
             variant="plain"
             color="whiteAlpha.900"
@@ -86,6 +94,7 @@ export const UnknownSubjectsBanner = () => {
             </Text>
             <CloseButton
               hideFrom="sm"
+              _print={{ display: "none" }}
               variant="plain"
               color="whiteAlpha.900"
               _hover={{ bg: "blackAlpha.300" }}
@@ -96,7 +105,12 @@ export const UnknownSubjectsBanner = () => {
             />
           </Flex>
         </Center>
-        <Float placement="middle-end" offset="8" hideBelow="sm">
+        <Float
+          placement="middle-end"
+          offset="8"
+          hideBelow="sm"
+          _print={{ display: "none" }}
+        >
           <CloseButton
             variant="plain"
             color="whiteAlpha.900"
@@ -112,9 +126,9 @@ export const UnknownSubjectsBanner = () => {
   );
 };
 
-export const Banner = () => {
+export const Banner = (props: StackProps & { ref?: Ref<HTMLDivElement> }) => {
   return (
-    <Stack gap={0}>
+    <Stack as="section" aria-label="Announcements" gap={0} {...props}>
       <AnnouncementsBanner />
       <UnknownSubjectsBanner />
     </Stack>

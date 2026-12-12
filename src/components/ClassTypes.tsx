@@ -40,6 +40,9 @@ export const ClassTypesSwitcher = () => {
         onValueChange={(e) => {
           setCurrentTab(e.value);
         }}
+        display="grid"
+        gridTemplateRows={{ lg: "auto 1fr" }}
+        flex={{ lg: 1 }}
       >
         <Tabs.List>
           {Object.entries(tabs).map(([key, [Icon]]) => (
@@ -51,7 +54,15 @@ export const ClassTypesSwitcher = () => {
           <Tabs.Indicator />
         </Tabs.List>
         {Object.entries(tabs).map(([key, [_i, Component]]) => (
-          <Tabs.Content value={key} key={key}>
+          <Tabs.Content
+            value={key}
+            key={key}
+            gridArea="2 / 1"
+            hidden={false}
+            display="flex"
+            flexDirection="column"
+            _closed={{ visibility: "hidden" }}
+          >
             <Component />
           </Tabs.Content>
         ))}

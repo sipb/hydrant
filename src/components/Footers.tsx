@@ -260,6 +260,7 @@ export function Footer() {
         src={fuzzAndAnt}
         alt="Hydra ant and fuzzball stare at a calendar"
         h="70px"
+        _shortDesktop={{ h: "52px" }}
         pos="relative"
         top={-1.5}
       />

@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { useSearchParams } from "react-router";
 
 import {
+  Box,
   Card,
   IconButton,
   Flex,
@@ -253,18 +254,23 @@ export function Header() {
         src={hydraAnt}
         alt="Hydrant ant logo"
         h="90px"
+        // smaller on short windows
+        _shortDesktop={{ h: "56px" }}
         pos="relative"
         top={-0.6}
         right={-1}
       />
       <Flex direction="column" gap={2}>
-        <Image
-          src={logoSrc}
-          alt="Hydrant logo"
-          h="40px"
-          pos="relative"
-          top={2}
-        />
+        <Box as="h1">
+          <Image
+            src={logoSrc}
+            alt="Hydrant"
+            h="40px"
+            _shortDesktop={{ h: "28px" }}
+            pos="relative"
+            top={2}
+          />
+        </Box>
         <Flex justify="flex-start">
           <SIPBLogo />
         </Flex>
