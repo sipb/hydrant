@@ -23,6 +23,7 @@ import { State } from "../lib/state";
 import { Term, getClosestUrlName, type LatestTermInfo } from "../lib/dates";
 import {
   useHydrant,
+  useHydrantContext,
   HydrantContext,
   fetchNoCache,
   getStateMaps,
@@ -82,7 +83,10 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
   };
 }
 
-/** two col on desktop, one on mobile */
+/**
+ * two col on desktop, one on mobile.
+ * on desktop the page scrolls the right col.
+ */
 const pageLayout: GridProps = {
   w: "100%",
   p: 4,
@@ -91,10 +95,12 @@ const pageLayout: GridProps = {
   templateColumns: { base: "minmax(0, 1fr)", lg: "repeat(2, minmax(0, 1fr))" },
   templateAreas: {
     base: `"header" "main" "calendar" "footer"`,
-    lg: `"header main" "calendar main" "footer main"`,
+    lg: `"side main"`,
   },
-  templateRows: { lg: "auto 1fr auto" },
 };
+
+/** height left under banner */
+const AVAILABLE_HEIGHT = "calc(100dvh - var(--banner-h, 0px) - {spacing.8})";
 
 function ScheduleToolbar() {
   return (
@@ -106,29 +112,75 @@ function ScheduleToolbar() {
   );
 }
 
+/** callback ref that keeps `--banner-h` equal to banner's height */
+const trackBannerHeight = (el: HTMLElement | null) => {
+  if (!el) return;
+  const observer = new ResizeObserver(() => {
+    document.documentElement.style.setProperty(
+      "--banner-h",
+      `${String(el.offsetHeight)}px`,
+    );
+  });
+  observer.observe(el);
+  return () => {
+    observer.disconnect();
+  };
+};
+
 /** The application entry. */
 function HydrantApp() {
+  const { hydrantState } = useHydrantContext();
+  const hasDescription = hydrantState.viewedActivity !== undefined;
+
   return (
     <>
       <SkipNavLink>Skip to content</SkipNavLink>
-      <Banner />
+      <Banner
+        ref={trackBannerHeight}
+        position={{ lg: "sticky" }}
+        top={0}
+        zIndex="sticky"
+      />
       <Grid {...pageLayout}>
-        <Box as="header" gridArea="header">
-          <Header />
-        </Box>
+        <Flex
+          gridArea="side"
+          display={{ base: "contents", lg: "flex" }}
+          direction="column"
+          gap={6}
+          h={{ lg: AVAILABLE_HEIGHT }}
+          // grows past the window if the calendar can't fit
+          minH={{ lg: "min-content" }}
+          alignSelf="end"
+          position={{ lg: "sticky" }}
+          bottom={{ lg: 4 }}
+        >
+          <Box as="header" gridArea="header">
+            <Header />
+          </Box>
+          <CalendarPanel />
+          <Box as="footer" gridArea="footer">
+            <Footer />
+          </Box>
+        </Flex>
         <SkipNavContent asChild>
           <Flex as="main" gridArea="main" direction="column" gap={6}>
-            <ScheduleToolbar />
-            <ScheduleActions />
-            <SelectedActivities />
-            <ClassTypesSwitcher />
+            <Flex
+              direction="column"
+              gap={6}
+              minH={{
+                lg: hasDescription
+                  ? `calc(${AVAILABLE_HEIGHT} - {spacing.20})`
+                  : AVAILABLE_HEIGHT,
+              }}
+            >
+              <ScheduleToolbar />
+              <ScheduleActions />
+              <SelectedActivities />
+              <ClassTypesSwitcher />
+            </Flex>
             <ActivityDescription />
           </Flex>
         </SkipNavContent>
-        <CalendarPanel />
-        <Box as="footer" gridArea="footer">
-          <Footer />
-        </Box>
       </Grid>
     </>
   );

@@ -559,7 +559,8 @@ export function ClassTable() {
     };
     return [
       {
-        headerName: "",
+        headerName: "Starred",
+        headerClass: styles["visually-hidden-header"],
         field: "number",
         width: 49,
         maxWidth: 49,
@@ -667,14 +668,20 @@ export function ClassTable() {
   }, [doesExternalFilterPass]);
 
   return (
-    <Flex direction="column" gap={4}>
+    <Flex direction="column" gap={4} flex={{ lg: 1 }}>
       <ClassInput rowData={rowData} setInputFilter={setInputFilter} />
       <ClassFlags
         setFlagsFilter={setFlagsFilter}
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         updateFilter={() => gridRef.current?.api?.onFilterChanged()}
       />
-      <Box h="clamp(320px, 50dvh, 640px)" w="full" overflow="auto">
+      <Box
+        h={{ base: "clamp(320px, 50dvh, 640px)", lg: "auto" }}
+        flex={{ lg: 1 }}
+        minH={{ lg: "320px" }}
+        w="full"
+        overflow="auto"
+      >
         <AgGridReact<ClassTableRow>
           theme={HYDRANT_THEME}
           ref={gridRef}

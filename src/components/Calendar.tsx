@@ -1,6 +1,14 @@
 import { useMemo } from "react";
 
-import { Box, Circle, Flex, Float, Text } from "@chakra-ui/react";
+import {
+  Box,
+  Circle,
+  Flex,
+  Float,
+  Text,
+  useChakraContext,
+  useMediaQuery,
+} from "@chakra-ui/react";
 import { Tooltip } from "./ui/tooltip";
 
 import FullCalendar, {
@@ -21,14 +29,17 @@ import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/monarch/theme.css";
 import styles from "./Calendar.module.css";
 
-// Threshold at which to display a distance warning, in feet (650 meters)
+/** Threshold at which to display a distance warning, in feet (650 meters) */
 const DISTANCE_WARNING_THRESHOLD = 2112;
 
-// Walking speed, in ft/s (~3 mph)
+/** Walking speed, in ft/s (~3 mph) */
 const WALKING_SPEED = 4.4;
 
-// User's timezone (for converting between Date and Temporal.PlainDateTime)
+/** User's timezone (for converting between Date and Temporal.PlainDateTime) */
 const USER_TZ = Temporal.Now.timeZoneId();
+
+/** smallest row height when the calendar fills its col, in px */
+const MIN_SLOT_H = 22;
 
 /**
  * get building number from a room string
@@ -52,7 +63,12 @@ const getDistance = (
  * Calendar showing all the activities, including the buttons on top that
  * change the schedule option selected.
  */
-export function Calendar() {
+export function Calendar({
+  fill = false,
+}: {
+  /** Calendar stretches to container height if true */
+  fill?: boolean;
+}) {
   const { state, hydrantState } = useHydrantContext();
   const { selectedActivities, viewedActivity } = hydrantState;
 
@@ -219,78 +235,86 @@ export function Calendar() {
     );
   };
 
+  const startHour = events.some(
+    (e) => Temporal.PlainDateTime.from(e.start).hour < 8,
+  )
+    ? 6
+    : 8;
+  const endHour = 22;
+  const minHeight = `calc(${String((endHour - startHour) * 2 * MIN_SLOT_H)}px + 28px)`;
+
   return (
-    <FullCalendar
-      plugins={[themePlugin, timeGridPlugin, interactionPlugin]}
-      borderless={true}
-      initialView="timeGridWeek"
-      allDaySlot={false}
-      dayHeaderFormat={{ weekday: "short" }}
-      editable={false}
-      events={events}
-      eventClass={styles["fc-event"]}
-      eventInnerClass={styles["fc-event-inner"]}
-      eventContent={renderEvent}
-      eventClick={(e) => {
-        // extendedProps: non-standard props of {@link Event.eventInputs}
-        state.setViewedActivity(e.event.extendedProps.activity as Activity);
-      }}
-      headerToolbar={false}
-      height="auto"
-      eventShortHeight={30}
-      initialDate={(() => {
-        const now = Temporal.Now.plainDateISO();
-        return now.subtract({ days: now.dayOfWeek - 1 }).toString();
-      })()}
-      slotDuration={Temporal.Duration.from({ minutes: 30 })}
-      slotHeaderContent={({ time }) => {
-        const milliseconds = time?.milliseconds ?? 0;
-        const hour = Temporal.Duration.from({ milliseconds }).total({
-          unit: "hour",
-        });
-        return hour === 12
-          ? "noon"
-          : hour < 12
-            ? `${hour.toString()} AM`
-            : `${(hour - 12).toString()} PM`;
-      }}
-      slotHeaderInnerClass={styles["fc-slot-header-inner"]}
-      slotHeaderDividerClass={styles["fc-slot-header-divider"]}
-      dayLaneClass={styles["fc-day-lane"]}
-      slotLaneClass={styles["fc-slot-lane"]}
-      slotHeaderClass={styles["fc-slot-header"]}
-      dayHeaderContent={({ text }) => text.toLocaleUpperCase()}
-      dayHeaderInnerClass={styles["fc-day-header-inner"]}
-      slotMinTime={
-        events.some((e) => Temporal.PlainDateTime.from(e.start).hour < 8)
-          ? Temporal.Duration.from({ hours: 6 })
-          : Temporal.Duration.from({ hours: 8 })
-      }
-      slotMaxTime={Temporal.Duration.from({ hours: 22 })}
-      weekends={false}
-      selectable={viewedActivity instanceof CustomActivity}
-      select={(e) => {
-        if (viewedActivity instanceof CustomActivity) {
-          state.addTimeslot(
-            viewedActivity,
-            Timeslot.fromStartEnd(
-              Slot.fromStartDate(
-                e.start
-                  .toTemporalInstant()
-                  .toZonedDateTimeISO(USER_TZ)
-                  .toPlainDateTime(),
+    <Box flex={{ lg: 1 }} minH={{ lg: minHeight }}>
+      <FullCalendar
+        plugins={[themePlugin, timeGridPlugin, interactionPlugin]}
+        borderless={true}
+        initialView="timeGridWeek"
+        allDaySlot={false}
+        dayHeaderFormat={{ weekday: "short" }}
+        editable={false}
+        events={events}
+        eventClass={styles["fc-event"]}
+        eventInnerClass={styles["fc-event-inner"]}
+        eventContent={renderEvent}
+        eventClick={(e) => {
+          // extendedProps: non-standard props of {@link Event.eventInputs}
+          state.setViewedActivity(e.event.extendedProps.activity as Activity);
+        }}
+        headerToolbar={false}
+        height={fill ? "100%" : "auto"}
+        expandRows={fill}
+        slotMinHeight={fill ? MIN_SLOT_H : 25}
+        eventShortHeight={30}
+        initialDate={(() => {
+          const now = Temporal.Now.plainDateISO();
+          return now.subtract({ days: now.dayOfWeek - 1 }).toString();
+        })()}
+        slotDuration={Temporal.Duration.from({ minutes: 30 })}
+        slotHeaderContent={({ time }) => {
+          const milliseconds = time?.milliseconds ?? 0;
+          const hour = Temporal.Duration.from({ milliseconds }).total({
+            unit: "hour",
+          });
+          return hour === 12
+            ? "noon"
+            : hour < 12
+              ? `${hour.toString()} AM`
+              : `${(hour - 12).toString()} PM`;
+        }}
+        slotHeaderInnerClass={styles["fc-slot-header-inner"]}
+        slotHeaderDividerClass={styles["fc-slot-header-divider"]}
+        dayLaneClass={styles["fc-day-lane"]}
+        slotLaneClass={styles["fc-slot-lane"]}
+        slotHeaderClass={styles["fc-slot-header"]}
+        dayHeaderContent={({ text }) => text.toLocaleUpperCase()}
+        dayHeaderInnerClass={styles["fc-day-header-inner"]}
+        slotMinTime={Temporal.Duration.from({ hours: startHour })}
+        slotMaxTime={Temporal.Duration.from({ hours: endHour })}
+        weekends={false}
+        selectable={viewedActivity instanceof CustomActivity}
+        select={(e) => {
+          if (viewedActivity instanceof CustomActivity) {
+            state.addTimeslot(
+              viewedActivity,
+              Timeslot.fromStartEnd(
+                Slot.fromStartDate(
+                  e.start
+                    .toTemporalInstant()
+                    .toZonedDateTimeISO(USER_TZ)
+                    .toPlainDateTime(),
+                ),
+                Slot.fromStartDate(
+                  e.end
+                    .toTemporalInstant()
+                    .toZonedDateTimeISO(USER_TZ)
+                    .toPlainDateTime(),
+                ),
               ),
-              Slot.fromStartDate(
-                e.end
-                  .toTemporalInstant()
-                  .toZonedDateTimeISO(USER_TZ)
-                  .toPlainDateTime(),
-              ),
-            ),
-          );
-        }
-      }}
-    />
+            );
+          }
+        }}
+      />
+    </Box>
   );
 }
 
@@ -298,29 +322,25 @@ export function CalendarPanel() {
   const { hydrantState } = useHydrantContext();
   const hasOptions = hydrantState.totalOptions > 1;
 
+  // check if screen is large enough for calendar to stretch
+  const lg = String(useChakraContext().token("breakpoints.lg"));
+  const [fill] = useMediaQuery([`screen and (min-width: ${lg})`], {
+    ssr: false,
+  });
+
   return (
-    <Box gridArea="calendar">
-      <Flex
-        as="aside"
-        aria-label="Calendar"
-        direction="column"
-        gap={2}
-        py={{ lg: 2 }}
-        // so the schedule options sit just under the logo
-        mt={{ lg: hasOptions ? -7 : 0 }}
-        css={{
-          // pin only when the whole calendar fits
-          "@media (min-width: 1024px) and (min-height: 880px)": {
-            position: "sticky",
-            top: 0,
-            maxH: "100dvh",
-            overflowY: "auto",
-          },
-        }}
-      >
-        <ScheduleOption />
-        <Calendar />
-      </Flex>
-    </Box>
+    <Flex
+      as="aside"
+      aria-label="Calendar"
+      gridArea="calendar"
+      direction="column"
+      gap={2}
+      flex={{ lg: 1 }}
+      // so the schedule options sit just under the logo
+      mt={{ lg: hasOptions ? -7 : 0 }}
+    >
+      <ScheduleOption />
+      <Calendar fill={fill} />
+    </Flex>
   );
 }
