@@ -529,6 +529,19 @@ const StarButton = ({
   );
 };
 
+const NameCell = ({ cls, name }: { cls: Class; name: string }) => (
+  <span className={styles["name-cell"]}>
+    {cls.new && (
+      <Tooltip content="New class!">
+        <span className={styles["new-icon"]}>
+          <LuBadgePlus />
+        </span>
+      </Tooltip>
+    )}
+    <span>{name}</span>
+  </span>
+);
+
 /** The table of all classes, along with searching and filtering with flags. */
 export function ClassTable() {
   const { state } = useHydrantContext();
@@ -617,16 +630,7 @@ export function ClassTable() {
         sortable: false,
         flex: 1,
         cellRenderer: (params: { value: string; data: ClassTableRow }) => (
-          <Flex align="center" gap={1} h="100%">
-            {params.data.class.new && (
-              <Tooltip content="New class!">
-                <Span display="inline-flex" color="hydrant.fg">
-                  <LuBadgePlus />
-                </Span>
-              </Tooltip>
-            )}
-            <Span>{params.value}</Span>
-          </Flex>
+          <NameCell cls={params.data.class} name={params.value} />
         ),
       },
     ];

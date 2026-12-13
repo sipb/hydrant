@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import {
   Box,
@@ -40,6 +40,19 @@ const USER_TZ = Temporal.Now.timeZoneId();
 
 /** smallest row height when the calendar fills its col, in px */
 const MIN_SLOT_H = 22;
+
+/** last hour shown on the calendar */
+const END_HOUR = 22;
+
+const PLUGINS = [themePlugin, timeGridPlugin, interactionPlugin];
+const SLOT_DURATION = Temporal.Duration.from({ minutes: 30 });
+const SLOT_MAX_TIME = Temporal.Duration.from({ hours: END_HOUR });
+
+/** monday of the current week */
+const getMonday = () => {
+  const now = Temporal.Now.plainDateISO();
+  return now.subtract({ days: now.dayOfWeek - 1 }).toString();
+};
 
 /**
  * get building number from a room string
@@ -168,7 +181,7 @@ export function Calendar({
     const distanceWarning = getDistanceWarning(event);
     const smallText = isNarrow || isShort;
 
-    const TitleText = () => (
+    const titleText = (
       <Text
         fontSize={smallText ? "xs" : "sm"}
         fontWeight="medium"
@@ -178,7 +191,7 @@ export function Calendar({
       </Text>
     );
 
-    const RoomText = () => (
+    const roomText = (
       <Text fontSize={smallText ? "2xs" : "xs"} className={timeClass}>
         {room}
       </Text>
@@ -192,10 +205,10 @@ export function Calendar({
             portalled
             positioning={{ placement: "top" }}
           >
-            {TitleText()}
+            {titleText}
           </Tooltip>
         ) : (
-          <TitleText />
+          titleText
         )}
         {event.extendedProps.roomClarification ? (
           <Tooltip
@@ -203,10 +216,10 @@ export function Calendar({
             portalled
             positioning={{ placement: "top" }}
           >
-            {RoomText()}
+            {roomText}
           </Tooltip>
         ) : (
-          <RoomText />
+          roomText
         )}
         {distanceWarning ? (
           <Float placement="top-end" offsetX={1.5} offsetY={-0.5}>
@@ -240,13 +253,18 @@ export function Calendar({
   )
     ? 6
     : 8;
-  const endHour = 22;
-  const minHeight = `calc(${String((endHour - startHour) * 2 * MIN_SLOT_H)}px + 28px)`;
+
+  const [initialDate] = useState(getMonday);
+  const slotMinTime = useMemo(
+    () => Temporal.Duration.from({ hours: startHour }),
+    [startHour],
+  );
+  const minHeight = `calc(${String((END_HOUR - startHour) * 2 * MIN_SLOT_H)}px + 28px)`;
 
   return (
     <Box flex={{ lg: 1 }} minH={{ lg: minHeight }}>
       <FullCalendar
-        plugins={[themePlugin, timeGridPlugin, interactionPlugin]}
+        plugins={PLUGINS}
         borderless={true}
         initialView="timeGridWeek"
         allDaySlot={false}
@@ -265,11 +283,8 @@ export function Calendar({
         expandRows={fill}
         slotMinHeight={fill ? MIN_SLOT_H : 25}
         eventShortHeight={30}
-        initialDate={(() => {
-          const now = Temporal.Now.plainDateISO();
-          return now.subtract({ days: now.dayOfWeek - 1 }).toString();
-        })()}
-        slotDuration={Temporal.Duration.from({ minutes: 30 })}
+        initialDate={initialDate}
+        slotDuration={SLOT_DURATION}
         slotHeaderContent={({ time }) => {
           const milliseconds = time?.milliseconds ?? 0;
           const hour = Temporal.Duration.from({ milliseconds }).total({
@@ -288,8 +303,8 @@ export function Calendar({
         slotHeaderClass={styles["fc-slot-header"]}
         dayHeaderContent={({ text }) => text.toLocaleUpperCase()}
         dayHeaderInnerClass={styles["fc-day-header-inner"]}
-        slotMinTime={Temporal.Duration.from({ hours: startHour })}
-        slotMaxTime={Temporal.Duration.from({ hours: endHour })}
+        slotMinTime={slotMinTime}
+        slotMaxTime={SLOT_MAX_TIME}
         weekends={false}
         selectable={viewedActivity instanceof CustomActivity}
         select={(e) => {

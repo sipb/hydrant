@@ -16,7 +16,6 @@ import {
   Flex,
   Button,
   ButtonGroup,
-  Span,
   useBreakpointValue,
 } from "@chakra-ui/react";
 import { LuStar } from "react-icons/lu";
@@ -299,10 +298,10 @@ const StarButton = ({
 
 /** Class name preceded by icons */
 const NameCell = ({ cls }: { cls: PEClass }) => (
-  <Flex align="center" gap={1.5} h="full">
+  <span className={styles["pe-name-cell"]}>
     <PEFlagIcons cls={cls} />
-    <Span truncate>{cls.rawClass.name}</Span>
-  </Flex>
+    <span className={styles.truncate}>{cls.rawClass.name}</span>
+  </span>
 );
 
 /** The table of all classes, along with searching and filtering with flags. */
