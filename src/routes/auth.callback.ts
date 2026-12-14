@@ -13,9 +13,10 @@ import type { Route } from "./+types/auth.callback";
 export async function clientLoader({ url }: Route.ClientLoaderArgs) {
   const code = url.searchParams.get("code");
   const next = finishPendingLogin();
+  const framed = window.self !== window.top;
 
   // reject codes from logins this tab didn't start
-  if (next === undefined || !code) {
+  if (framed || next === undefined || !code) {
     throw data(null, 400);
   }
 

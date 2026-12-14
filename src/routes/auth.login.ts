@@ -5,7 +5,10 @@ import type { Route } from "./+types/auth.login";
 
 export function clientLoader({ url }: Route.ClientLoaderArgs) {
   const authorizationURL = new URL(FIREROAD_LOGIN_URL);
-  const callbackUrl = new URL("/auth/callback", url.origin);
+  const callbackUrl = new URL(
+    `${import.meta.env.BASE_URL}auth/callback`,
+    url.origin,
+  );
 
   startPendingLogin(url.searchParams.get("next"));
   authorizationURL.searchParams.set("redirect", callbackUrl.toString());

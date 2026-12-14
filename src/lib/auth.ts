@@ -29,7 +29,7 @@ export const { getSession, commitSession, destroySession } =
   createCookieSessionStorage<SessionData, SessionFlashData>({
     cookie: {
       name: "__session",
-      path: "/",
+      path: import.meta.env.BASE_URL,
       sameSite: "lax",
       // browsers ignore httpOnly cookies set from client
       httpOnly: false,
