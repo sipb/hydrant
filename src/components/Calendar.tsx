@@ -5,22 +5,21 @@ import {
   Circle,
   Flex,
   Float,
+  Span,
   Text,
   useChakraContext,
   useMediaQuery,
+  VisuallyHidden,
 } from "@chakra-ui/react";
 import { Tooltip } from "./ui/tooltip";
 
-import FullCalendar, {
-  type EventDisplayInfo,
-  type EventApi,
-} from "@fullcalendar/react";
+import type { EventDisplayInfo, EventApi } from "@fullcalendar/react";
+import FullCalendar from "@fullcalendar/react";
+import interactionPlugin from "@fullcalendar/react/interaction";
 import themePlugin from "@fullcalendar/react/themes/monarch";
 import timeGridPlugin from "@fullcalendar/react/timegrid";
-import interactionPlugin from "@fullcalendar/react/interaction";
 
-import type { Activity } from "../lib/activity";
-import { CustomActivity, Timeslot } from "../lib/activity";
+import { CustomActivity, isActivity, Timeslot } from "../lib/activity";
 import { Slot } from "../lib/dates";
 import { useHydrantContext } from "../lib/hydrant";
 import { ScheduleOption } from "./ScheduleOption";
@@ -145,8 +144,8 @@ export function Calendar({
   };
 
   const getDistanceWarning = (thisEvent: EventApi) => {
-    const thisRoom = thisEvent.extendedProps.room as string | undefined;
-    if (!thisEvent.start || !thisRoom) {
+    const thisRoom: unknown = thisEvent.extendedProps.room;
+    if (!thisEvent.start || typeof thisRoom !== "string" || !thisRoom) {
       return undefined;
     }
     const warning = findDistanceWarning(
@@ -176,10 +175,21 @@ export function Calendar({
     isNarrow,
     isShort,
   }: EventDisplayInfo) => {
-    const room = event.extendedProps.room as string | undefined;
-    const activity = event.extendedProps.activity as Activity;
+    // ensure event is activity
+    if (!isActivity(event.extendedProps.activity)) {
+      return null;
+    }
+
+    const room: unknown = event.extendedProps.room;
+    const roomClarification: unknown = event.extendedProps.roomClarification;
+    const activity = event.extendedProps.activity;
     const distanceWarning = getDistanceWarning(event);
     const smallText = isNarrow || isShort;
+
+    // ensure room is either string or undefined
+    if (typeof room !== "string" && room !== undefined) {
+      return null;
+    }
 
     const titleText = (
       <Text
@@ -210,9 +220,9 @@ export function Calendar({
         ) : (
           titleText
         )}
-        {event.extendedProps.roomClarification ? (
+        {typeof roomClarification === "string" && roomClarification ? (
           <Tooltip
-            content={event.extendedProps.roomClarification as string}
+            content={roomClarification}
             portalled
             positioning={{ placement: "top" }}
           >
@@ -234,12 +244,11 @@ export function Calendar({
                 color="white"
                 boxShadow="lg"
                 cursor={"initial"}
-                role="img"
-                aria-label="Long walk before this class"
                 tabIndex={0}
                 _print={{ boxShadow: "none" }}
               >
-                !
+                <Span aria-hidden="true">!</Span>
+                <VisuallyHidden>Long walk before this class</VisuallyHidden>
               </Circle>
             </Tooltip>
           </Float>
@@ -276,7 +285,9 @@ export function Calendar({
         eventContent={renderEvent}
         eventClick={(e) => {
           // extendedProps: non-standard props of {@link Event.eventInputs}
-          state.setViewedActivity(e.event.extendedProps.activity as Activity);
+          if (isActivity(e.event.extendedProps.activity)) {
+            state.setViewedActivity(e.event.extendedProps.activity);
+          }
         }}
         headerToolbar={false}
         height={fill ? "100%" : "auto"}

@@ -18,8 +18,8 @@ jobs:
           cache: "npm"
       - name: Install node dependencies
         run: npm ci
-      - name: Checks types
-        run: npm run typecheck
+      - name: Lint + Typecheck
+        run: npm run lint
       - name: Run build
         run: npm run build
       - name: Archive build artifacts

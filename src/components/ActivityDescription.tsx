@@ -1,4 +1,3 @@
-import { decode } from "html-entities";
 import { useState } from "react";
 
 import {
@@ -13,15 +12,20 @@ import {
 } from "@chakra-ui/react";
 import { Field } from "./ui/field";
 import { Tooltip } from "./ui/tooltip";
-import { LuExternalLink, LuBadgePlus, LuStar } from "react-icons/lu";
-import { ClassButtons, CustomActivityButtons } from "./ActivityButtons";
-import { ClassTypeSpan, PEFlagIcons } from "./Flags";
 
-import { type Activity, CustomActivity } from "../lib/activity";
-import { Class, type Flags } from "../lib/class";
-import { linkClasses } from "../lib/utils";
+import { LuExternalLink, LuBadgePlus, LuStar } from "react-icons/lu";
+
+import { decode } from "html-entities";
+
+import type { Activity } from "../lib/activity";
+import { CustomActivity } from "../lib/activity";
+import type { Flags } from "../lib/class";
+import { Class } from "../lib/class";
 import { useHydrantContext } from "../lib/hydrant";
 import { PEClass } from "../lib/pe";
+import { linkClasses } from "../lib/utils";
+import { ClassButtons, CustomActivityButtons } from "./ActivityButtons";
+import { ClassTypeSpan, PEFlagIcons } from "./Flags";
 
 /** Header for class description; contains flags and units. */
 function ClassTypes(props: { cls: Class }) {
@@ -36,7 +40,7 @@ function ClassTypes(props: { cls: Class }) {
    */
   const makeFlags = (arr: [keyof Flags, string][]) =>
     arr
-      .filter(([flag, _]) => flags[flag])
+      .filter(([flag]) => flags[flag])
       .map(([flag, title]) => (
         <ClassTypeSpan key={flag} flag={flag} title={title} />
       ));
@@ -61,8 +65,7 @@ function ClassTypes(props: { cls: Class }) {
     ["spring", "Spring"],
     ["summer", "Summer"],
   ])
-    .map((tag) => [tag, ", "])
-    .flat()
+    .flatMap((tag) => [tag, ", "])
     .slice(0, -1);
 
   const types2 = makeFlags([
@@ -504,4 +507,5 @@ function ActivityDetails({ activity }: { activity: Activity | undefined }) {
   }
 
   activity satisfies never;
+  return null;
 }

@@ -29,6 +29,10 @@ const TIMESLOTS = 34;
 /** Type of semester abbreviations. */
 export type TSemester = keyof typeof SEMESTER_NAMES;
 
+function isTSemester(value: unknown): value is TSemester {
+  return typeof value === "string" && value in SEMESTER_NAMES;
+}
+
 /** Approx weeks per term. */
 const WEEKS_IN_TERM: Record<TSemester, number> = {
   f: 14,
@@ -161,9 +165,15 @@ export function parseUrlName(urlName: string): {
   year: string;
   semester: TSemester;
 } {
+  const semester = urlName[0];
+
+  if (!isTSemester(semester)) {
+    throw new Error(`Invalid semester: ${semester}`);
+  }
+
   return {
     year: urlName.substring(1),
-    semester: urlName[0] as TSemester,
+    semester: semester,
   };
 }
 
@@ -191,6 +201,10 @@ function getLastUrlName(urlName: string): string {
       return `i${year}`;
     case "i":
       return `f${(parseInt(year, 10) - 1).toString()}`;
+    default: {
+      semester satisfies never;
+      throw new Error(`Invalid urlName: ${urlName}`);
+    }
   }
 }
 
@@ -206,11 +220,15 @@ function getNextUrlName(urlName: string): string {
       return `f${year}`;
     case "f":
       return `i${(parseInt(year, 10) + 1).toString()}`;
+    default: {
+      semester satisfies never;
+      throw new Error(`Invalid urlName: ${urlName}`);
+    }
   }
 }
 
 /** urlNames that don't have a State */
-const EXCLUDED_URLS = ["i23", "m23", "i24", "m24"];
+const EXCLUDED_URLS = new Set(["i23", "m23", "i24", "m24"]);
 
 /** Earliest urlName we have a State for. */
 const EARLIEST_URL = "f22";
@@ -223,7 +241,7 @@ export function getUrlNames(latestUrlName: string): string[] {
     res.push(urlName);
     do {
       urlName = getLastUrlName(urlName);
-    } while (EXCLUDED_URLS.includes(urlName));
+    } while (EXCLUDED_URLS.has(urlName));
   }
   res.push(EARLIEST_URL);
   return res;
@@ -251,7 +269,7 @@ export function getClosestUrlName(
   }
 
   // IAP or summer for a year where those were folded into spring/fall
-  if (EXCLUDED_URLS.includes(urlName)) {
+  if (EXCLUDED_URLS.has(urlName)) {
     const nextUrlName = getNextUrlName(urlName);
     if (urlNames.includes(nextUrlName)) {
       // modified: false because in these cases, e.g. s24 includes the data

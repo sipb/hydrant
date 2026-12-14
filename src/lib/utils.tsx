@@ -1,6 +1,8 @@
-import { Link } from "@chakra-ui/react";
-import { unpack, pack } from "msgpackr";
 import type { JSX } from "react/jsx-runtime";
+
+import { Link } from "@chakra-ui/react";
+
+import { unpack, pack } from "msgpackr";
 
 import type { State } from "./state";
 
@@ -72,13 +74,16 @@ export function classNumberMatch(
 
 /** Wrapper to link all classes in a given string. */
 export function linkClasses(state: State, str: string): JSX.Element {
+  let offset = 0;
   return (
     <>
-      {str.split(/([0-9]*[A-Z]*\.[0-9A-Z]+)/).map((text, i) => {
+      {str.split(/([0-9]*[A-Z]*\.[0-9A-Z]+)/).map((text) => {
+        const start = offset;
+        offset += text.length;
         const cls = state.classes.get(text);
         if (!cls) return text;
         return (
-          <Link key={i} asChild>
+          <Link key={start} asChild>
             <button
               type="button"
               onClick={() => {

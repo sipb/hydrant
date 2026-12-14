@@ -1,4 +1,6 @@
-import { useState, type Ref } from "react";
+import { useState } from "react";
+import type { Ref } from "react";
+
 import {
   Center,
   Flex,
@@ -8,8 +10,8 @@ import {
   Presence,
   CloseButton,
   Stack,
-  type StackProps,
 } from "@chakra-ui/react";
+import type { StackProps } from "@chakra-ui/react";
 
 import { useHydrantContext } from "../lib/hydrant";
 import { BANNER_MESSAGE } from "../lib/schema";
@@ -41,7 +43,7 @@ export const AnnouncementsBanner = () => {
               _hover={{ bg: "blackAlpha.300" }}
               _active={{ bg: "blackAlpha.400!" }}
               onClick={() => {
-                state.showBanner = false;
+                state.setShowBanner(false);
               }}
             />
           </Flex>
@@ -58,7 +60,7 @@ export const AnnouncementsBanner = () => {
             _hover={{ bg: "blackAlpha.300" }}
             _active={{ bg: "blackAlpha.400!" }}
             onClick={() => {
-              state.showBanner = false;
+              state.setShowBanner(false);
             }}
           />
         </Float>

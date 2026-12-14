@@ -3,27 +3,50 @@ import { nanoid } from "nanoid";
 import type {
   Timeslot,
   Activity,
+  DeflatedCustomActivity,
   Section,
   SectionLockOption,
   Sections,
 } from "./activity";
 import { CustomActivity } from "./activity";
 import { scheduleSlots } from "./calendarSlots";
+import type { DeflatedClass } from "./class";
 import { Class } from "./class";
-import type { Term } from "./dates";
 import type { ColorScheme } from "./colors";
 import { chooseColors, fallbackColor, getDefaultColorScheme } from "./colors";
+import type { Term } from "./dates";
 import type { MeasurementSystem } from "./measurement";
 import {
   getDefaultMeasurementSystem,
   MEASUREMENT_SYSTEM_PRESETS,
 } from "./measurement";
-import type { RawClass, RawTimeslot, RawPEClass, BuildingInfo } from "./raw";
-import { Store } from "./store";
-import { sum, urldecode, urlencode } from "./utils";
+import type { DeflatedPEClass } from "./pe";
+import { PEClass } from "./pe";
+import type { RawClass, RawPEClass, BuildingInfo } from "./raw";
 import type { HydrantState, Preferences, Save } from "./schema";
 import { BANNER_LAST_CHANGED, DEFAULT_PREFERENCES } from "./schema";
-import { PEClass } from "./pe";
+import { Store } from "./store";
+import { sum, urldecode, urlencode } from "./utils";
+
+export type DeflatedProgramState = [
+  (string | DeflatedClass)[],
+  DeflatedCustomActivity[] | null,
+  number | undefined,
+  (string | DeflatedPEClass)[] | undefined, // undefined for backwards compatability
+];
+
+function isDeflatedProgramState(obj: unknown): obj is DeflatedProgramState {
+  if (!Array.isArray(obj) || !(obj.length === 4 || obj.length === 3))
+    return false;
+  const items: unknown[] = obj;
+  const [classes, customActivities, option, peClasses] = items;
+  if (!Array.isArray(classes)) return false;
+  if (customActivities !== null && !Array.isArray(customActivities))
+    return false;
+  if (option !== undefined && typeof option !== "number") return false;
+  if (peClasses !== undefined && !Array.isArray(peClasses)) return false;
+  return true;
+}
 
 /** Store keys (store.ts) for different types of starred items. */
 const STAR_KEYS = ["starredClasses", "starredPEClasses"] as const;
@@ -112,6 +135,14 @@ export class State {
       });
     });
     this.initState();
+  }
+
+  setCallback(callback: (state: HydrantState) => void): void {
+    this.callback = callback;
+  }
+
+  setFitsScheduleCallback(callback: () => void): void {
+    this.fitsScheduleCallback = callback;
   }
 
   /** All activities. */
@@ -247,9 +278,9 @@ export class State {
 
   /** Rename a given non-activity. */
   renameCustomActivity(customActivity: CustomActivity, name: string): void {
-    const customActivity_ = this.findCustomActivity(customActivity);
-    if (!customActivity_) return;
-    customActivity_.name = name;
+    const found = this.findCustomActivity(customActivity);
+    if (!found) return;
+    found.name = name;
     this.updateState();
   }
 
@@ -258,9 +289,9 @@ export class State {
     customActivity: CustomActivity,
     room: string | undefined,
   ): void {
-    const customActivity_ = this.findCustomActivity(customActivity);
-    if (!customActivity_) return;
-    customActivity_.room = room;
+    const found = this.findCustomActivity(customActivity);
+    if (!found) return;
+    found.room = room;
     this.updateState();
   }
 
@@ -441,7 +472,7 @@ export class State {
     );
   }
 
-  set showBanner(show: boolean) {
+  setShowBanner(show: boolean) {
     this.preferences.showBanner = show;
     this.preferences.showBannerChanged =
       Temporal.Now.instant().epochMilliseconds;
@@ -490,7 +521,7 @@ export class State {
       4: 4,
     };
 
-    const sortedQuarters = Array.from(allQuarters).sort((a, b) => {
+    const sortedQuarters = Array.from(allQuarters).toSorted((a, b) => {
       return quarterOrder[a] - quarterOrder[b];
     });
 
@@ -509,7 +540,7 @@ export class State {
   }
 
   /** Deflate program state to something JSONable. */
-  deflate() {
+  deflate(): DeflatedProgramState {
     return [
       this.selectedClasses.map((cls) => cls.deflate()),
       this.selectedCustomActivities.length > 0
@@ -523,24 +554,10 @@ export class State {
   }
 
   /** Parse all program state. */
-  inflate(
-    obj:
-      | (
-          | number
-          | (string | number | string[])[][]
-          | (string | RawTimeslot[])[][]
-          | null
-        )[]
-      | null,
-  ): void {
+  inflate(obj: DeflatedProgramState | null): void {
     if (!obj) return;
     this.reset();
-    const [classes, customActivities, selectedOption, peClasses] = obj as [
-      (string | number | string[])[][],
-      (string | RawTimeslot[])[][] | null,
-      number | undefined,
-      (string | number | string[])[][] | undefined, // undefined for backwards compatability
-    ];
+    const [classes, customActivities, selectedOption, peClasses] = obj;
     this.selectedClasses = this.inflateClasses(classes, (id) =>
       this.classes.get(id),
     );
@@ -561,13 +578,13 @@ export class State {
 
   /** Inflate deflated classes or PE classes via id. */
   private inflateClasses<T extends Class | PEClass>(
-    deflated: (string | number | string[])[][],
+    deflated: (string | DeflatedClass)[],
     lookup: (id: string) => T | undefined,
   ): T[] {
     const result: T[] = [];
     for (const item of deflated) {
       // old saves stored a bare id instead of an array
-      const id = typeof item === "string" ? item : (item as string[])[0];
+      const id = typeof item === "string" ? item : item[0];
       const cls = lookup(id);
       if (!cls) {
         this.unknownSubjects.add(id);
@@ -589,7 +606,8 @@ export class State {
     }
     const storage = this.store.get(id);
     if (!storage) return;
-    this.inflate(storage as Parameters<State["inflate"]>[0]);
+    if (!isDeflatedProgramState(storage)) return;
+    this.inflate(storage);
     this.saveId = id;
     this.updateState(false);
   }
@@ -620,7 +638,7 @@ export class State {
 
   /** Rename a given save. */
   renameSave(id: string, name: string): void {
-    const save = this.saves.find((save) => save.id === id);
+    const save = this.saves.find((s) => s.id === id);
     if (!save || !name) return;
     save.name = name;
     this.storeSave();
@@ -676,14 +694,19 @@ export class State {
       this.saves = [];
       this.addSave(true);
     }
-    if (save) {
-      this.inflate(urldecode(save) as Parameters<State["inflate"]>[0]);
+    let decoded: unknown;
+    if (
+      save &&
+      (decoded = urldecode(save)) &&
+      isDeflatedProgramState(decoded)
+    ) {
+      this.inflate(decoded);
     } else {
       // Try to load default schedule if set, otherwise load first save
       const defaultScheduleId = this.preferences.defaultScheduleId;
       if (
         defaultScheduleId &&
-        this.saves.some((save) => save.id === defaultScheduleId)
+        this.saves.some((s) => s.id === defaultScheduleId)
       ) {
         this.loadSave(defaultScheduleId);
       } else {
