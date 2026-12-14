@@ -137,6 +137,7 @@ def run() -> None:
     overrides_all = load_toml_data("overrides.toml.d")
 
     now = datetime.datetime.now(tz=datetime.timezone.utc).strftime("%Y-%m-%d %H:%M")
+    empty_terms = []
 
     for sem in sem_types:
         fireroad_sem = load_json_data(f"fireroad-{sem}.json")
@@ -167,6 +168,11 @@ def run() -> None:
                     keys_to_keep=set(quarter_data),
                 )
 
+        print(f"{url_name}: got {len(courses)} courses")
+        if not fireroad_sem or not catalog:
+            empty_terms.append(url_name)
+            continue
+
         with open(
             os.path.join(
                 package_dir, f"../public/{'latest' if sem == 'sem' else url_name}.json"
@@ -186,7 +192,8 @@ def run() -> None:
                 separators=(",", ":"),
             )
 
-        print(f"{url_name}: got {len(courses)} courses")
+    if empty_terms:
+        sys.exit(f"No courses for {', '.join(empty_terms)}.")
 
 
 if __name__ == "__main__":
