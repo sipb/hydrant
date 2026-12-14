@@ -1,0 +1,29 @@
+#:schema ../override-schema.json
+# source: https://architecture.mit.edu/classes?field_year_value=2027&field_semester_target_id=19
+
+["4.S14"]
+name = "Special Subject: Architecture Design — Design Portfolio Workshop"
+lectureUnits = 2
+labUnits = 0
+preparationUnits = 1
+isVariableUnits = false
+inCharge = "J. Lobdell"
+description = "In this two-week series, students will learn to develop a design portfolio.\nWeek one will introduce skills for developing a complex graphic design project while prompting critical questions about how pages function as sites of organization and meaning. Students will examine principles of structure and composition as they begin shaping a framework to support the presentation of their design work. Alongside this, we will consider broader inquiries such as: What can a page be? How do designers construct relationships between text and image?\nWeek two extends these inquiries to the scale of the portfolio. Students will explore what a portfolio can be while working on sequencing projects and combining text and image to communicate ideas.\nStudents have the choice to participate in Week 1, Week 2, or both."
+
+["4.S16"]
+name = "Special Subject: Architecture Design — The Nearest Exit May be Behind You!"
+lectureUnits = 1
+labUnits = 0
+preparationUnits = 1
+isVariableUnits = false
+inCharge = "M. Goulthorpe"
+description = "As we come increasingly under the spell of AI, which raises questions as to whether it offers genuine creativity or legitimate artwork, we might gain insight by surveying some of the pioneering cultural figures in C19th + C20th - those whose methods offered incisive and influential new generative capability. I use the term autopoiesis to name the emerging man-machine symbiosis that conjured vivid textual, graphic, plastic, sonic, kinetic artworks, asking whether their creative and receptive cadence might nurture fertile new generative practices at this new threshold of technical capability. In the spirit of IAP, the course is intended to be light-hearted and experimental, introducing figures that have fascinated me in witnessing daring and often fanatical creative methods. It asks students to each explore the lucid delinquency of one or more artists, to both illuminate their creative praxis for the class, but also to engage it using any contemporary methods that seem effective. My sense is that these protagonists have already rehearsed fertile generative methods, and offer psychological clarity as to their aspiration (which is not to say that they weren't a little mad)! Mark Goulthorpe and U Chicago digital film professor, Marc Downie have interest in these precedents as we are trying to devise an architectural design methodology that is AI-nascent. Some of the artists we will study: Raymond Roussel writer, Alban Berg composer, Antoni Gaudi architect, Kurt Schwitters artist, James Joyce writer, Bill Forsythe ballet choreographer, Thom Mayne architect, Paul Steenhuisen composer, Marc Downie digital artist."
+
+["4.S29"]
+name = "Special Subject: Architecture Studies — Working Matter / Working Image"
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 0
+isVariableUnits = false
+inCharge = "M. Jovanovic, M. Lelic"
+description = "Much of Tuskegee University’s campus was designed by Robert R. Taylor – the first accredited Black architect and graduate of MIT Architecture – and the bricks that comprise its buildings were made and laid in large part by Tuskegee students, following a pedagogical program inspired by university founder Dr. Booker T. Washington’s mission of “learning to do by doing.” A conspicuous valley at the center of an otherwise flat campus gives a clue that the bricks did not arrive from far away. Extracted from the heart of the site, the clay was moulded by hand, fired in on-campus kilns, and laid by students over decades to form the architectural fabric of the university. In this workshop, students will engage the artifacts of Taylor’s design legacy and Washington’s pedagogical approach through a close reading of this fabric.\nThe workshop will begin at the MET, with the final review of the Tuskegee exchange workshop, where the students from the two institutions will meet and contribute to the event as critics and interlocutors. The class will travel to Alabama the next day, where we will get acquainted with the university and its campus, and learn about its built fabric through field trips, seminar visits, experimentation with imaging technologies, and close study of the campus architecture. In addition to lectures and tours of the Tuskegee campus and archives, students will visit a brick factory, which will highlight the contrasts between mechanical and manual production, letting students study first-hand the technical processes and material transformations which yield the medium of brick. Through a series of on-site drawing and photographic exercises, students will trace the clay as it leaves the ground and becomes a building, and examine its figuration and repair through a close reading of coursing pattern and surface texture. The trip will conclude with a final review in which Tuskegee students will return the favor as critics for the workshop’s collective work.\nUndergraduates welcome."

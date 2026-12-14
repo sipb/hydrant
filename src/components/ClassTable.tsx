@@ -489,16 +489,16 @@ const StarButton = ({
 };
 
 const NameCellRenderer = (params: { value: string; data: ClassTableRow }) => (
-  <Flex align="center" gap={1} h="100%">
+  <span className={styles["name-cell"]}>
     {params.data.class.new && (
       <Tooltip content="New class!">
-        <Span display="inline-flex" color="hydrant.fg">
+        <span className={styles["new-icon"]}>
           <LuBadgePlus />
-        </Span>
+        </span>
       </Tooltip>
     )}
-    <Span>{params.value}</Span>
-  </Flex>
+    <span>{params.value}</span>
+  </span>
 );
 
 /** The table of all classes, along with searching and filtering with flags. */

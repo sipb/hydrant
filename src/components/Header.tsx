@@ -14,7 +14,7 @@ import {
   Select,
   Portal,
 } from "@chakra-ui/react";
-import { useColorModeValue } from "./ui/color-mode";
+import type { ImageProps } from "@chakra-ui/react";
 
 import { LuSettings, LuX } from "react-icons/lu";
 
@@ -229,10 +229,29 @@ export function PreferencesDialog() {
   );
 }
 
+/** logo in both light and dark mode, with css changing */
+function Logo(props: Omit<ImageProps, "display" | "_dark">) {
+  return (
+    <>
+      <Image
+        src={logo}
+        display="block"
+        _dark={{ display: "none" }}
+        {...props}
+      />
+      <Image
+        src={logoDark}
+        display="none"
+        _dark={{ display: "block" }}
+        {...props}
+      />
+    </>
+  );
+}
+
 /** Header above the left column, with logo and semester selection. */
 export function Header() {
   const { state } = useHydrantContext();
-  const logoSrc = useColorModeValue(logo, logoDark);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const urlNameOrig = searchParams.get("ti");
@@ -262,8 +281,7 @@ export function Header() {
       />
       <Flex direction="column" gap={2}>
         <Box as="h1">
-          <Image
-            src={logoSrc}
+          <Logo
             alt="Hydrant"
             h="40px"
             _shortDesktop={{ h: "28px" }}

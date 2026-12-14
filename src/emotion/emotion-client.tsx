@@ -27,7 +27,7 @@ interface ClientCacheProviderProps {
 }
 
 export function ClientCacheProvider({ children }: ClientCacheProviderProps) {
-  const [cache, setCache] = useState(createEmotionCache());
+  const [cache, setCache] = useState(createEmotionCache);
 
   const context = useMemo(
     () => ({

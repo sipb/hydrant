@@ -1,0 +1,20 @@
+#:schema ../override-schema.json
+# source: https://dusp.mit.edu/subjects
+
+["11.S950"]
+name = "Transportation Survey Methods"
+lectureUnits = 1
+labUnits = 0
+preparationUnits = 0
+isVariableUnits = false
+inCharge = "X. Wang"
+description = "Examines how survey design and administration shape the conclusions that can be drawn about travel behavior and transportation demand. Covers sampling and recruitment, questionnaire structure and wording, response scales, and the measurement of attitudes. Addresses survey ethics, nonresponse, and the use of sample weights to improve representativeness. Requires a survey design project that includes a research question and hypothesis, a sampling and administration plan, and a draft section of a questionnaire."
+
+["11.S951"]
+name = "Public Transportation Analytics and Planning"
+lectureUnits = 1
+labUnits = 0
+preparationUnits = 1
+isVariableUnits = false
+inCharge = "A. Stewart"
+description = "Students will gain experience processing, visualizing, and analyzing urban mobility data, with emphasis on models and performance metrics for scheduled, fixed-route transit services."

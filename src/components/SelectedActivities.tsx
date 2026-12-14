@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import type { ButtonProps } from "@chakra-ui/react";
 import { Flex, Text, Button, ButtonGroup } from "@chakra-ui/react";
 
@@ -9,21 +11,28 @@ import { textColor } from "../lib/colors";
 import { useHydrantContext } from "../lib/hydrant";
 
 export function ColorButton(props: ButtonProps & { color: string }) {
-  const { children, color, ...otherProps } = props;
-  const contractColor = textColor(color);
+  const { children, color, style, ...otherProps } = props;
+
+  const colorVars: CSSProperties & Record<`--${string}`, string> = {
+    "--btn-bg": color,
+    "--btn-fg": textColor(color),
+  };
 
   return (
     <Button
       variant="plain"
-      backgroundColor={color}
+      style={{ ...colorVars, ...style }}
+      backgroundColor="var(--btn-bg)"
       _hover={{
-        backgroundColor: `color-mix(in oklab, ${color} 92%, ${contractColor})`,
+        backgroundColor:
+          "color-mix(in oklab, var(--btn-bg) 92%, var(--btn-fg))",
       }}
       _active={{
-        backgroundColor: `color-mix(in oklab, ${color} 85%, ${contractColor}) !important`,
+        backgroundColor:
+          "color-mix(in oklab, var(--btn-bg) 85%, var(--btn-fg)) !important",
       }}
-      borderColor={color}
-      color={contractColor}
+      borderColor="var(--btn-bg)"
+      color="var(--btn-fg)"
       {...otherProps}
     >
       {children}

@@ -1,0 +1,5 @@
+#:schema ../override-schema.json
+# source: https://physics.mit.edu/subjects/
+
+["8.S014"]
+name = "Information in a Quantum World"

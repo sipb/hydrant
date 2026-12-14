@@ -1,0 +1,26 @@
+#:schema ../override-schema.json
+# source: https://firstyear.mit.edu/course-2-spring-2027-updates/
+
+["2.S00"]
+name = "Introduction to Engineering Design for International Development"
+inCharge = "A. Smith"
+description = "Students learn about mechanical engineering principles and apply them to real-world international development projects with D-Lab partners. The class covers elements of the participatory design process, including user engagement, problem framing, idea generation, concept selection, sketch modeling, detail design, and prototyping. Students are trained in basic wood- and metal-working techniques at the D-Lab workshop, and fabricate prototypes based on needs identified from international partners. Enrollment limited; preference given to first-year students."
+
+["2.S01"]
+name = "Introduction to Autonomous Underwater Vehicles"
+lectureUnits = 2
+labUnits = 2
+preparationUnits = 2
+isVariableUnits = false
+inCharge = "S. Randeni, M. Sacarny, M. Benjamin"
+description = "2.S01 will provide the students with an in-depth insight into autonomous underwater vehicles (AUVs), by introducing theoretical and practical aspects of the AUV design process; including fundamentals of naval architecture, electrical systems design, mechanical design and software design. Students will assemble their own AUVs by using a kit of parts and guidance from instructors, beginning with core electronics and building out a full vehicle for deployment in the Charles River on the MIT campus in the final weeks. Students will carry out waterproofing vacuum tests, pre-launch sub-system tests and dockside tests for ballasting; followed by in-water low-level control tuning runs. They will also construct autonomy missions; first in simulation, followed by in-water autonomous missions to conduct an environmental survey in the Charles River."
+url = "https://oceanai.mit.edu/2.S01/pmwiki/pmwiki.php"
+
+["2.S02"]
+name = "Design with Agents"
+lectureUnits = 3
+labUnits = 3
+preparationUnits = 3
+isVariableUnits = false
+inCharge = "F. Ahmed"
+description = "Introduces engineering design with AI agents through hands-on projects that connect modern agentic AI models to physical prototypes. Covers task specification, concept generation, computer-aided design, simulation, fabrication, and basic robotics. Students direct AI agents that use engineering tools, inspect proposed designs, assemble hardware, and compare simulated predictions with measured behavior. Emphasizes mechanical reasoning, uncertainty, and experiments that reduce discrepancies between simulation and reality. Team projects develop both a working device and an agent workflow for generating, checking, and revising designs. Short guided investigations support engineering decisions. Culminates in a physical challenge or demonstration. Includes written, visual, and oral communication."

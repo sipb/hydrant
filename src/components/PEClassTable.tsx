@@ -6,7 +6,6 @@ import {
   Flex,
   Button,
   ButtonGroup,
-  Span,
   useBreakpointValue,
 } from "@chakra-ui/react";
 import { LabelledButton } from "./ui/button";
@@ -325,10 +324,10 @@ const NameCellRenderer = (props: CustomCellRendererProps<ClassTableRow>) => {
   if (!data) return null;
 
   return (
-    <Flex align="center" gap={1.5} h="full">
+    <span className={styles["pe-name-cell"]}>
       <PEFlagIcons cls={data.class} />
-      <Span truncate>{data.name}</Span>
-    </Flex>
+      <span className={styles.truncate}>{data.name}</span>
+    </span>
   );
 };
 

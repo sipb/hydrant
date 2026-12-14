@@ -1,0 +1,11 @@
+#:schema ../override-schema.json
+
+["EC.S06"]
+# source: https://firstyear.mit.edu/course-2-spring-2027-updates/
+name = "Introduction to Engineering Design for International Development"
+lectureUnits = 2
+labUnits = 2
+preparationUnits = 2
+isVariableUnits = false
+inCharge = "A. Smith"
+description = "Students learn about mechanical engineering principles and apply them to real-world international development projects with D-Lab partners. The class covers elements of the participatory design process, including user engagement, problem framing, idea generation, concept selection, sketch modeling, detail design, and prototyping. Students are trained in basic wood- and metal-working techniques at the D-Lab workshop, and fabricate prototypes based on needs identified from international partners. Enrollment limited; preference given to first-year students."

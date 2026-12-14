@@ -1,0 +1,81 @@
+#:schema ../override-schema.json
+# source: https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/
+
+["6.S086"]
+name = "Elementary Category Theory and Type Theory"
+prereqs = "None"
+inCharge = "A. Wang, A. Venkatesh"
+description = "A survey of category theory and type theory, with an emphasis on applications to theoretical computer science. Discussion will center around proof assistants like Lean and other languages of thought like Haskell. The aim is to understand computation deeply and explore its links to mathematics. We begin with the inception of category theory and the higher structures point of view, quickly ascending to modern categorical algebra, possibly touching on homotopy type theory, topos theory, and applications. In the second part of the course, we develop a type system and simple proof assistant entirely from scratch, culminating in a formal proof of the infinitude of primes, all in under 1000 lines of code. Some philosophical dicussions about the foundations of mathematics may be entertained. We expect mathematical maturity and a familiarity with proofs, but not knowledge of any particular branch of math. Assignments will consist of assigned readings and three problem sets."
+url = "https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/#6_S086"
+
+["6.S088"]
+name = "Algorithmic Problem Solving"
+prereqs = "6.1010/''fluency in any programming language''"
+inCharge = "D. Ban, R. Apinyanon, J. Soejono, J. Zeng, A. Geng, A. Kumar, B. Xin, G. Li, S. Huang, M. Tandon"
+description = "Each week, we will cover algorithmic techniques and practice coding challenges, with an emphasis on problem-solving. Class format will be a lecture followed by problem-solving sessions. Days will alternate between beginner and advanced lectures on the same topic. Beginner lectures are designed for students without any prior algorithmic knowledge, while advanced lectures are designed for students who are confident in the beginner lecture material. Problem-solving sessions will contain both beginner and advanced problems, designed for students of all levels. Lectures and problem sessions will cover ideas and skills not practiced in Course 6 classes such as 6.1010 and 6.1210."
+url = "https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/#6_S088"
+
+["6.S091"]
+name = "A Survey of Engineering at MIT"
+prereqs = "None"
+inCharge = "J. Solomon, B. Ryan"
+description = "An introduction to engineering disciplines, hosted by member departments of the MIT School of Engineering. Each day pairs an overview of a single department, including its central questions, methods, and career pathways, with a hands-on exercise drawn from that field's practice. Departments covered: Civil and Environmental Engineering (1), Mechanical Engineering (2), Materials Science and Engineering (3), Electrical Engineering and Computer Science (6), Chemical Engineering (10), Aeronautics and Astronautics (16), Biological Engineering (20), and Nuclear Science and Engineering (22). Intended for undergraduates weighing a major; no prerequisites."
+url = "https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/#6_S091"
+
+["6.S092"]
+name = "The Art and Science of PCB Design"
+inCharge = "W. Vu, N. Haefner"
+description = "The Art and Science of PCB Design is an introductory course into the fundamental aspects of developing electronic systems on printed circuit boards (PCBs). This course will heavily focus on providing hands-on labs with electronic design tools actively used in industry towards designing a primary course project resulting with the physical assembly of a PCB-based device. Students will gain experience in designing systems, conducting SPICE simulations, drawing schematics, and creating a PCB layout. Complex topics in electrical and PCB design will be explored, including from guest speakers and through advanced simulations. This class is intended for students of all skill-levels but at a minimum requires a basic understanding of circuit analysis, which will be applied towards learning how to implement real devices.\n\nThe interest form can be found on pcb.mit.edu; we recommend filling out the form along with pre-registering for the course."
+url = "https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/#6_S092"
+
+["6.S094"]
+name = "Deep Learning Alchemy"
+prereqs = "18.06/''equivalent'', 18.05/''equivalent'', 6.101/''equivalent'', 6.390/''equivalent''"
+inCharge = "D. Hosseintabar, A. Backour"
+description = "Deep learning is full of surprising empirical phenomena that remain poorly understood. This course explores these phenomena in deep learning alongside their connections to theories and mental models that seek to explain them. With an emphasis on language models, topics span scaling laws, training dynamics and optimization, architecture, and generalization. Through hands-on assignments, students run experiments on a transformer-based model to build intuition for model behavior and compare their observations with the results introduced in the class. Their intuition will be assessed via prediction: quizzes will ask them to predict the outcome of an experiment they have not run. Students must also register on the website: https://mit-deep-learning-alchemy.github.io/"
+url = "https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/#6_S094"
+
+["6.S096"]
+name = "Symmetry and Machine Learning"
+prereqs = "6.100A, 6.1210, 18.C06"
+inCharge = "Y. Xie"
+description = "Introduces group representation theory to design symmetry-preserving machine learning algorithms, emphasizing the connections between mathematics, physics, and data-driven models. Students implement core mathematical concepts in code to construct algorithms that operate on geometrically structured data — such as graphs, geometric objects, and scientific datasets — while preserving their underlying symmetries. Topics include finite and infinite groups (with an introduction to Lie algebras), various group representations (regular, reducible, and irreducible), tensor products and decompositions, Fourier analysis and convolutions, statistics and sampling of representation vector spaces, and symmetry-breaking mechanisms.\n\nThis will cover the same topics as 6.7970[J]/8.750[J] which is not offered this Spring."
+url = "https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/#6_S096"
+
+["6.S185"]
+name = "Retro Game Development: Making Games for the Nintendo Game Boy"
+prereqs = "6.101/6.190"
+description = "This class will explore retro game development by making games for the Nintendo Game Boy handheld game console (the original one, first released in 1989). The focus of the class will be a mix of programming and game design, and we'll explore these topics by making a series of small games from the ground up in SM83 assembly, which will be playable in Game Boy emulators or on an actual Game Boy\n\nEveryone who finishes the class will leave with a game cartridge containing one of their games, playable on original hardware.\n\nPrevious programming experience (6.101 and/or 6.190) is a necessary prerequisite, but you do not need any prior experience with the Game Boy specifically, nor with game development more generally.\n\nMore information will be available at https://gameboy.mit.edu as it becomes available. Enrollment may be limited."
+url = "https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/#6_S185"
+
+["6.S188"]
+name = "Build a Digital Clock From the Eighties"
+inCharge = "J. Steinmeyer, A. Hartz"
+description = "Class investigates very simple digital logic (gates, counters, etc...) and related concepts towards the end goal of making a TTL and CMOS-based desk clock using 74-series logic chips (like one would have done in the 1970s or 1980s or 1990s). The first two weeks will have basic labs, and the last two weeks will involve designing and assembling the clock. If students wish (and schedule-permitting), clock designs can be done as a printed circuit board (PCB) which will be sent away for, otherwise designs can be done on breadboard or wire-wrapped or hand-soldered."
+url = "https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/#6_S188"
+
+["6.S190"]
+name = "Engineering the Senses: Coffee as an Experimental Playground"
+inCharge = "T. Kim, P. Hess, A. Tung, K. Park"
+description = "Use coffee to explore how human sensory experience can be characterized, predicted, and influenced. This hands-on IAP course introduces students to sensory engineering through coffee science, psychophysics, sensory evaluation, audio/visual perception, experimental design, computation, and rapid prototyping. Students will participate in tastings, demonstrations, short lectures, and project studios while investigating how physical, chemical, perceptual, and contextual variables shape what people experience. The course culminates in a team project where students create an experiment, prototype, analysis, tool, dataset, or multisensory experience for a final showcase. No prior background in coffee science, neuroscience, chemistry, audio, design, or computation is required."
+url = "https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/#6_S190"
+
+["6.S917"]
+name = "Tube and Early Transistor Circuits"
+prereqs = "6.200"
+description = "This class will study early electronics with a focus on vacuum tubes, early semiconductors, and other adjacent topics. While a largely technical class, we'll also look at some social aspects of these technologies. We will have lectures with accompanying readings, some technical and some more literary or in other disciplines. There will be lab exercises available to explore and build some circuits. Circuits will be kept below 30V for safety. Some familiarity with circuits and circuit theory(6.2000/6.002) is assumed, and if you're just starting out, I can try to help fill in some gaps, time-permitting. There are no homeworks/psets. There are no exams. The class is meant to be fun and low-pressure."
+url = "https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/#6_S917"
+
+["6.S918"]
+name = "The Nexus of Games and AI (Nexus III)"
+prereqs = "None"
+inCharge = "N. Hoffman, F. Durand"
+description = "Computers and gaming have grown up together. Since Bertie the Brain learned to play Tic Tac Toe in 1950, computers have hosted, played, and designed increasingly sophisticated games as they have grown in power. For every computer science paper on the arXiv — from computer vision to LLMs to personal immersion to cognitive science and general AI — there are numerous applications in the creation of video games. At the same time, games provide complex environments and synthetic data that test and stretch the capabilities of machine-learning systems – so the relationship is synergistic.\n\nNexus III explores how AI and other emerging technologies are changing the future of games and game development. Lectures from researchers and practitioners in academia and industry will be organized around four broad themes: Creative Expression; Media, Representation & Experience; Game Systems & Intelligence; and Player Experience & Society. \n\nTopics may include generative creativity, game design, graphics and neural rendering, animation and audio, agents and intelligent characters, world models, player modeling, flow and cognition, production tools, infrastructure, responsible AI, intellectual property and public policy. \n\nThe course will combine a series of lectures and hackathon-style projects, the latter chosen from a list of examples or otherwise devised, to introduce students to game creation, current game-related research and an exploration of the technology, the art and the fun of video games.\n\nAudience: The course is targeted at those who have an interest in video games and machine learning. There are no specific prerequisites. \n\nStructure: Project-oriented course combined with lectures.\n\nReadings: Readings will be chosen from the literature.\n\nThe program is designed to be accessible to a broad MIT audience, requiring no specialized background in computer science or game development. We encourage students with an interest in art, psychology, business, writing, social impact and design of games to participate."
+url = "https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/#6_S918"
+
+["6.S919"]
+name = "Touch as a Medium: From Tactile Graphics to Haptic Art"
+prereqs = "None"
+inCharge = "M. Harnett, J. Brooks"
+description = "Tactile graphics encompass a wide range of touch-based experiences, from raised-line drawings and 3-D clay models to textured materials and digitally rendered haptic experiences. While tactile graphics have historically been developed primarily as accessibility tools for blind and low vision (BLV) individuals, they also offer a rich medium for artistic expression and creative exploration. In this course, students will engage with the history and design practices surrounding tactile graphics and tactile art.\n\nThrough hands-on activities, students will experiment with established tactile techniques alongside emerging digital haptic technologies. They will learn to create tactile representations using both physical materials and digital haptic displays, while considering questions of accessibility, tactile aesthetics, and the expressive possibilities of touch. Drawing on these techniques, students will develop their own tactile works and ultimately explore the design and deployment of digital tactile graphics.\n\nThe course is open to everyone. No prior experience with tactile materials, haptics, or art is required. Sighted and BLV participants are equally welcome; activities are designed to be completed, and critiqued, by touch alone."
+url = "https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/#6_S919"
