@@ -1,0 +1,13 @@
+#:schema ../override-schema.json
+# source: https://www.eecs.mit.edu/academics/subject-updates/subject-updates-spring-2027/
+
+["MAS.S60"]
+name = "Modeling: Multimodal Approaches"
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+prereqs = "6.390/''equivalent''"
+inCharge = "P. Liang, D. Bertsimas, S. Kim, J. Zhao"
+description = "Artificial Intelligence (AI) holds great promise to enhance digital productivity, physical interactions, overall well-being, and the human experience. To enable the true impact of AI, these systems will need to be grounded in many real-world data modalities, from language-only systems to holistically integrating vision, audio, sensors, medical data, music, art, smell, taste, and more. This course introduces the principles of multimodal AI that can process many modalities at once, such as connecting language and images, music and art, sensing and actuation, and more. We will cover AI methods to (1) represent and fuse heterogeneous and interconnected data sources, (2) align data across different views, (3) reason over multiple steps with many modalities, (4) generate new multimodal content, (5) transfer knowledge from high-resource to low-resource data, and (6) quantify the principles of multimodal AI for safe, ethical, and human-aligned deployment.\n\nWebsite: https://mit-mi.github.io/mmai-course/spring2026/"
+url = "https://www.eecs.mit.edu/academics/subject-updates/subject-updates-spring-2027/#6_S985_also_under_MAS_S60_2_S971_U_2_S793_G"

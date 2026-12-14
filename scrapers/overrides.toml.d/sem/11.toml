@@ -1,0 +1,51 @@
+#:schema ../override-schema.json
+# source: https://dusp.mit.edu/subjects
+
+["11.S195"]
+name = "Physical Prototyping in Planning"
+lectureUnits = 2
+labUnits = 2
+preparationUnits = 8
+isVariableUnits = false
+inCharge = "A. Cabral"
+description = "Explores physical prototyping and hands-on fabrication as methods for designing and testing planning interventions. Integrates technical instruction in makerspace tools and techniques with design practice, emphasizing the translation of planning ideas into tangible models and artifacts. Students work individually or in pairs to develop physical designs, interactive installations, or demonstration models addressing urban challenges. The course combines lecture sessions, peer review, and collaborative lab work in makerspace facilities. Students will practice oral and written communication through project presentations and design documentation."
+
+["11.S938"]
+name = "Physical Prototyping in Planning"
+lectureUnits = 2
+labUnits = 2
+preparationUnits = 8
+isVariableUnits = false
+inCharge = "A. Cabral"
+description = "Explores physical prototyping and hands-on fabrication as methods for designing and testing planning interventions. Integrates technical instruction in makerspace tools and techniques with design practice, emphasizing the translation of planning ideas into tangible models and artifacts. Students work individually or in pairs to develop physical designs, interactive installations, or demonstration models addressing urban challenges. The course combines lecture sessions, peer review, and collaborative lab work in makerspace facilities. Students will practice oral and written communication through project presentations and design documentation."
+
+["11.S939"]
+name = "AI for Planning and Public Policy: Tools, Strategy, and Responsible Implementation"
+inCharge = "M. Fagan"
+description = "Examines how artificial intelligence can support urban planning and public policy, and when its use may be inappropriate. Introduces practical tools and frameworks through applications in housing, permitting, transportation, building decarbonization, and community engagement. Addresses environmental impacts, equity, governance, privacy, and accountability, alongside AI’s implications for society and professional careers. Combines case discussions, hands-on exercises, and a team project with a local organization. Develops skills in evaluating alternatives, building and testing AI tools, and designing responsible implementation strategies. No programming experience required."
+
+["11.S941"]
+name = "Participatory Action Research"
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+inCharge = "A. Nakagawa Patil"
+description = "This course introduces students to Participatory Action Research (PAR), an approach to research and inquiry that transforms the traditional \"expert\" role by bringing together community, researchers, and academics to investigate important societal problems. This course will explore theoretical and practical aspects of PAR. Topics covered include: history and aims of PAR; PAR as a form of applied social science; research ethics; approaches to facilitating engagement and participation; and PAR approaches to qualitative, quantitative, urban science, visual, and case study-based research. The second half of the course focuses on methods and tools that a PAR practitioner can use, including making meaning of data collaboratively with communities, using data to inform actions such as influencing the public conversation, and operational considerations for establishing and managing PAR projects. Students are invited to bring their own projects as application cases into the class."
+
+["11.S943"]
+name = "Frontiers of Urban Political Economy"
+lectureUnits = 2
+labUnits = 0
+preparationUnits = 10
+isVariableUnits = false
+inCharge = "J. Jackson"
+description = "Urban Political Economy is a vibrant field of inquiry that centers on the various ways in which forms of social power shape urban governance. The field emerged in partial response to Chicago School urban sociology and, inspired by the social turmoil of the 1960s, developed new analytic tools that centered on issues such as the production of space and the role of capitalist relations in shaping uneven urban development. As the field continued to evolve through the rest of the 20th century and in to the 21st, it addressed burning questions of politics, race, rights, social justice, globalization, financialization, and computation. It also helped to break new methodological ground in the social sciences by bringing new strategies for addressing social processes across scales (urban, regional, national, global, planetary). This course aims to chart the frontiers of the field through a combination of sessions that focus on foundational texts and presentations by invited guest speakers whose work is pushing the boundaries of the field."
+
+["11.S944"]
+name = "Bills and Billions: Policy and Planning in an Era of Transformation for US Cities and States"
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+description = "This course will engage with the theory and practice of public policymaking and planning in the context of the U.S. political economy and changing national and global priorities and frameworks. These changes are driven in part by the passage of significant legislation in the U.S. in recent years along with private sector investment that is focused on advancing the country’s physical, digital and energy infrastructure as well as reindustrialization and supply chain resilience.\nThe course will review recent changes to dominant policy paradigms related to neoliberalism, globalization and industrial strategy in the context of race, equity, sustainability, technological change and innovation among other topics. Students will be assigned both foundational readings and applied policies/case studies and will have a chance to hear from guest speakers throughout the semester who are engaged at the frontier of innovative policymaking and planning. Students will be paired with states/cities/non-profits for semester-long projects that are grappling with transformation, and will support them in developing strategies related to implementation of new infrastructure investments. Thompson and Reynolds will share their experiences in policymaking and planning both in New York (Thompson as Deputy Mayor for Strategic Policy Initiatives) and the White House (Reynolds as Special Assistant to the President for Manufacturing and Economic Development at the National Economic Council)."

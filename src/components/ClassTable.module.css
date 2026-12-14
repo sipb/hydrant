@@ -11,3 +11,36 @@
 .row:hover .underline-on-hover {
   text-decoration: underline;
 }
+
+.visually-hidden-header :global(.ag-header-cell-text) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.name-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--chakra-spacing-1);
+  height: 100%;
+}
+
+.new-icon {
+  display: inline-flex;
+  color: var(--chakra-colors-hydrant-fg);
+}
+
+.pe-name-cell {
+  composes: name-cell;
+  gap: calc(var(--chakra-spacing-1) * 1.5);
+}
+
+.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

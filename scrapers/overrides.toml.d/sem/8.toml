@@ -1,0 +1,8 @@
+#:schema ../override-schema.json
+# source: https://physics.mit.edu/subjects/
+
+["8.S594"]
+# source: https://physics.mit.edu/academic-programs/8-s594-statistical-physics-of-the-immune-system/
+name = "Statistical Physics of the Immune System"
+prereqs = "''introductory statistical mechanics course''/''permission of instructor''"
+url = "https://physics.mit.edu/academic-programs/8-s594-statistical-physics-of-the-immune-system/"

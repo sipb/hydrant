@@ -16,7 +16,6 @@ import {
   Flex,
   Button,
   ButtonGroup,
-  Span,
   useBreakpointValue,
 } from "@chakra-ui/react";
 import { LuStar } from "react-icons/lu";
@@ -299,10 +298,10 @@ const StarButton = ({
 
 /** Class name preceded by icons */
 const NameCell = ({ cls }: { cls: PEClass }) => (
-  <Flex align="center" gap={1.5} h="full">
+  <span className={styles["pe-name-cell"]}>
     <PEFlagIcons cls={cls} />
-    <Span truncate>{cls.rawClass.name}</Span>
-  </Flex>
+    <span className={styles.truncate}>{cls.rawClass.name}</span>
+  </span>
 );
 
 /** The table of all classes, along with searching and filtering with flags. */
@@ -318,7 +317,8 @@ export function PEClassTable() {
   const columnDefs: ColDef<ClassTableRow, string | number>[] = useMemo(() => {
     return [
       {
-        headerName: "",
+        headerName: "Starred",
+        headerClass: styles["visually-hidden-header"],
         field: "number",
         width: 49,
         maxWidth: 49,
@@ -419,14 +419,20 @@ export function PEClassTable() {
   }, [doesExternalFilterPass]);
 
   return (
-    <Flex direction="column" gap={4}>
+    <Flex direction="column" gap={4} flex={{ lg: 1 }}>
       <ClassInput rowData={rowData} setInputFilter={setInputFilter} />
       <ClassFlags
         setFlagsFilter={setFlagsFilter}
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         updateFilter={() => gridRef.current?.api?.onFilterChanged()}
       />
-      <Box h="clamp(320px, 50dvh, 640px)" w="full" overflow="auto">
+      <Box
+        h={{ base: "clamp(320px, 50dvh, 640px)", lg: "auto" }}
+        flex={{ lg: 1 }}
+        minH={{ lg: "320px" }}
+        w="full"
+        overflow="auto"
+      >
         <AgGridReact<ClassTableRow>
           theme={HYDRANT_THEME}
           ref={gridRef}

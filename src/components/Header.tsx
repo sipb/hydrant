@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { useSearchParams } from "react-router";
 
 import {
+  Box,
   Card,
   IconButton,
   Flex,
@@ -12,8 +13,8 @@ import {
   Dialog,
   Select,
   Portal,
+  type ImageProps,
 } from "@chakra-ui/react";
-import { useColorModeValue } from "./ui/color-mode";
 import { LuSettings, LuX } from "react-icons/lu";
 import { keyframes } from "@emotion/react";
 
@@ -226,10 +227,29 @@ export function PreferencesDialog() {
   );
 }
 
+/** logo in both light and dark mode, with css changing */
+function Logo(props: Omit<ImageProps, "display" | "_dark">) {
+  return (
+    <>
+      <Image
+        src={logo}
+        display="block"
+        _dark={{ display: "none" }}
+        {...props}
+      />
+      <Image
+        src={logoDark}
+        display="none"
+        _dark={{ display: "block" }}
+        {...props}
+      />
+    </>
+  );
+}
+
 /** Header above the left column, with logo and semester selection. */
 export function Header() {
   const { state } = useHydrantContext();
-  const logoSrc = useColorModeValue(logo, logoDark);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const urlNameOrig = searchParams.get("ti");
@@ -251,18 +271,22 @@ export function Header() {
         src={hydraAnt}
         alt="Hydrant ant logo"
         h="90px"
+        // smaller on short windows
+        _shortDesktop={{ h: "56px" }}
         pos="relative"
         top={-0.6}
         right={-1}
       />
       <Flex direction="column" gap={2}>
-        <Image
-          src={logoSrc}
-          alt="Hydrant logo"
-          h="40px"
-          pos="relative"
-          top={2}
-        />
+        <Box as="h1">
+          <Logo
+            alt="Hydrant"
+            h="40px"
+            _shortDesktop={{ h: "28px" }}
+            pos="relative"
+            top={2}
+          />
+        </Box>
         <Flex justify="flex-start">
           <SIPBLogo />
         </Flex>

@@ -1,0 +1,40 @@
+#:schema ../override-schema.json
+# source: https://esg.mit.edu/learn-at-esg/subject-offerings
+
+["ES.S10"]
+name = "Many Interesting Things (MIT)"
+description = "Computation and communication: they shape our world as we know it today. But these technologies didn’t emerge from thin air—they were born from common human experience, logic, and physics. From basic Python to artificial intelligence, from building a computer to connecting millions of them across the globe: we’ll introduce these topics in an accessible way for everyone, regardless of background. By term’s end, we’ll have explored many of the interesting classes of MIT, but without the pressure of actually being in them—learning for learning’s sake. No prereqs, no psets, no pressure!"
+
+["ES.S11"]
+name = "UNFATHOMABLE: a deep dive into all things oceanic"
+inCharge = "A. Leslie"
+description = "What do sharks and puppies have in common? What would happen if we detonated a nuclear bomb at the bottom of the Mariana Trench? Can oxygen kill you? In UNFATHOMABLE, we'll investigate these questions and plenty more as we explore the physics, chemistry, and biology of the underwater world. No prereqs, no psets, and the only pressure is depth-dependent."
+
+["ES.S41"]
+name = "Self and Souls"
+inCharge = "L. Perlman"
+description = "Who are we? What are we? What does it mean to be a ‘self’, and what makes you in any sense the same self now that you were 5 years ago? Is the concept of soul still useful? Is a mind something we have, or something that we are? Is consciousness the essence of what we are, and if so, is your essence a radically individuated, radically private consciousness, or a larger consciousness of which you are just an outcropping?\nWe’ll both think through and feel through these and other similar questions with provocative readings, discussion, and experiential exercises."
+
+["ES.S60"]
+name = "AI & I: Are We Replaceable?"
+inCharge = "P. Rebusco, S. Gurakan, N. Otey"
+description = "AI shows promise in so many fields that used to be domains of exclusively human expertise: math and coding, writing and teaching, connecting with others. What role remains for humans if the skills of machines surpass some, or even most, of our own? In this interdisciplinary seminar, we will utilize the tools of social sciences and humanities to explore how we can retain human meaning and value in the age of intelligent machines. For questions, contact Paola Rebusco or Alandl@mit.edu."
+
+["ES.S602"]
+name = "AI, Neural Networks, and Transformers"
+description = "This 6-week seminar offers an introduction to Artificial Intelligence (AI) and its real-world applications through neural networks, image recognition, time series forecasting, and natural language processing (NLP). Designed for students with basic Python skills, the seminar combines conceptual learning with hands-on coding to help participants understand how machines can learn from data to make predictions, recognize patterns, and interpret human language. This seminar provides a comprehensive overview of advanced AI techniques using Python. Students will learn to implement deep neural networks across medicine, business, finance, and other scientific and technological domains."
+
+["ES.S61"]
+name = "Self, Environment, and Society"
+inCharge = "M. Del Sesto"
+description = "This inside-out course taught within the Suffolk County House of Correction explores the interrelationships between human identity, social systems, and the living environment. We will examine multiple scales of the relationship between humans and the rest of nature-- from our own everyday individual interactions with our local environment to how communities and societies interact with larger ecological systems. Topics covered will include environmental histories, social and cultural relationships to the land, human experience of the environment, political economy, the greening of institutions such as schools and prisons, grassroots social change, and environmental policy. Limited to 10 outside students."
+
+["ES.S71"]
+name = "Composing the Cosmos: Music, Science, and Cultural Heritage"
+inCharge = "B. Urra"
+description = "Whether you have musical experience, or are new to music, learn about fundamental ideas and concepts that you can apply to compose music that relates to your scientific interests and cultural heritage! We will start from a six-movement orchestral suite (composed by the instructor) that explores black holes while engaging with the cultural and natural landscapes of the Atacama Desert and the traditions of Música Andina. Over the course of the semester you will create your own multidisciplinary project, synthesizing original music composition, visual media, and science. We will celebrate the end of the semester with a class concert, during which the students’ projects will be played by professional musicians. (note: will meet virtually on 3/12, 3/19, 3/26, 4/9, & 4/16)"
+
+["ES.S92"]
+name = "Emotional Intelligence for Teams"
+inCharge = "J. Abbott"
+description = "Examines the role of emotional intelligence in both our individual lives and our collaborations. Considers a broad range of topics and communication strategies, including self-awareness, listening, trust, habit formation, conflict, negotiation, and constructive dialogue. High-quality writing and video presentations serve as the focus for the class discussion and as models for student essays and presentations. Students produce both individual and collaborative work. Limited to 10 outside students."

@@ -1,0 +1,19 @@
+#:schema ../override-schema.json
+# source: https://cmsw.mit.edu/mit_subject/
+
+["CMS.S61"]
+name = "Special Subject: Hip Hop as Civic Media"
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+hass = ["S"]
+description = "Hip-Hop is often understood as a musical genre or youth culture. This course approaches it differently: as a framework for understanding media, technology, civic life, and public culture in the twenty-first century. Drawing from scholarship in civic media, media studies, Hip-Hop studies, digital culture, journalism, education, and science and technology studies, we examine how Hip-Hop has become one of the most significant public pedagogies of the last fifty years. Across music, social media, journalism, design, podcasts, gaming, artificial intelligence, and creator culture, Hip-Hop offers a lens for understanding how communities construct identity, build publics, contest dominant narratives, and imagine alternative futures. Students will analyze contemporary examples of civic media while exploring questions of race, technology, platform power, participation, ethics, and cultural production. Throughout the semester, students will develop either a substantial civic media case study or an original civic media intervention that responds to a contemporary public issue. This course is discussion-driven, project-based, and interdisciplinary. No previous experience with Hip-Hop studies is required."
+
+["CMS.S97"]
+name = "Special Subject: Hip Hop as Civic Media"
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+description = "Hip-Hop is often understood as a musical genre or youth culture. This course approaches it differently: as a framework for understanding media, technology, civic life, and public culture in the twenty-first century. Drawing from scholarship in civic media, media studies, Hip-Hop studies, digital culture, journalism, education, and science and technology studies, we examine how Hip-Hop has become one of the most significant public pedagogies of the last fifty years. Across music, social media, journalism, design, podcasts, gaming, artificial intelligence, and creator culture, Hip-Hop offers a lens for understanding how communities construct identity, build publics, contest dominant narratives, and imagine alternative futures. Students will analyze contemporary examples of civic media while exploring questions of race, technology, platform power, participation, ethics, and cultural production. Throughout the semester, students will develop either a substantial civic media case study or an original civic media intervention that responds to a contemporary public issue. This course is discussion-driven, project-based, and interdisciplinary. No previous experience with Hip-Hop studies is required."

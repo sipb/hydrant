@@ -52,6 +52,12 @@ const rose = {
 };
 
 export const system = createSystem(defaultConfig, {
+  conditions: {
+    // desktop windows too short for the left col at full size.
+    // max-height: banner + full header + calendar from 8am at min height rows + footer)
+    shortDesktop:
+      "@media screen and (min-width: 64rem) and (max-height: 57.5rem)",
+  },
   globalCss: {
     html: {
       // hydrant palette is default

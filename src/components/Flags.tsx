@@ -1,7 +1,6 @@
 import { Flex, Image, Span, type ImageProps } from "@chakra-ui/react";
 import type { IconType } from "react-icons";
 import { LuCalendarRange } from "react-icons/lu";
-import { useColorModeValue } from "./ui/color-mode";
 import { Tooltip } from "./ui/tooltip";
 
 import type { Flags } from "../lib/class";
@@ -12,12 +11,14 @@ import { DARK_IMAGES, PE_ICON_FLAGS, getFlagImg } from "../lib/flags";
 /** Image for an academic flag, inverted in dark mode where needed. */
 export function FlagImage(props: { flag: keyof Flags } & ImageProps) {
   const { flag, ...rest } = props;
-  const filter = useColorModeValue(
-    "",
-    DARK_IMAGES.includes(flag) ? "invert()" : "",
-  );
 
-  return <Image src={getFlagImg(flag)} filter={filter} {...rest} />;
+  return (
+    <Image
+      src={getFlagImg(flag)}
+      _dark={DARK_IMAGES.includes(flag) ? { filter: "invert()" } : undefined}
+      {...rest}
+    />
+  );
 }
 
 /** A small image with tooltip indicating a flag. */
