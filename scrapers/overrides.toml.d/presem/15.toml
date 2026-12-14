@@ -1,0 +1,60 @@
+#:schema ../override-schema.json
+# source: https://mitsloan.mit.edu/node/48050
+
+["15.S20"]
+name = "U-Lab - Transforming Self, Business, and Society"
+inCharge = "O. Scharmer"
+
+["15.S21"]
+name = "Investing in People for Innovation"
+inCharge = "C. Palmer, M. Thomas"
+
+["15.S22"]
+name = "Mergers and Acquisitions"
+inCharge = "E. Matveyev"
+
+["15.S23"]
+name = "Power and Politics"
+inCharge = "E. Rixey"
+
+["15.S24"]
+name = "Accounting Information for Decision-Makers"
+inCharge = "C. Noe"
+
+["15.S25"]
+name = "AI and Money"
+inCharge = "G. Gensler"
+
+["15.S52"]
+name = "AI in Finance"
+
+["15.S53"]
+name = "AI and the Law"
+
+["15.S54"]
+name = "Entrepreneurship Through Acquisition"
+
+["15.S55"]
+name = "Crossing the Line: The Thin Boundaries of Entrepreneurial Ethics"
+inCharge = "F. Murray, A. Shklarek"
+
+["15.S56"]
+name = "Entrepreneurial Finance"
+
+["15.S58"]
+name = "Prescriptive AI: The Edge of Optimization"
+
+["15.S59"]
+name = "AI, Strategy, Governance, and Ethics"
+
+["15.S62"]
+name = "Management of Services"
+
+["15.S63"]
+name = "Quantum Computing and Quantum Technologies for Managers"
+
+["15.S64"]
+name = "Distributed Leadership in Teams and Organizations"
+
+["15.S65"]
+name = "Rewiring the Enterprise for the AI Era"

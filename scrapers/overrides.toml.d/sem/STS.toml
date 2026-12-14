@@ -1,0 +1,21 @@
+#:schema ../override-schema.json
+# source: https://sts-program.mit.edu/academics/subjects/undergrad-sched-sp27/
+# source: https://sts-program.mit.edu/academics/subjects/grad-sched-sp27/
+
+["STS.S20"]
+# source: https://sts-program.mit.edu/academics/subjects/stss20-sp27/
+name = "Thinking with AI"
+lectureUnits = 2
+labUnits = 0
+preparationUnits = 7
+isVariableUnits = false
+hass = ["S"]
+description = "Generative AI tools present themselves as ways to “streamline” traditional ways of thinking. Students are tempted to put reading assignments into an AI tool and study from the summaries it generates; we increasingly rely on AI for help with writing and class presentations. But how we read and write are intimately woven into how we structure our thoughts, understand our worlds, experience our inner lives.\nIf we learn to think with AI, how do all of these things change?\nThis course will give students an opportunity to interrogate generative AI as a new object to think with. Students will do reading and writing exercises with and without the help of generative AI. In class, we will reflect on the resulting experiences and workshop ways to conceptualize what is gained and lost."
+
+["STS.S92"]
+name = "Thinking with AI"
+lectureUnits = 1
+labUnits = 0
+preparationUnits = 5
+isVariableUnits = false
+description = "Generative AI tools present themselves as ways to “streamline” traditional ways of thinking. Students are tempted to put reading assignments into an AI tool and study from the summaries it generates; we increasingly rely on AI for help with writing and class presentations. But how we read and write are intimately woven into how we structure our thoughts, understand our worlds, experience our inner lives.\nIf we learn to think with AI, how do all of these things change?\nThis course will give students an opportunity to interrogate generative AI as a new object to think with. Students will do reading and writing exercises with and without the help of generative AI. In class, we will reflect on the resulting experiences and workshop ways to conceptualize what is gained and lost."

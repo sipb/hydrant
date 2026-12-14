@@ -1,0 +1,22 @@
+#:schema ../override-schema.json
+
+["21G.S02"]
+# source: https://languages.mit.edu/areas-of-study/unique-offerings-in-iap/
+name = "Introduction to Swahili Language and Culture"
+description = "Swahili is the most widely spoken African language in the world. In this course, students will encounter the history of Eastern Africa and the Indian Ocean through Swahili and its diverse traditions noting its cultural hybridity borne out of a history of a great diversity of people, most of them Africans, that call both sea and land home."
+
+["21G.S04"]
+# source: https://languages.mit.edu/iap-chinese-abroad/
+name = "IAP Chinese Abroad"
+prereqs = "''Chinese III Regular''/''Chinese II Streamlined''"
+description = "MIT Global Languages offers 21G.S04 and 21G.S05 Special Subject: IAP Chinese Abroad in Shanghai in January 2027, hosted in collaboration with East China Normal University (ECNU). Students will strengthen their Chinese language proficiency through morning classes, and in the afternoons will explore cultural sites across the Shanghai metropolitan area while engaging in interactive learning with ECNU language partners."
+
+["21G.S05"]
+# source: https://languages.mit.edu/iap-chinese-abroad/
+name = "IAP Chinese Abroad"
+prereqs = "''Chinese III Regular''/''Chinese II Streamlined''"
+description = "MIT Global Languages offers 21G.S04 and 21G.S05 Special Subject: IAP Chinese Abroad in Shanghai in January 2027, hosted in collaboration with East China Normal University (ECNU). Students will strengthen their Chinese language proficiency through morning classes, and in the afternoons will explore cultural sites across the Shanghai metropolitan area while engaging in interactive learning with ECNU language partners."
+
+["21G.S07"]
+# source: https://languages.mit.edu/subjects
+name = "IAP Berlin"

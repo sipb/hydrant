@@ -1,0 +1,9 @@
+#:schema ../override-schema.json
+# source: https://polisci.mit.edu/undergraduate/subjects
+# source: https://polisci.mit.edu/graduate/subjects
+
+["17.S918"]
+name = "Democratic Breakdown"
+
+["17.S950"]
+name = "Asian Security"

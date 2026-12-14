@@ -1,0 +1,8 @@
+#:schema ../override-schema.json
+# source: https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/
+
+["EC.S03"]
+name = "The Art and Science of PCB Design"
+inCharge = "W. Vu, N. Haefner"
+description = "The Art and Science of PCB Design is an introductory course into the fundamental aspects of developing electronic systems on printed circuit boards (PCBs). This course will heavily focus on providing hands-on labs with electronic design tools actively used in industry towards designing a primary course project resulting with the physical assembly of a PCB-based device. Students will gain experience in designing systems, conducting SPICE simulations, drawing schematics, and creating a PCB layout. Complex topics in electrical and PCB design will be explored, including from guest speakers and through advanced simulations. This class is intended for students of all skill-levels but at a minimum requires a basic understanding of circuit analysis, which will be applied towards learning how to implement real devices.\n\nThe interest form can be found on pcb.mit.edu; we recommend filling out the form along with pre-registering for the course."
+url = "https://www.eecs.mit.edu/academics/iap-offerings/iap-2027/#6_S092"

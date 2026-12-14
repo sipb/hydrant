@@ -1,0 +1,75 @@
+#:schema ../override-schema.json
+# source: https://www.eecs.mit.edu/academics/subject-updates/subject-updates-spring-2027/
+
+["6.S102"]
+name = "Software and Systems Engineering with AI Coding Agents"
+lectureUnits = 5
+labUnits = 0
+preparationUnits = 7
+isVariableUnits = false
+prereqs = "6.1010, 6.1910, 6.1210, ''Coreq: 6.102/6.S102'', ''Coreq: 6.180/6.S180''"
+inCharge = "R. Miller, A. Solar-Lezama"
+description = "Introduces fundamental principles and techniques of AI-assisted software development for engineering computer software systems, combining 6.102 and 6.180 and new material. These courses piggyback on top of the existing 6.102 and 6.180.\n\nSoftware-engineering topics (from 6.102) include specifications and invariants; testing; abstract data types and representation independence; design patterns; concurrent programming, including message passing and shared memory concurrency; and functional programming with immutable data and higher-order functions. \n\nComputer systems topics (from 6.180) include techniques for controlling complexity; strong modularity using client-server design, operating systems; performance, networks; naming; security and privacy; fault-tolerant systems, atomicity and coordination of concurrent activities, and recovery; impact of computer systems on society. \n\nNew topics (beyond 6.102 and 6.180) include AI coding agents and agentic systems, software project management, architectural design patterns for larger systems, and debugging functional/performance/security problems. Includes readings from the current literature, weekly programming projects, and larger group programming projects, all done with AI coding assistance. Enrollment may be limited.\n\nThe two courses are designed to be taken together, but if you have already taken 6.102 or 6.180, you can take the S version of the other.\n\nFor more information, see the course website: https://github.mit.edu/pages/6S102-6S180/sp27/\n\nAsk questions at 6.s102-s180-help@mit.edu"
+url = "https://www.eecs.mit.edu/academics/subject-updates/subject-updates-spring-2027/#6_S102_6_S180"
+
+["6.S180"]
+name = "Software and Systems Engineering with AI Coding Agents"
+lectureUnits = 6
+labUnits = 0
+preparationUnits = 6
+isVariableUnits = false
+prereqs = "6.1010, 6.1910, 6.1210, ''Coreq: 6.102/6.S102'', ''Coreq: 6.180/6.S180''"
+inCharge = "R. Miller, A. Solar-Lezama"
+description = "Introduces fundamental principles and techniques of AI-assisted software development for engineering computer software systems, combining 6.102 and 6.180 and new material. These courses piggyback on top of the existing 6.102 and 6.180.\n\nSoftware-engineering topics (from 6.102) include specifications and invariants; testing; abstract data types and representation independence; design patterns; concurrent programming, including message passing and shared memory concurrency; and functional programming with immutable data and higher-order functions. \n\nComputer systems topics (from 6.180) include techniques for controlling complexity; strong modularity using client-server design, operating systems; performance, networks; naming; security and privacy; fault-tolerant systems, atomicity and coordination of concurrent activities, and recovery; impact of computer systems on society. \n\nNew topics (beyond 6.102 and 6.180) include AI coding agents and agentic systems, software project management, architectural design patterns for larger systems, and debugging functional/performance/security problems. Includes readings from the current literature, weekly programming projects, and larger group programming projects, all done with AI coding assistance. Enrollment may be limited.\n\nThe two courses are designed to be taken together, but if you have already taken 6.102 or 6.180, you can take the S version of the other.\n\nFor more information, see the course website: https://github.mit.edu/pages/6S102-6S180/sp27/\n\nAsk questions at 6.s102-s180-help@mit.edu"
+url = "https://www.eecs.mit.edu/academics/subject-updates/subject-updates-spring-2027/#6_S102_6_S180"
+
+["6.S891"]
+name = "AI for Climate Action"
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+prereqs = "6.3900/6.8300/6.8301/6.7960/''equivalent''"
+inCharge = "P. Donti, S. Beery, A. Bodner"
+description = "6.S891: Biodiversity and environment - Prof. Sara Beery\n\n6.S893: Power and energy systems - Prof. Priya Donti\n\n12.S992: Climate models - Prof. Abigail Bodner\n\nExamines applications of artificial intelligence and machine learning to climate change mitigation, adaptation, and climate science, with an emphasis on advanced machine learning methods. The course is taught collaboratively as a collection of domain-specific “forks.” Common (“merged”) lectures introduce climate fundamentals and foster exchange across AI-for-climate domains. Within fork-specific sessions, students present, critique, and lead discussions of current research papers and develop a written research proposal applying machine learning methods to the fork’s focus area. Both graduate and undergraduate students are encouraged to register."
+url = "https://www.eecs.mit.edu/academics/subject-updates/subject-updates-spring-2027/#6_S891_6_S893_12_S992"
+
+["6.S893"]
+name = "AI for Climate Action"
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+prereqs = "6.3900/6.8300/6.8301/6.7960/''equivalent''"
+inCharge = "P. Donti, S. Beery, A. Bodner"
+description = "6.S891: Biodiversity and environment - Prof. Sara Beery\n\n6.S893: Power and energy systems - Prof. Priya Donti\n\n12.S992: Climate models - Prof. Abigail Bodner\n\nExamines applications of artificial intelligence and machine learning to climate change mitigation, adaptation, and climate science, with an emphasis on advanced machine learning methods. The course is taught collaboratively as a collection of domain-specific “forks.” Common (“merged”) lectures introduce climate fundamentals and foster exchange across AI-for-climate domains. Within fork-specific sessions, students present, critique, and lead discussions of current research papers and develop a written research proposal applying machine learning methods to the fork’s focus area. Both graduate and undergraduate students are encouraged to register."
+url = "https://www.eecs.mit.edu/academics/subject-updates/subject-updates-spring-2027/#6_S891_6_S893_12_S992"
+
+["6.S955"]
+name = "Machine Learning for Signal Processing"
+prereqs = "6.3000, (18.06/18.C06), (6.3700/6.3800/18.05)"
+description = "This class covers of machine learning and signal processing as they pertain to the development of systems that can understand complex real-world signals, such as speech, images, movies, music, biological and mechanical readings, etc. It focuses on developing a strong unifying perspective between machine learning and signal processing, covering both classical techniques, but also many of the latest developments. Subjects include hands-on examples of how to decompose, analyze, classify, detect and consolidate signals, and we examine various commonplace operations such as finding faces from camera feeds, organizing personal music collections, designing speech dialog systems, focusing radio arrays, etc. Graduate credit includes extra homework assignments and a final project."
+url = "https://www.eecs.mit.edu/academics/subject-updates/subject-updates-spring-2027/#6_S955"
+
+["6.S958"]
+name = "Human–AI Interaction and Alignment"
+lectureUnits = 3
+labUnits = 0
+preparationUnits = 9
+isVariableUnits = false
+prereqs = "(6.3900/6.4610/6.8610), (6.1040/6.4500)"
+description = "Graduate seminar on human–AI interaction, safety, and alignment. Discusses how to design and evaluate AI systems that respond to human goals and values while supporting human agency and reducing harmful outcomes. Topics include human feedback and preference elicitation, interaction with language models and AI agents, oversight and control, evaluation with people, and pluralistic alignment. Students discuss research papers, lead a paper presentation, write reading responses, and complete an original research or design project."
+url = "https://www.eecs.mit.edu/academics/subject-updates/subject-updates-spring-2027/#6_S958"
+
+["6.S959"]
+name = "Advanced Compilers"
+prereqs = "6.1910, 6.1020"
+description = "Surveys techniques for construction compiler for modern architectures, both high performance processors as well as bespoke hardware accelerators (such as tensor processing units.) The course is split between instructor lectures and student-driven paper discussions. Students will develop advanced compiler optimizations in a shared framework and develop a capstone project targeting hardware accelerators."
+url = "https://www.eecs.mit.edu/academics/subject-updates/subject-updates-spring-2027/#6_S959"
+
+["6.S985"]
+name = "Modeling: Multimodal Approaches"
+prereqs = "6.390/''equivalent''"
+inCharge = "P. Liang, D. Bertsimas, S. Kim, J. Zhao"
+description = "Artificial Intelligence (AI) holds great promise to enhance digital productivity, physical interactions, overall well-being, and the human experience. To enable the true impact of AI, these systems will need to be grounded in many real-world data modalities, from language-only systems to holistically integrating vision, audio, sensors, medical data, music, art, smell, taste, and more. This course introduces the principles of multimodal AI that can process many modalities at once, such as connecting language and images, music and art, sensing and actuation, and more. We will cover AI methods to (1) represent and fuse heterogeneous and interconnected data sources, (2) align data across different views, (3) reason over multiple steps with many modalities, (4) generate new multimodal content, (5) transfer knowledge from high-resource to low-resource data, and (6) quantify the principles of multimodal AI for safe, ethical, and human-aligned deployment.\n\nWebsite: https://mit-mi.github.io/mmai-course/spring2026/"
+url = "https://www.eecs.mit.edu/academics/subject-updates/subject-updates-spring-2027/#6_S985_also_under_MAS_S60_2_S971_U_2_S793_G"
