@@ -48,7 +48,9 @@ export function ScheduleOption() {
             colorPalette="gray"
             endElement={
               <CloseButton
-                size="sm"
+                size="2xs"
+                my={-2}
+                alignSelf="center"
                 aria-label="Dismiss tip"
                 onClick={() => {
                   setTooManyOptions(false);
