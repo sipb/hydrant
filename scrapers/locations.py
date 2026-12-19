@@ -1,6 +1,7 @@
 """
-Fetches information about the locations of MIT buildings from an ArcGIS endpoint
-provided by MIT Facilities (more info: <https://maps-fisgis.hub.arcgis.com/>).
+Fetches information about the locations of MIT buildings from the "MIT Building
+Access Points" ArcGIS feature layer published by MIT Facilities
+(more info: <https://maps-fisgis.hub.arcgis.com/>).
 
 This is written to the file locations.json, in the following format:
 .. code-block:: json
@@ -25,37 +26,36 @@ from __future__ import annotations
 
 import json
 import os
-import socket
 import statistics
 from functools import lru_cache
+from http.client import HTTPException
 from typing import TypedDict
-from urllib.error import URLError
-
-from scrapers.utils import read_csv
+from urllib.parse import urlencode
+from urllib.request import urlopen
 
 # pylint: disable=line-too-long
-LOCATIONS_URL = "https://hub.arcgis.com/api/download/v1/items/b935e99782064e2da7cc8e08ba10c1cb/csv?layers=3"
+LAYER_URL = "https://services5.arcgis.com/FXrk7QY7CN707pF1/arcgis/rest/services/MIT_Building_Access_Points/FeatureServer/99"
+LOCATIONS_URL = (
+    LAYER_URL
+    + "/query?"
+    + urlencode(
+        {
+            "where": "1=1",
+            "outFields": "FACILITY",
+            "returnGeometry": "true",
+            "outSR": "2249",
+            "f": "json",
+        }
+    )
+)
 
 
 class AccessPoint(TypedDict):
     """
-    A row from the raw CSV data fetched from ArcGIS.
+    A building access point (entrance) fetched from ArcGIS.
     """
 
-    FID: str
-    OBJECTID: str
-    X_Coord: str
-    Y_Coord: str
-    Location: str
     FACILITY: str
-    Display: str
-    Level: str
-    Visitor: str
-    Public: str
-    Kiosk: str
-    QR_Code: str
-    Accessible: str
-    Power: str
     x: str
     y: str
 
@@ -73,27 +73,45 @@ class BuildingInfo(TypedDict):
 @lru_cache(maxsize=None)
 def get_raw_data() -> list[AccessPoint]:
     """
-    Fetches the raw CSV data from the MIT Facilities ArcGIS endpoint.
+    Fetches the building access points from the MIT Facilities ArcGIS layer.
 
     Returns:
-        Any: The raw data from the ArcGIS endpoint.
+        list[AccessPoint]: The access points.
 
     Raises:
-        URLError: If there is a protocol error.
-        socket.timeout: If the request times out.
+        OSError: If the request fails or times out.
+        ValueError: If the response is not valid JSON or is an ArcGIS error.
     """
+    with urlopen(LOCATIONS_URL, timeout=30) as response:
+        data = json.load(response)
 
-    return read_csv(LOCATIONS_URL, AccessPoint)
+    if "error" in data:
+        raise ValueError(f"ArcGIS error: {data['error']}")
+    if data.get("exceededTransferLimit"):
+        raise ValueError("ArcGIS response was truncated")
+
+    rows: list[AccessPoint] = []
+    for feature in data["features"]:
+        facility = str(feature["attributes"].get("FACILITY") or "").strip()
+        if facility and feature.get("geometry"):
+            rows.append(
+                {
+                    "FACILITY": facility,
+                    "x": str(feature["geometry"]["x"]),
+                    "y": str(feature["geometry"]["y"]),
+                }
+            )
+    return rows
 
 
 def convert_data(rows: list[AccessPoint]) -> dict[str, BuildingInfo]:
     """
-    Converts the raw CSV data to a dict mapping building numbers to BuildingInfo
+    Converts the access points to a dict mapping building numbers to BuildingInfo
     objects. Each BuildingInfo object contains the average of the latitudes and
     longitudes of the access points corresponding to that building.
 
     Args:
-        rows (list[AccessPoint]): The raw CSV data fetched from the ArcGIS endpoint.
+        rows (list[AccessPoint]): The access points fetched from ArcGIS.
 
     Returns:
         dict[str, BuildingInfo]: A dictionary mapping building numbers to BuildingInfo objects.
@@ -128,7 +146,7 @@ def run():
 
     try:
         rows = get_raw_data()
-    except (URLError, socket.timeout, UnicodeDecodeError) as e:
+    except (OSError, HTTPException, ValueError, KeyError) as e:
         print(f"Unable to scrape locations data: {e}")
         if not os.path.exists(fname):
             with open(fname, "w", encoding="utf-8") as location_file:

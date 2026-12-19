@@ -27,3 +27,10 @@ OUT_FILE="$REPO_DIR/public/*.json"
 
 # Copy $OUT_FILE to the output directory, so it can be served to the internet.
 cp $OUT_FILE "$OUT_DIR"
+
+# student.mit.edu is only on MITnet now, so we can (temporarily?) publish the
+# scraped catalog for builds elsewhere (local dev, GitHub CI) to fall back.
+CATALOG_FILE="$REPO_DIR/scrapers/catalog.json"
+if [ -s "$CATALOG_FILE" ] && [ "$(head -c 2 "$CATALOG_FILE")" != "{}" ]; then
+  cp "$CATALOG_FILE" "$OUT_DIR/catalog.json"
+fi
