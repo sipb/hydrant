@@ -23,14 +23,16 @@ Functions:
 
 from __future__ import annotations
 
+import gzip
 import json
 import os.path
-import socket
+import time
+import zlib
 from collections.abc import Mapping, MutableMapping
 from functools import lru_cache
+from http.client import HTTPException
 from typing import Any, Literal, Union
-from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from .utils import (
     GIR_REWRITE,
@@ -43,6 +45,8 @@ from .utils import (
 )
 
 URL = "https://fireroad.mit.edu/courses/all?full=true"
+RETRIES = 3
+FETCH_ERRORS = (OSError, HTTPException, EOFError, zlib.error, ValueError)
 
 CourseValues = Union[bool, float, int, "list[str]", str]
 
@@ -476,11 +480,27 @@ def get_raw_data() -> Any:
 
     Returns:
         Any: The raw data from the Fireroad API.
+
+    Raises:
+        FETCH_ERRORS: If the request fails after RETRIES attempts.
+        AssertionError: If the function reaches an unreachable state.
     """
-    with urlopen(URL, timeout=15) as raw_data_req:
-        text = raw_data_req.read().decode("utf-8")
-    data = json.loads(text)
-    return data
+    request = Request(URL, headers={"Accept-Encoding": "gzip"})
+
+    for attempt in range(RETRIES):
+        try:
+            with urlopen(request, timeout=60) as raw_data_req:
+                body = raw_data_req.read()
+                if raw_data_req.headers.get("Content-Encoding") == "gzip":
+                    body = gzip.decompress(body)
+            return json.loads(body.decode("utf-8"))
+        except FETCH_ERRORS as err:
+            if attempt == RETRIES - 1:
+                raise
+            print(f"Fireroad fetch failed ({err!r}), retrying...")
+            time.sleep(2**attempt)
+
+    assert False, "this should be unreachable"
 
 
 def run(sem_term: Literal["sem", "presem"]) -> None:
@@ -498,7 +518,7 @@ def run(sem_term: Literal["sem", "presem"]) -> None:
 
     try:
         data = get_raw_data()
-    except (URLError, socket.timeout):
+    except FETCH_ERRORS:
         print("Unable to scrape FireRoad data.")
         if not os.path.exists(fname):
             with open(fname, "w", encoding="utf-8") as fireroad_file:

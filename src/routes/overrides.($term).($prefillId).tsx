@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link as RouterLink } from "react-router";
+import { Link as RouterLink, redirect, useNavigate } from "react-router";
 
 import {
   Container,
@@ -26,7 +26,7 @@ import type { JSONSchema7 } from "json-schema";
 import { stringify as tomlStringify, parse as tomlParse } from "smol-toml";
 
 import overrideSchema from "../../scrapers/overrides.toml.d/override-schema.json";
-import type { Route } from "./+types/overrides.($prefillId)";
+import type { Route } from "./+types/overrides.($term).($prefillId)";
 
 import logo from "../assets/logo.svg";
 
@@ -54,9 +54,27 @@ const schema: RJSFSchema = {
 const COLS_3 = { base: "1fr", sm: "repeat(3, 1fr)" };
 const COLS_6 = { base: "1fr", sm: "repeat(3, 1fr)", md: "repeat(6, 1fr)" };
 
+const TERMS = {
+  sem: {
+    group: "Semester (Fall/Spring)",
+    short: "Semester",
+    adjective: "semester",
+  },
+  presem: {
+    group: "Pre-semester (IAP/Summer)",
+    short: "Pre-semester",
+    adjective: "pre-semester",
+  },
+  all: { group: "All terms", short: "All terms", adjective: "all-term" },
+} as const;
+type Term = keyof typeof TERMS;
+
+const isTerm = (value: string | undefined): value is Term =>
+  value !== undefined && Object.hasOwn(TERMS, value);
+
 type OverridesRecord = Record<
   string,
-  { name: string; data: () => Promise<string> }
+  { name: string; term: Term; data: () => Promise<string> }
 >;
 
 const overrides: OverridesRecord = Object.fromEntries(
@@ -68,26 +86,36 @@ const overrides: OverridesRecord = Object.fromEntries(
   ).map(([key, data]) => {
     const split = key.split("/");
     const name = split.slice(-1)[0].split(".")[0].toUpperCase();
+    const folder = split.slice(-2)[0];
+    const term: Term = isTerm(folder) ? folder : "all";
 
-    return [key, { name, data }] as const;
+    return [key, { name, term, data }] as const;
   }),
 );
 
 const overridesCollection = createListCollection({
   items: Object.entries(overrides)
-    .map(([key, { name }]) => ({
+    .map(([key, { name, term }]) => ({
       label: name,
       value: key,
+      term,
     }))
     .toSorted((a, b) => a.label.localeCompare(b.label)),
+  itemToString: (item) => `${item.label} (${TERMS[item.term].short})`,
+  groupBy: (item) => item.term,
+  groupSort: Object.keys(TERMS),
 });
 
-const overrideNames = Object.entries(overrides)
-  .map(([key, val]) => [val.name.toUpperCase(), key])
-  .reduce<Record<string, string>>((accum, [k, v]) => {
-    accum[k] = v;
+/** file key for each department, by term */
+const overrideFiles = Object.entries(overrides).reduce<
+  Record<Term, Record<string, string>>
+>(
+  (accum, [key, { name, term }]) => {
+    accum[term][name] = key;
     return accum;
-  }, {});
+  },
+  { sem: {}, presem: {}, all: {} },
+);
 
 const isTomlTable = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" &&
@@ -138,23 +166,47 @@ const validateUniqueNumbers: CustomValidator<FormData> = (formData, errors) => {
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   let prefillData: FormData = [];
-  const prefillIdPrelim = params.prefillId?.toUpperCase();
   let prefillId = "";
   let prefillError = "";
 
-  if (prefillIdPrelim) {
-    if (Object.keys(overrideNames).includes(prefillIdPrelim)) {
-      const newData = await getDataFromFile(overrideNames[prefillIdPrelim]);
+  const term = params.term?.toLowerCase();
+  const dept = params.prefillId?.toUpperCase();
+
+  // support old urls
+  if (!dept && term && !isTerm(term)) {
+    const legacyDept = term.toUpperCase();
+    const fallback = Object.keys(TERMS)
+      .filter(isTerm)
+      .find((t) => legacyDept in overrideFiles[t]);
+    if (fallback) {
+      return redirect(
+        `/overrides/${fallback}/${encodeURIComponent(legacyDept)}`,
+      );
+    }
+    prefillError = `There are no saved overrides named ${legacyDept}. Pick a department below or start from a blank form.`;
+    return { prefillData, prefillId, prefillError };
+  }
+
+  // error handling </3
+  if (dept) {
+    const termLabel = isTerm(term) ? TERMS[term].adjective : "";
+    const fileName = isTerm(term) ? overrideFiles[term][dept] : undefined;
+
+    if (!isTerm(term)) {
+      console.error("Invalid term:", params.term);
+      prefillError = `The link uses an unknown term, ${term ?? ""}. Use sem, presem, or all. Pick a department below or start from a blank form.`;
+    } else if (!fileName) {
+      console.error("Invalid prefill ID:", term, dept);
+      prefillError = `There are no saved ${termLabel} overrides named ${dept}. Pick a department below or start from a blank form.`;
+    } else {
+      const newData = await getDataFromFile(fileName);
       if (newData.length > 0) {
         prefillData = newData;
-        prefillId = overrideNames[prefillIdPrelim];
+        prefillId = fileName;
       } else {
-        console.error("No data found for prefill ID:", prefillIdPrelim);
-        prefillError = `No existing overrides found for ${prefillIdPrelim}. Pick a department below or start from a blank form.`;
+        console.error("No data found for prefill ID:", term, dept);
+        prefillError = `No existing ${termLabel} overrides found for ${dept}. Pick a department below or start from a blank form.`;
       }
-    } else {
-      console.error("Invalid prefill ID:", prefillIdPrelim);
-      prefillError = `There are no saved overrides named ${prefillIdPrelim}. Pick a department below or start from a blank form.`;
     }
   }
 
@@ -165,9 +217,17 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 export default function App({ loaderData }: Route.ComponentProps) {
   const { prefillData, prefillId, prefillError } = loaderData;
 
+  const navigate = useNavigate();
   const [data, setData] = useState(prefillData);
   const [error, setError] = useState(false);
-  const [selected, setSelected] = useState([prefillId]);
+
+  // keep url in sync with loaded data in form
+  const [loadedData, setLoadedData] = useState(prefillData);
+  if (loadedData !== prefillData) {
+    setLoadedData(prefillData);
+    setData(prefillData);
+    setError(false);
+  }
 
   const uischema = useMemo<UiSchema<FormData>>(() => {
     const uiSchema = {
@@ -323,24 +383,15 @@ export default function App({ loaderData }: Route.ComponentProps) {
   }, [data.length, error]);
 
   const handleChange = (e: Select.ValueChangeDetails) => {
-    const fileName = e.value[0];
+    const file = overrides[e.value[0] ?? ""] as
+      | (typeof overrides)[string]
+      | undefined;
 
-    if (fileName === "") {
-      setData([]);
-      setSelected([""]);
-      return;
-    }
-
-    getDataFromFile(fileName)
-      .then((newData) => {
-        setData(newData);
-        setSelected([fileName]);
-      })
-      .catch((err: unknown) => {
-        console.error("Error loading TOML file:", err);
-        setData([]);
-        setSelected([""]);
-      });
+    void navigate(
+      file
+        ? `/overrides/${file.term}/${encodeURIComponent(file.name)}`
+        : "/overrides",
+    );
   };
 
   return (
@@ -382,7 +433,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
           {prefillError && <Alert status="warning" title={prefillError} />}
           <Select.Root
             collection={overridesCollection}
-            value={selected}
+            value={prefillId ? [prefillId] : []}
             onValueChange={handleChange}
           >
             <Select.HiddenSelect />
@@ -399,11 +450,18 @@ export default function App({ loaderData }: Route.ComponentProps) {
             <Portal>
               <Select.Positioner>
                 <Select.Content>
-                  {overridesCollection.items.map((override) => (
-                    <Select.Item item={override} key={override.value}>
-                      {override.label}
-                      <Select.ItemIndicator />
-                    </Select.Item>
+                  {overridesCollection.group().map(([group, items]) => (
+                    <Select.ItemGroup key={group}>
+                      <Select.ItemGroupLabel>
+                        {isTerm(group) ? TERMS[group].group : group}
+                      </Select.ItemGroupLabel>
+                      {items.map((override) => (
+                        <Select.Item item={override} key={override.value}>
+                          {override.label}
+                          <Select.ItemIndicator />
+                        </Select.Item>
+                      ))}
+                    </Select.ItemGroup>
                   ))}
                 </Select.Content>
               </Select.Positioner>

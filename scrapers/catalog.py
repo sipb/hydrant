@@ -43,7 +43,9 @@ import json
 import os.path
 import re
 import socket
-from collections.abc import Iterable, Mapping, MutableMapping
+from collections.abc import Iterable
+from http.client import HTTPException
+from typing import Mapping, MutableMapping, Union
 from urllib.error import URLError
 from urllib.request import urlopen
 
@@ -51,6 +53,9 @@ from bs4 import BeautifulSoup, Tag
 from bs4.element import NavigableString
 
 BASE_URL = "http://student.mit.edu/catalog"
+FALLBACK_URL = "https://hydrant.mit.edu/catalog.json"
+
+CoursesData = MutableMapping[str, Mapping[str, Union[bool, int, str]]]
 
 # various limited/restricted/etc enrollment phrases in course descriptions
 # PLEASE use regex101.com to test changes before pushing to production!!!
@@ -370,6 +375,29 @@ def scrape_courses_from_page(
                 courses[course_num] = get_course_data(filtered_html)
 
 
+def get_fallback_data() -> CoursesData:
+    """
+    Downloads the catalog data published by the scraper in prod.
+
+    Returns:
+        MutableMapping[str, Mapping[str, bool | int | str]]: the catalog data,
+            or an empty dict if it couldn't be downloaded or isn't valid.
+    """
+    try:
+        with urlopen(FALLBACK_URL, timeout=30) as fallback_req:
+            data = json.load(fallback_req)
+    except (OSError, HTTPException, ValueError) as err:
+        print(f"Unable to get fallback catalog data: {err!r}")
+        return {}
+
+    if not isinstance(data, dict) or not all(
+        isinstance(value, dict) for value in data.values()
+    ):
+        print("Fallback catalog data is not in the expected format.")
+        return {}
+    return data
+
+
 def run() -> None:
     """
     The main function! This calls all the other functions in this file.
@@ -379,16 +407,20 @@ def run() -> None:
     try:
         home_hrefs = get_home_catalog_links()
         all_hrefs = get_all_catalog_links(home_hrefs)
-        courses: MutableMapping[str, Mapping[str, bool | int | str]] = {}
+        courses: CoursesData = {}
         for href in all_hrefs:
             print(f"Scraping page: {href}")
             scrape_courses_from_page(courses, href)
-    except (URLError, socket.timeout):
-        print("Unable to scrape course catalog data.")
-        if not os.path.exists(fname):
-            with open(fname, "w", encoding="utf-8") as catalog_file:
-                json.dump({}, catalog_file)
-        return
+    except (URLError, socket.timeout) as err:
+        print(f"Unable to scrape course catalog data: {err!r}")
+        courses = get_fallback_data()
+        if courses:
+            print(f"Using {len(courses)} courses from {FALLBACK_URL}")
+        else:
+            if not os.path.exists(fname):
+                with open(fname, "w", encoding="utf-8") as catalog_file:
+                    json.dump({}, catalog_file)
+            return
 
     print(f"Got {len(courses)} courses")
 
