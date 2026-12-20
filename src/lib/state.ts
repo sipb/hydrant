@@ -10,7 +10,7 @@ import type {
 import { CustomActivity } from "./activity";
 import { scheduleSlots } from "./calendarSlots";
 import { Class } from "./class";
-import type { Term } from "./dates";
+import { toTermSearch, type Term } from "./dates";
 import type { ColorScheme } from "./colors";
 import { chooseColors, fallbackColor, getDefaultColorScheme } from "./colors";
 import type { MeasurementSystem } from "./measurement";
@@ -581,14 +581,11 @@ export class State {
     return result;
   }
 
-  /** Attempt to load from a slot. Return whether it succeeds. */
+  /**
+   * Attempt to load from a slot. Components using this
+   * should clear ?s= themselves if loading from a URL.
+   */
   loadSave(id: string): void {
-    // if we loaded from a url, clear the ?s= first
-    const url = new URL(window.location.href);
-    if (url.searchParams.has("s")) {
-      url.searchParams.delete("s");
-      window.history.pushState({}, "", url);
-    }
     const storage = this.store.get(id);
     if (!storage) return;
     this.inflate(storage as Parameters<State["inflate"]>[0]);
@@ -644,6 +641,7 @@ export class State {
   urlify(): string {
     const encoded = urlencode(this.deflate());
     const url = new URL(window.location.href);
+    url.search = toTermSearch(this.term.urlName, this.latestUrlName);
     url.searchParams.set("s", encoded);
     return url.href;
   }

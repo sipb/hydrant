@@ -216,14 +216,21 @@ export const meta: Route.MetaFunction = () => [
   },
 ];
 
-/** The main application. */
-export default function App({ loaderData }: Route.ComponentProps) {
-  const { globalState } = loaderData;
+function HydrantRoot({ globalState }: { globalState: State }) {
   const hydrantData = useHydrant({ globalState });
 
   return (
     <HydrantContext value={hydrantData}>
       <HydrantApp />
     </HydrantContext>
+  );
+}
+
+/** The main application. */
+export default function App({ loaderData }: Route.ComponentProps) {
+  const { globalState } = loaderData;
+
+  return (
+    <HydrantRoot key={globalState.term.urlName} globalState={globalState} />
   );
 }
