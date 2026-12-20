@@ -405,7 +405,7 @@ export function PEClassTable() {
         updateFilter={() => gridRef.current?.api?.onFilterChanged()}
       />
       <Box
-        h={{ base: "clamp(320px, 50dvh, 640px)", lg: "auto" }}
+        h={{ base: "clamp(320px, 50svh, 640px)", lg: "auto" }}
         flex={{ lg: 1 }}
         minH={{ lg: "320px" }}
         w="full"
