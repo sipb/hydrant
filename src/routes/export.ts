@@ -26,7 +26,7 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
   const callback = searchParams.get("callback");
 
   const latestTerm = await fetchNoCache<LatestTermInfo>(
-    import.meta.env.BASE_URL + "latestTerm.json",
+    new URL(import.meta.env.BASE_URL + "latestTerm.json", url.origin),
   );
   const { urlName } = getClosestUrlName(
     currentTerm,
@@ -46,7 +46,9 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
   }
 
   const { classes, lastUpdated, termInfo, pe, locations } =
-    await fetchNoCache<SemesterData>(`${import.meta.env.BASE_URL}${term}.json`);
+    await fetchNoCache<SemesterData>(
+      new URL(`${import.meta.env.BASE_URL}${term}.json`, url.origin),
+    );
   const { classesMap, peClassesMap, locationsMap } = getStateMaps(
     classes,
     pe,

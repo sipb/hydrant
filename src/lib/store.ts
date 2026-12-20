@@ -15,7 +15,14 @@ export interface GlobalStore {
   notes: [string, string][];
 }
 
-/** Generic storage. */
+function getStorage(): Storage | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
 export class Store {
   /** The current term. */
   readonly term: string;
@@ -31,19 +38,20 @@ export class Store {
 
   /** Return the corresponding, term-specific saved value. */
   get<T extends keyof TermStore>(key: T): TermStore[T] | null {
-    const result = localStorage.getItem(this.toKey(key.toString(), false));
+    const result =
+      getStorage()?.getItem(this.toKey(key.toString(), false)) ?? null;
     return result !== null ? (JSON.parse(result) as TermStore[T]) : null;
   }
 
   /** Return the corresponding global saved value. */
   globalGet<T extends keyof GlobalStore>(key: T): GlobalStore[T] | null {
-    const result = localStorage.getItem(this.toKey(key, true));
+    const result = getStorage()?.getItem(this.toKey(key, true)) ?? null;
     return result !== null ? (JSON.parse(result) as GlobalStore[T]) : null;
   }
 
   /** Set the corresponding term-specific value. */
   set<T extends keyof TermStore>(key: T, value: TermStore[T]): void {
-    localStorage.setItem(
+    getStorage()?.setItem(
       this.toKey(key.toString(), false),
       JSON.stringify(value),
     );
@@ -51,6 +59,6 @@ export class Store {
 
   /** Set the corresponding global saved value. */
   globalSet<T extends keyof GlobalStore>(key: T, value: GlobalStore[T]): void {
-    localStorage.setItem(this.toKey(key, true), JSON.stringify(value));
+    getStorage()?.setItem(this.toKey(key, true), JSON.stringify(value));
   }
 }

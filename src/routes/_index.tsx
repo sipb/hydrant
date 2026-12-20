@@ -38,7 +38,7 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
   const urlNameOrig = searchParams.get("t");
 
   const latestTerm = await fetchNoCache<LatestTermInfo>(
-    import.meta.env.BASE_URL + "latestTerm.json",
+    new URL(import.meta.env.BASE_URL + "latestTerm.json", url.origin),
   );
   const { urlName, shouldWarn } = getClosestUrlName(
     urlNameOrig,
@@ -72,7 +72,7 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
 
   const { classes, lastUpdated, termInfo, pe, locations } =
     await fetchNoCache<SemesterData>(
-      `${import.meta.env.BASE_URL}${termToFetch}.json`,
+      new URL(`${import.meta.env.BASE_URL}${termToFetch}.json`, url.origin),
     );
   const { classesMap, peClassesMap, locationsMap } = getStateMaps(
     classes,
@@ -137,12 +137,15 @@ function ScheduleToolbar() {
 /** callback ref that keeps `--banner-h` equal to banner's height */
 const trackBannerHeight = (el: HTMLElement | null) => {
   if (!el) return;
-  const observer = new ResizeObserver(() => {
+  const update = () => {
     document.documentElement.style.setProperty(
       "--banner-h",
       `${String(el.offsetHeight)}px`,
     );
-  });
+  };
+  update();
+
+  const observer = new ResizeObserver(update);
   observer.observe(el);
   return () => {
     observer.disconnect();
