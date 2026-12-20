@@ -1,7 +1,7 @@
 import { createListCollection, Portal, Select } from "@chakra-ui/react";
 import { useNavigate } from "react-router";
 
-import { Term, toTermSearch, getUrlNames } from "../lib/dates";
+import { toTermSearch, getTerms } from "../lib/dates";
 import { useHydrantContext } from "../lib/hydrant";
 
 export function TermSwitcher() {
@@ -9,13 +9,10 @@ export function TermSwitcher() {
   const navigate = useNavigate();
 
   const urlOptions = createListCollection({
-    items: getUrlNames(state.latestUrlName).map((urlName) => {
-      const { niceName } = new Term({ urlName });
-      return {
-        label: niceName,
-        value: urlName,
-      };
-    }),
+    items: getTerms(state.latestUrlName).map((term) => ({
+      label: term.niceName,
+      value: term.urlName,
+    })),
   });
 
   return (

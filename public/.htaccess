@@ -1,3 +1,7 @@
+<IfModule mod_headers.c>
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+</IfModule>
+
 <IfModule mod_rewrite.c>
 
   RewriteEngine On
