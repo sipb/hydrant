@@ -220,12 +220,13 @@ function ExportDialog(props: { children: ReactNode }) {
   const { children } = props;
   const { state } = useHydrantContext();
   const [show, setShow] = useState(false);
-  const link = state.urlify();
+  const [link, setLink] = useState("");
 
   return (
     <Dialog.Root
       open={show}
       onOpenChange={(e) => {
+        if (e.open) setLink(state.urlify());
         setShow(e.open);
       }}
     >

@@ -97,7 +97,7 @@ export function PreferencesDialog() {
         // Clicking outside is easy to do by accident, so don't dismiss.
         // Give a quick nudge instead so it's clear the click was ignored.
         setShaking(true);
-        window.setTimeout(() => {
+        setTimeout(() => {
           setShaking(false);
         }, 300);
       }}
@@ -116,12 +116,12 @@ export function PreferencesDialog() {
       </Dialog.Trigger>
       <Portal>
         <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content
-            animation={
-              shaking ? { _motionSafe: `${shake} 0.3s ease-in-out` } : "none"
-            }
-          >
+        <Dialog.Positioner
+          animation={
+            shaking ? { _motionSafe: `${shake} 0.3s ease-in-out` } : "none"
+          }
+        >
+          <Dialog.Content>
             <Dialog.Header>
               <Dialog.Title>Preferences</Dialog.Title>
             </Dialog.Header>
