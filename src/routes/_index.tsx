@@ -26,7 +26,7 @@ import {
   useHydrant,
   useHydrantContext,
   HydrantContext,
-  fetchNoCache,
+  fetchJson,
   getStateMaps,
   type SemesterData,
 } from "../lib/hydrant";
@@ -37,7 +37,7 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
   const searchParams = url.searchParams;
   const urlNameOrig = searchParams.get("t");
 
-  const latestTerm = await fetchNoCache<LatestTermInfo>(
+  const latestTerm = await fetchJson<LatestTermInfo>(
     new URL(import.meta.env.BASE_URL + "latestTerm.json", url.origin),
   );
   const { urlName, shouldWarn } = getClosestUrlName(
@@ -71,7 +71,7 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
   }
 
   const { classes, lastUpdated, termInfo, pe, locations } =
-    await fetchNoCache<SemesterData>(
+    await fetchJson<SemesterData>(
       new URL(`${import.meta.env.BASE_URL}${termToFetch}.json`, url.origin),
     );
   const { classesMap, peClassesMap, locationsMap } = getStateMaps(

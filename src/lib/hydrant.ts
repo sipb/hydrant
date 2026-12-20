@@ -33,10 +33,8 @@ export const getStateMaps = (
 };
 
 /** Fetch from the url, which is JSON of type T. */
-export const fetchNoCache = async <T>(
-  url: string | URL | Request,
-): Promise<T> => {
-  const res = await fetch(url, { cache: "no-cache" });
+export const fetchJson = async <T>(url: string | URL | Request): Promise<T> => {
+  const res = await fetch(url);
   return (await res.json()) as T;
 };
 

@@ -1,6 +1,6 @@
 import { redirect } from "react-router";
 
-import { fetchNoCache, type SemesterData, getStateMaps } from "../lib/hydrant";
+import { fetchJson, type SemesterData, getStateMaps } from "../lib/hydrant";
 import { getClosestUrlName, Term, type LatestTermInfo } from "../lib/dates";
 import { State } from "../lib/state";
 import { Class } from "../lib/class";
@@ -25,7 +25,7 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
   const currentTerm = searchParams.get("t");
   const callback = searchParams.get("callback");
 
-  const latestTerm = await fetchNoCache<LatestTermInfo>(
+  const latestTerm = await fetchJson<LatestTermInfo>(
     new URL(import.meta.env.BASE_URL + "latestTerm.json", url.origin),
   );
   const { urlName } = getClosestUrlName(
@@ -46,7 +46,7 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
   }
 
   const { classes, lastUpdated, termInfo, pe, locations } =
-    await fetchNoCache<SemesterData>(
+    await fetchJson<SemesterData>(
       new URL(`${import.meta.env.BASE_URL}${term}.json`, url.origin),
     );
   const { classesMap, peClassesMap, locationsMap } = getStateMaps(
