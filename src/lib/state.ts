@@ -96,6 +96,8 @@ export class State {
     public readonly lastUpdated: string,
     /** The latest term's urlName. */
     public readonly latestUrlName: string,
+    /** The encoded schedule from a shared link, if any. */
+    sharedSave: string | null,
   ) {
     this.classes = new Map();
     this.peClasses = new Map();
@@ -111,7 +113,7 @@ export class State {
         );
       });
     });
-    this.initState();
+    this.initState(sharedSave);
   }
 
   /** All activities. */
@@ -660,14 +662,15 @@ export class State {
     return this.preferences.defaultScheduleId;
   }
 
-  /** Initialize the state from either the URL, default schedule, or first schedule. */
-  initState(): void {
+  /**
+   * Initialize the state from a shared link, the default schedule, or
+   * the first schedule.
+   */
+  initState(save: string | null): void {
     const preferences = this.store.globalGet("preferences");
     if (preferences) {
       this.preferences = preferences;
     }
-    const url = new URL(window.location.href);
-    const save = url.searchParams.get("s");
     const saves = this.store.get("saves");
     if (saves) {
       this.saves = saves;

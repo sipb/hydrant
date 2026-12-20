@@ -60,6 +60,7 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
     new Term(termInfo),
     lastUpdated,
     latestTerm.semester.urlName,
+    searchParams.get("s"),
   );
 
   if (!callback || !ALLOWED_INTEGRATION_CALLBACKS.includes(callback)) {
