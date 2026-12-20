@@ -105,12 +105,10 @@ export class State {
     rawClasses.forEach((cls, number) => {
       this.classes.set(number, new Class(cls, this.colorScheme, term.semester));
     });
-    Object.entries(rawPEClasses).forEach(([quarter, map]) => {
-      map.forEach((cls, number) => {
-        this.peClasses.set(
-          `Q${quarter}.${number}`,
-          new PEClass(cls, this.colorScheme),
-        );
+    Object.values(rawPEClasses).forEach((map) => {
+      map.forEach((cls, key) => {
+        const peClass = new PEClass(cls, this.colorScheme, key);
+        this.peClasses.set(peClass.id, peClass);
       });
     });
     this.initState(sharedSave);

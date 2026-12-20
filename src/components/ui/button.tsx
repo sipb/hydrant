@@ -22,7 +22,7 @@ export const LabelledButton = (props: LabelledButtonProps) => {
       showArrow={showArrow}
       disabled={disabled}
     >
-      <Button {...rest} />
+      <Button aria-label={title} {...rest} />
     </Tooltip>
   );
 };
