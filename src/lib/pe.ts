@@ -86,9 +86,15 @@ export class PEClass implements BaseActivity {
   manualColor = false;
   readonly rawClass: RawPEClass;
   readonly sections: PESections[];
+  private readonly key: string;
 
-  constructor(rawClass: RawPEClass, colorScheme: ColorScheme) {
+  constructor(
+    rawClass: RawPEClass,
+    colorScheme: ColorScheme,
+    key: string = rawClass.number,
+  ) {
     this.rawClass = rawClass;
+    this.key = key;
     this.backgroundColor = fallbackColor(colorScheme);
     this.sections = [
       new PESections(
@@ -102,7 +108,7 @@ export class PEClass implements BaseActivity {
 
   /** ID unique over all Activities. */
   get id(): string {
-    return `Q${this.rawClass.quarter.toString()}.${this.rawClass.number}`;
+    return `Q${this.rawClass.quarter.toString()}.${this.key}`;
   }
 
   /** Short name to be displayed on the schedule. */
@@ -150,8 +156,13 @@ export class PEClass implements BaseActivity {
     return this.startDate.until(this.endDate).days;
   }
 
-  /** Fee, in dollars */
+  /** cached {@link fee} */
+  private parsedFee: number | undefined = undefined;
+
+  /** Fee, in dollars (or NaN) */
   get fee(): number {
+    if (this.parsedFee !== undefined) return this.parsedFee;
+
     const fee = this.rawClass.fee;
     if (!fee.startsWith("$")) {
       console.error("Fee not in dollars:", fee);
@@ -160,6 +171,8 @@ export class PEClass implements BaseActivity {
     if (isNaN(feeAmt)) {
       console.error("Non-numerical fee:", fee);
     }
+
+    this.parsedFee = feeAmt;
     return feeAmt;
   }
 

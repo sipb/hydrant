@@ -177,16 +177,9 @@ export function parseUrlName(urlName: string): {
   };
 }
 
-/** Given a urlName like i22, return its corresponding URL. */
-export function toFullUrl(urlName: string, latestUrlName: string): string {
-  const url = new URL(window.location.href);
-  Array.from(url.searchParams.keys()).forEach((key) => {
-    url.searchParams.delete(key);
-  });
-  if (urlName !== latestUrlName) {
-    url.searchParams.set("t", urlName);
-  }
-  return url.href;
+/** Given a urlName like i22, return its corresponding search string */
+export function toTermSearch(urlName: string, latestUrlName: string): string {
+  return urlName === latestUrlName ? "" : `?t=${urlName}`;
 }
 
 /** Given a urlName like "i22", return the previous one, "f21". */

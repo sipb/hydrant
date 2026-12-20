@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { useSearchParams } from "react-router";
 
 import type { ButtonProps } from "@chakra-ui/react";
 import {
@@ -32,6 +33,21 @@ import {
 import { useHydrantContext } from "../lib/hydrant";
 import type { Save } from "../lib/schema";
 
+/**  Use to clear a shared link's ?s= param from the URL. */
+function useClearSharedSave() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  return () => {
+    if (!searchParams.has("s")) return;
+    setSearchParams(
+      (params) => {
+        params.delete("s");
+        return params;
+      },
+      { replace: true },
+    );
+  };
+}
+
 function SmallButton(props: ButtonProps) {
   const { children, ...otherProps } = props;
   return (
@@ -44,6 +60,7 @@ function SmallButton(props: ButtonProps) {
 function SelectWithWarn(props: { saveId: string; saves: Save[] }) {
   const { saveId, saves } = props;
   const { state } = useHydrantContext();
+  const clearSharedSave = useClearSharedSave();
   const [confirmSave, setConfirmSave] = useState("");
   const confirmName = saves.find((save) => save.id === confirmSave)?.name;
   const defaultScheduleId = state.defaultSchedule;
@@ -76,6 +93,7 @@ function SelectWithWarn(props: { saveId: string; saves: Save[] }) {
             setConfirmSave(e.value[0]);
           } else {
             state.loadSave(e.value[0]);
+            clearSharedSave();
           }
         }}
       >
@@ -131,6 +149,7 @@ function SelectWithWarn(props: { saveId: string; saves: Save[] }) {
                 <Button
                   onClick={() => {
                     state.loadSave(confirmSave);
+                    clearSharedSave();
                     setConfirmSave("");
                   }}
                 >
@@ -152,6 +171,7 @@ function DeleteDialog(props: {
 }) {
   const { saveId, name, children } = props;
   const { state } = useHydrantContext();
+  const clearSharedSave = useClearSharedSave();
   const [show, setShow] = useState(false);
 
   return (
@@ -183,6 +203,7 @@ function DeleteDialog(props: {
                 variant="solid"
                 onClick={() => {
                   state.removeSave(saveId);
+                  clearSharedSave();
                   setShow(false);
                 }}
               >
@@ -200,12 +221,13 @@ function ExportDialog(props: { children: ReactNode }) {
   const { children } = props;
   const { state } = useHydrantContext();
   const [show, setShow] = useState(false);
-  const link = state.urlify();
+  const [link, setLink] = useState("");
 
   return (
     <Dialog.Root
       open={show}
       onOpenChange={(e) => {
+        if (e.open) setLink(state.urlify());
         setShow(e.open);
       }}
     >

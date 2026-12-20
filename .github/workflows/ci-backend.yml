@@ -90,5 +90,5 @@ jobs:
         run: pip install .
       - name: Run scrapers
         run: python3 -m scrapers
-      - name: Check existence of public/latest.json
-        run: test -f public/latest.json || exit 1
+      - name: Check existence of public/latest.json and public/latestPresem.json
+        run: test -f public/latest.json && test -f public/latestPresem.json || exit 1

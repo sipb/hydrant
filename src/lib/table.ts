@@ -2,6 +2,7 @@ import type {
   Module,
   CellKeyDownEvent,
   FullWidthCellKeyDownEvent,
+  GetRowIdParams,
 } from "ag-grid-community";
 import {
   ModuleRegistry,
@@ -51,10 +52,10 @@ export const sortProps = {
  * enter to look at the class (single click), shift+enter to
  * toggle the class (double click)
  */
-export function onRowKeyDown<T extends { class: unknown }>(
+export function onRowKeyDown<T>(
   e: CellKeyDownEvent<T> | FullWidthCellKeyDownEvent<T>,
-  view: (cls: T["class"]) => void,
-  toggle: (cls: T["class"]) => void,
+  view: (cls: T) => void,
+  toggle: (cls: T) => void,
 ) {
   const { event } = e;
 
@@ -67,8 +68,14 @@ export function onRowKeyDown<T extends { class: unknown }>(
 
   event.preventDefault();
   if (event.shiftKey) {
-    toggle(e.data.class);
+    toggle(e.data);
   } else {
-    view(e.data.class);
+    view(e.data);
   }
 }
+
+export const isExternalFilterPresent = () => true;
+
+/** use ids to identify rows */
+export const getRowId = <T extends { id: string }>(params: GetRowIdParams<T>) =>
+  params.data.id;

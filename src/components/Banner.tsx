@@ -23,7 +23,6 @@ export const AnnouncementsBanner = () => {
     <Presence
       present={state.showBanner}
       animationName={{
-        _open: "slide-from-top-full",
         _closed: "slide-to-top-full",
       }}
       animationDuration="moderate"

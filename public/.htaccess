@@ -3,9 +3,34 @@
   RewriteEngine On
   RewriteBase /
   RewriteRule ^index\.html$ - [L]
+  RewriteRule ^assets/ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME} !-l
   RewriteRule . /index.html [L]
 
+</IfModule>
+
+<IfModule mod_deflate.c>
+
+  AddOutputFilterByType DEFLATE application/json text/html text/css text/javascript application/javascript image/svg+xml
+
+</IfModule>
+
+FileETag None
+
+<IfModule mod_headers.c>
+  Header unset ETag
+
+  <FilesMatch "(\.json|^index\.html)$">
+
+    Header set Cache-Control "no-cache"
+
+  </FilesMatch>
+
+  <If "%{REQUEST_URI} =~ m#^/assets/#">
+
+    Header set Cache-Control "public, max-age=31536000, immutable"
+
+  </If>
 </IfModule>

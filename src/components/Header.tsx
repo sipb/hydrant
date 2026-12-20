@@ -3,20 +3,20 @@ import { useSearchParams } from "react-router";
 
 import {
   Box,
-  Card,
   IconButton,
   Flex,
   Image,
-  Text,
   Button,
+  CloseButton,
   createListCollection,
   Dialog,
   Select,
   Portal,
 } from "@chakra-ui/react";
 import type { ImageProps } from "@chakra-ui/react";
+import { Alert } from "./ui/alert";
 
-import { LuSettings, LuX } from "react-icons/lu";
+import { LuSettings } from "react-icons/lu";
 
 import { keyframes } from "@emotion/react";
 
@@ -99,7 +99,7 @@ export function PreferencesDialog() {
         // Clicking outside is easy to do by accident, so don't dismiss.
         // Give a quick nudge instead so it's clear the click was ignored.
         setShaking(true);
-        window.setTimeout(() => {
+        setTimeout(() => {
           setShaking(false);
         }, 300);
       }}
@@ -118,12 +118,12 @@ export function PreferencesDialog() {
       </Dialog.Trigger>
       <Portal>
         <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content
-            animation={
-              shaking ? { _motionSafe: `${shake} 0.3s ease-in-out` } : "none"
-            }
-          >
+        <Dialog.Positioner
+          animation={
+            shaking ? { _motionSafe: `${shake} 0.3s ease-in-out` } : "none"
+          }
+        >
+          <Dialog.Content>
             <Dialog.Header>
               <Dialog.Title>Preferences</Dialog.Title>
             </Dialog.Header>
@@ -294,23 +294,23 @@ export function Header() {
         </Flex>
       </Flex>
       {show && (
-        <Card.Root size="sm" variant="subtle">
-          <Card.Body px={3} py={1}>
-            <Flex align="center" gap={1.5}>
-              <Text fontSize="sm">
-                Term {urlNameOrig} not found; loaded term {urlName} instead.
-              </Text>
-              <IconButton
-                variant="subtle"
-                size="sm"
+        <Flex>
+          <Alert
+            size="sm"
+            status="error"
+            variant="subtle"
+            title={`Term ${urlNameOrig ?? ""} not found; loaded term ${urlName} instead.`}
+            endElement={
+              <CloseButton
+                size="2xs"
+                my={-2}
+                alignSelf="center"
                 aria-label="Dismiss term notice"
                 onClick={onClose}
-              >
-                <LuX />
-              </IconButton>
-            </Flex>
-          </Card.Body>
-        </Card.Root>
+              />
+            }
+          />
+        </Flex>
       )}
     </Flex>
   );

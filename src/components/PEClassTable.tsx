@@ -24,6 +24,8 @@ import type { State } from "../lib/state";
 import {
   HYDRANT_THEME,
   INITIAL_SORT,
+  getRowId,
+  isExternalFilterPresent,
   onRowKeyDown,
   sortProps,
 } from "../lib/table";
@@ -48,15 +50,6 @@ const getFeeColor = (fee?: string | number | null) => {
   return ColorStyles.Error;
 };
 
-/** A single row in the class table. */
-interface ClassTableRow {
-  number: string;
-  classSize: number;
-  fee: number;
-  name: string;
-  class: PEClass;
-}
-
 type ClassFilter = (cls?: PEClass) => boolean;
 /** Type of filter on class list; null if no filter. */
 type SetClassFilter = Dispatch<SetStateAction<ClassFilter | null>>;
@@ -66,12 +59,12 @@ type SetClassFilter = Dispatch<SetStateAction<ClassFilter | null>>;
  * the {@link ClassFilter} that searches for a class name/number.
  */
 function ClassInput(props: {
-  /** All rows in the class table. */
-  rowData: ClassTableRow[];
+  /** All classes in the class table. */
+  classes: PEClass[];
   /** Callback for updating the class filter. */
   setInputFilter: SetClassFilter;
 }) {
-  const { rowData, setInputFilter } = props;
+  const { classes, setInputFilter } = props;
   const { state } = useHydrantContext();
 
   const [classInput, setClassInput] = useState("");
@@ -86,14 +79,12 @@ function ClassInput(props: {
 
   const processedRows = useMemo(
     () =>
-      rowData.map((data) => {
-        return {
-          number: data.number,
-          name: simplifyString(data.name),
-          class: data.class,
-        };
-      }),
-    [rowData],
+      classes.map((cls) => ({
+        number: cls.rawClass.number,
+        name: simplifyString(cls.rawClass.name),
+        class: cls,
+      })),
+    [classes],
   );
 
   const onClassInputChange = (input: string) => {
@@ -138,17 +129,17 @@ function ClassInput(props: {
   );
 }
 
-const StarCellRenderer = (props: CustomCellRendererProps<ClassTableRow>) => {
-  const { data, api } = props;
+const StarCellRenderer = (props: CustomCellRendererProps<PEClass, boolean>) => {
+  const { data, api, node } = props;
   if (!data) return null;
 
   return (
     <StarButton
-      cls={data.class}
+      cls={data}
       onStarToggle={() => {
         api.refreshCells({
-          force: true,
-          columns: ["number"],
+          rowNodes: [node],
+          columns: ["starred"],
         });
       }}
     />
@@ -319,14 +310,14 @@ const StarButton = ({
 };
 
 /** Class name preceded by icons */
-const NameCellRenderer = (props: CustomCellRendererProps<ClassTableRow>) => {
+const NameCellRenderer = (props: CustomCellRendererProps<PEClass, string>) => {
   const { data } = props;
   if (!data) return null;
 
   return (
     <span className={styles["pe-name-cell"]}>
-      <PEFlagIcons cls={data.class} />
-      <span className={styles.truncate}>{data.name}</span>
+      <PEFlagIcons cls={data} />
+      <span className={styles.truncate}>{data.rawClass.name}</span>
     </span>
   );
 };
@@ -336,102 +327,93 @@ export function PEClassTable() {
   const { state } = useHydrantContext();
   const { peClasses, hasMultiplePEQuarters } = state;
 
-  const gridRef = useRef<AgGridReact<ClassTableRow>>(null);
+  const gridRef = useRef<AgGridReact<PEClass>>(null);
   // hide size and quarter suffix on small screens (eg phone)
   const narrow =
     useBreakpointValue({ base: true, sm: false }, { ssr: false }) ?? false;
 
-  const columnDefs: ColDef<ClassTableRow, string | number>[] = useMemo(() => {
-    return [
-      {
-        headerName: "Starred",
-        headerClass: styles["visually-hidden-header"],
-        field: "number",
-        width: 49,
-        maxWidth: 49,
-        cellRenderer: StarCellRenderer,
-        sortable: false,
-        cellStyle: { padding: 0 },
-      },
-      {
-        field: "number",
-        headerName: "Class",
-        comparator: classSort,
-        initialSort: INITIAL_SORT,
-        width: narrow ? 105 : 150,
-        maxWidth: narrow ? 105 : 150,
-        cellClass: [styles["underline-on-hover"], styles.data],
-        valueFormatter: (params) =>
-          narrow || !hasMultiplePEQuarters
-            ? (params.value?.toString() ?? "")
-            : `${params.value?.toString() ?? ""} (Q${params.data?.class.rawClass.quarter.toString() ?? ""})`,
-        ...sortProps,
-      },
-      {
-        field: "classSize",
-        headerName: "Size",
-        cellDataType: "number",
-        width: 85,
-        maxWidth: 85,
-        hide: narrow,
-        cellClass: styles.data,
-        ...sortProps,
-      },
-      {
-        field: "fee",
-        width: 90,
-        maxWidth: 90,
-        cellDataType: "number",
-        cellClass: (params) => [getFeeColor(params.value), styles.data],
-        valueFormatter: (params) => "$" + Number(params.value).toFixed(2),
-        ...sortProps,
-      },
-      {
-        field: "name",
-        sortable: false,
-        flex: 1,
-        cellRenderer: NameCellRenderer,
-      },
-    ];
-  }, [narrow, hasMultiplePEQuarters]);
+  const columnDefs = useMemo(() => {
+    const starred: ColDef<PEClass, boolean> = {
+      colId: "starred",
+      headerName: "Starred",
+      headerClass: styles["visually-hidden-header"],
+      valueGetter: (params) =>
+        params.data ? state.isPEClassStarred(params.data) : false,
+      width: 49,
+      maxWidth: 49,
+      cellRenderer: StarCellRenderer,
+      sortable: false,
+      cellStyle: { padding: 0 },
+    };
+    const number: ColDef<PEClass, string> = {
+      colId: "number",
+      headerName: "Class",
+      valueGetter: (params) => params.data?.rawClass.number ?? "",
+      comparator: classSort,
+      initialSort: INITIAL_SORT,
+      width: narrow ? 105 : 150,
+      maxWidth: narrow ? 105 : 150,
+      cellClass: [styles["underline-on-hover"], styles.data],
+      valueFormatter: (params) =>
+        narrow || !hasMultiplePEQuarters || !params.data
+          ? (params.value ?? "")
+          : `${params.value ?? ""} (Q${params.data.rawClass.quarter.toString()})`,
+      ...sortProps,
+    };
+    const classSize: ColDef<PEClass, number> = {
+      colId: "classSize",
+      headerName: "Size",
+      valueGetter: (params) => params.data?.rawClass.classSize,
+      cellDataType: "number",
+      width: 85,
+      maxWidth: 85,
+      hide: narrow,
+      cellClass: styles.data,
+      ...sortProps,
+    };
+    const fee: ColDef<PEClass, number> = {
+      field: "fee",
+      headerName: "Fee",
+      width: 90,
+      maxWidth: 90,
+      cellDataType: "number",
+      cellClass: (params) => [getFeeColor(params.value), styles.data],
+      valueFormatter: (params) =>
+        params.value == null ? "" : `$${params.value.toFixed(2)}`,
+      ...sortProps,
+    };
+    const name: ColDef<PEClass, string> = {
+      field: "name",
+      headerName: "Name",
+      sortable: false,
+      flex: 1,
+      cellRenderer: NameCellRenderer,
+    };
+    return [starred, number, classSize, fee, name];
+  }, [state, narrow, hasMultiplePEQuarters]);
 
-  const defaultColDef: ColDef<ClassTableRow, string> = useMemo(() => {
+  const defaultColDef: ColDef<PEClass> = useMemo(() => {
     return {
       resizable: false,
     };
   }, []);
 
-  const rowData: ClassTableRow[] = useMemo(
-    () =>
-      Array.from(peClasses.values(), (cls) => ({
-        number: cls.rawClass.number,
-        classSize: cls.rawClass.classSize,
-        fee: cls.fee,
-        name: cls.rawClass.name,
-        class: cls,
-      })),
-    [peClasses],
-  );
+  const rowData = useMemo(() => Array.from(peClasses.values()), [peClasses]);
 
   const [inputFilter, setInputFilter] = useState<ClassFilter | null>(null);
   const [flagsFilter, setFlagsFilter] = useState<ClassFilter | null>(null);
 
   const doesExternalFilterPass = useMemo(() => {
-    return (node: IRowNode<ClassTableRow>) => {
-      if (inputFilter && !inputFilter(node.data?.class)) return false;
-      if (flagsFilter && !flagsFilter(node.data?.class)) return false;
+    return (node: IRowNode<PEClass>) => {
+      if (inputFilter && !inputFilter(node.data)) return false;
+      if (flagsFilter && !flagsFilter(node.data)) return false;
       return true;
     };
   }, [inputFilter, flagsFilter]);
 
-  useEffect(() => {
-    gridRef.current?.api?.onFilterChanged();
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
-  }, [doesExternalFilterPass]);
-
   return (
     <Flex direction="column" gap={4} flex={{ lg: 1 }}>
-      <ClassInput rowData={rowData} setInputFilter={setInputFilter} />
+      <ClassInput classes={rowData} setInputFilter={setInputFilter} />
       <ClassFlags
         setFlagsFilter={setFlagsFilter}
         updateFilter={() => gridRef.current?.api?.onFilterChanged()}
@@ -443,22 +425,23 @@ export function PEClassTable() {
         w="full"
         overflow="auto"
       >
-        <AgGridReact<ClassTableRow>
+        <AgGridReact<PEClass>
           theme={HYDRANT_THEME}
           ref={gridRef}
           rowClass={styles.row}
           defaultColDef={defaultColDef}
           columnDefs={columnDefs}
           rowData={rowData}
+          getRowId={getRowId}
           suppressMovableColumns={true}
           enableCellTextSelection={true}
-          isExternalFilterPresent={() => true}
+          isExternalFilterPresent={isExternalFilterPresent}
           doesExternalFilterPass={doesExternalFilterPass}
           onRowClicked={(e) => {
-            state.setViewedActivity(e.data?.class);
+            state.setViewedActivity(e.data);
           }}
           onRowDoubleClicked={(e) => {
-            state.toggleActivity(e.data?.class);
+            state.toggleActivity(e.data);
           }}
           onCellKeyDown={(e) => {
             onRowKeyDown(

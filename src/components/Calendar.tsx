@@ -34,9 +34,6 @@ const DISTANCE_WARNING_THRESHOLD = 2112;
 /** Walking speed, in ft/s (~3 mph) */
 const WALKING_SPEED = 4.4;
 
-/** User's timezone (for converting between Date and Temporal.PlainDateTime) */
-const USER_TZ = Temporal.Now.timeZoneId();
-
 /** smallest row height when the calendar fills its col, in px */
 const MIN_SLOT_H = 22;
 
@@ -149,10 +146,7 @@ export function Calendar({
       return undefined;
     }
     const warning = findDistanceWarning(
-      thisEvent.start
-        .toTemporalInstant()
-        .toZonedDateTimeISO(USER_TZ)
-        .toPlainDateTime(),
+      Temporal.PlainDateTime.from(thisEvent.startStr),
       thisRoom,
     );
     if (!warning) {
@@ -323,18 +317,8 @@ export function Calendar({
             state.addTimeslot(
               viewedActivity,
               Timeslot.fromStartEnd(
-                Slot.fromStartDate(
-                  e.start
-                    .toTemporalInstant()
-                    .toZonedDateTimeISO(USER_TZ)
-                    .toPlainDateTime(),
-                ),
-                Slot.fromStartDate(
-                  e.end
-                    .toTemporalInstant()
-                    .toZonedDateTimeISO(USER_TZ)
-                    .toPlainDateTime(),
-                ),
+                Slot.fromStartDate(Temporal.PlainDateTime.from(e.startStr)),
+                Slot.fromStartDate(Temporal.PlainDateTime.from(e.endStr)),
               ),
             );
           }

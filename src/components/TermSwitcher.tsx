@@ -1,20 +1,20 @@
+import { useNavigate } from "react-router";
+
 import { createListCollection, Portal, Select } from "@chakra-ui/react";
 
-import { Term, toFullUrl, getUrlNames } from "../lib/dates";
+import { Term, toTermSearch, getUrlNames } from "../lib/dates";
 import { useHydrantContext } from "../lib/hydrant";
 
 export function TermSwitcher() {
   const { state } = useHydrantContext();
-
-  const toUrl = (urlName: string) => toFullUrl(urlName, state.latestUrlName);
-  const defaultValue = toUrl(state.term.urlName);
+  const navigate = useNavigate();
 
   const urlOptions = createListCollection({
     items: getUrlNames(state.latestUrlName).map((urlName) => {
       const { niceName } = new Term({ urlName });
       return {
         label: niceName,
-        value: toUrl(urlName),
+        value: urlName,
       };
     }),
   });
@@ -22,9 +22,11 @@ export function TermSwitcher() {
   return (
     <Select.Root
       collection={urlOptions}
-      value={[defaultValue]}
+      value={[state.term.urlName]}
       onValueChange={(e) => {
-        window.location.href = e.value[0];
+        void navigate({
+          search: toTermSearch(e.value[0], state.latestUrlName),
+        });
       }}
       size="sm"
       w="9rem"
