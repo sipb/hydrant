@@ -21,6 +21,6 @@ This runs three checks, also for pull requests and commits to the `main` branch:
 
 - Black for formatting
 - Pylint for linting
-- A basic integration test. This job executes the scrapers and then checks whether `public/latest.json` (which the scrapers should have generated) now exists. We're currently using this instead of comprehensive unit testing, since we haven't gotten around to that yet.
+- A basic integration test. This job executes the scrapers and then checks whether `public/latest.json` and `public/latestPresem.json` (which the scrapers should have generated) now exist. We're currently using this instead of comprehensive unit testing, since we haven't gotten around to that yet.
 
 As with the previous pipeline, this one does NOT trigger on pull requests or commits that only affect _frontend_-related code, documentation, or JSON/TOML data.

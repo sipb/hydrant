@@ -125,7 +125,10 @@ def get_include(overrides: dict[str, dict[str, Any]]) -> set[str]:
 def run() -> None:
     """
     The main entry point.
-    Takes data from fireroad.json and catalog.json; outputs latest.json.
+
+    Takes data from fireroad.json, catalog.json, cim.json, locations.json,
+    and overrides.toml.d, merges them, and outputs latest.json and latestPresem.json.
+
     There are no arguments and no return value.
     """
 
@@ -173,10 +176,9 @@ def run() -> None:
             empty_terms.append(url_name)
             continue
 
+        file_name = f"latest{'' if sem == 'sem' else 'Presem'}.json"
         with open(
-            os.path.join(
-                package_dir, f"../public/{'latest' if sem == 'sem' else url_name}.json"
-            ),
+            os.path.join(package_dir, f"../public/{file_name}"),
             mode="w",
             encoding="utf-8",
         ) as file:

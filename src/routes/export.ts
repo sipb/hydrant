@@ -33,7 +33,17 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
     latestTerm.semester.urlName,
   );
 
-  const term = urlName === latestTerm.semester.urlName ? "latest" : urlName;
+  let term;
+  switch (urlName) {
+    case latestTerm.semester.urlName:
+      term = "latest";
+      break;
+    case latestTerm.preSemester.urlName:
+      term = "latestPresem";
+      break;
+    default:
+      term = urlName;
+  }
 
   const { classes, lastUpdated, termInfo, pe, locations } =
     await fetchNoCache<SemesterData>(`${import.meta.env.BASE_URL}${term}.json`);

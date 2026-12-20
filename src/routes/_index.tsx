@@ -46,11 +46,23 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
 
   let termToFetch: string;
   if (urlName === urlNameOrig || urlNameOrig === null) {
-    termToFetch = urlName === latestTerm.semester.urlName ? "latest" : urlName;
+    switch (urlName) {
+      case latestTerm.semester.urlName:
+        termToFetch = "latest";
+        break;
+      case latestTerm.preSemester.urlName:
+        termToFetch = "latestPresem";
+        break;
+      default:
+        termToFetch = urlName;
+    }
   } else {
     if (urlName === latestTerm.semester.urlName) {
       searchParams.delete("t");
       termToFetch = "latest";
+    } else if (urlName === latestTerm.preSemester.urlName) {
+      searchParams.set("t", urlName);
+      termToFetch = "latestPresem";
     } else {
       searchParams.set("t", urlName);
       termToFetch = urlName;

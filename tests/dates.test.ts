@@ -27,7 +27,7 @@ describe("getClosestUrlName", () => {
    * - urlName is equal to "latest"
    * - getUrlNames(latestUrlName) includes urlName
    * - EXCLUDED_URLS includes urlName, urlName includes nextUrlName
-   * - unrecognized term
+   * - unrecognized term, starts with term letter
    * - fallback to latest term
    */
   test("urlName is null", () => {
@@ -65,7 +65,7 @@ describe("getClosestUrlName", () => {
     });
   });
 
-  test("unrecognized term", () => {
+  test("unrecognized term, starts with term letter", () => {
     expect(getClosestUrlName("ipsum", "m25")).toStrictEqual({
       urlName: "i25",
       shouldWarn: true,
