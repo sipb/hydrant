@@ -2,7 +2,7 @@
 
 set -e
 
-# This script runs the machinery in the given dir to scrape latest.json
+# This script runs the machinery in the given dir to scrape JSON files
 # using the Hydrant scrapers, then updates it into the given directory.
 
 # Hydrant base directory, i.e. the one that has the copy of the repo, with

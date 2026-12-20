@@ -1,4 +1,5 @@
 import { useContext, useEffect } from "react";
+import { redirect, type ShouldRevalidateFunctionArgs } from "react-router";
 
 import {
   Box,
@@ -32,7 +33,7 @@ import {
   useHydrant,
   useHydrantContext,
   HydrantContext,
-  fetchNoCache,
+  fetchJson,
   getStateMaps,
   type SemesterData,
 } from "../lib/hydrant";
@@ -44,8 +45,8 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
   const searchParams = url.searchParams;
   const urlNameOrig = searchParams.get("t");
 
-  const latestTerm = await fetchNoCache<LatestTermInfo>(
-    import.meta.env.BASE_URL + "latestTerm.json",
+  const latestTerm = await fetchJson<LatestTermInfo>(
+    new URL(import.meta.env.BASE_URL + "latestTerm.json", url.origin),
   );
   const { urlName, shouldWarn } = getClosestUrlName(
     urlNameOrig,
@@ -54,24 +55,32 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
 
   let termToFetch: string;
   if (urlName === urlNameOrig || urlNameOrig === null) {
-    termToFetch = urlName === latestTerm.semester.urlName ? "latest" : urlName;
+    switch (urlName) {
+      case latestTerm.semester.urlName:
+        termToFetch = "latest";
+        break;
+      case latestTerm.preSemester.urlName:
+        termToFetch = "latestPresem";
+        break;
+      default:
+        termToFetch = urlName;
+    }
   } else {
     if (urlName === latestTerm.semester.urlName) {
       searchParams.delete("t");
-      termToFetch = "latest";
     } else {
       searchParams.set("t", urlName);
-      termToFetch = urlName;
     }
     if (shouldWarn) {
       searchParams.set("ti", urlNameOrig);
     }
-    window.location.search = searchParams.toString();
+    const search = searchParams.toString();
+    return redirect(search ? `/?${search}` : "/");
   }
 
   const { classes, lastUpdated, termInfo, pe, locations } =
-    await fetchNoCache<SemesterData>(
-      `${import.meta.env.BASE_URL}${termToFetch}.json`,
+    await fetchJson<SemesterData>(
+      new URL(`${import.meta.env.BASE_URL}${termToFetch}.json`, url.origin),
     );
   const { classesMap, peClassesMap, locationsMap } = getStateMaps(
     classes,
@@ -87,8 +96,21 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
       new Term(termInfo),
       lastUpdated,
       latestTerm.semester.urlName,
+      searchParams.get("s"),
     ),
   };
+}
+
+/** reload the term when ?t= changes */
+export function shouldRevalidate({
+  currentUrl,
+  nextUrl,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  if (currentUrl.searchParams.get("t") === nextUrl.searchParams.get("t")) {
+    return false;
+  }
+  return defaultShouldRevalidate;
 }
 
 /**
@@ -130,12 +152,15 @@ clientLoader.hydrate = true as const;
 /** callback ref that keeps `--banner-h` equal to banner's height */
 const trackBannerHeight = (el: HTMLElement | null) => {
   if (!el) return;
-  const observer = new ResizeObserver(() => {
+  const update = () => {
     document.documentElement.style.setProperty(
       "--banner-h",
       `${String(el.offsetHeight)}px`,
     );
-  });
+  };
+  update();
+
+  const observer = new ResizeObserver(update);
   observer.observe(el);
   return () => {
     observer.disconnect();
@@ -211,9 +236,7 @@ export const meta: Route.MetaFunction = () => [
   },
 ];
 
-/** The main application. */
-export default function App({ loaderData }: Route.ComponentProps) {
-  const { globalState } = loaderData;
+function HydrantRoot({ globalState }: { globalState: State }) {
   const session = useContext(SessionContext);
   const hydrantData = useHydrant({ globalState });
 
@@ -228,5 +251,14 @@ export default function App({ loaderData }: Route.ComponentProps) {
     <HydrantContext value={hydrantData}>
       <HydrantApp />
     </HydrantContext>
+  );
+}
+
+/** The main application. */
+export default function App({ loaderData }: Route.ComponentProps) {
+  const { globalState } = loaderData;
+
+  return (
+    <HydrantRoot key={globalState.term.urlName} globalState={globalState} />
   );
 }

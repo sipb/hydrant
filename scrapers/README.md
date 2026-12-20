@@ -42,7 +42,7 @@ It is mainly intended to serve as a data source for the frontend, which is the r
 - `fireroad.py` creates `fireroad.json` and `fireroad-presem.json`
 - `catalog.py` creates `catalog.json`
 - `cim.py` creates `cim.json`
-- `package.py` combines these to create `../public/latest.json` and another JSON file under `../public/` that corresponds to IAP or summer. (This is the final product that our frontend ingests.)
+- `package.py` combines these to create `../public/latest.json` (for Fall and Spring) and `../public/latestPresem.json` (IAP or summer). This is the final product that our frontend ingests.
 
 `math_dept.py` is an irregularly run file that helps create override data for courses in the MIT math department (since those are formatted slightly differently). `utils.py` contains a few utility functions and variables, which in turn are used by `fireroad.py` and `package.py`. The file `__init__.py` is empty but we include it anyways for completeness.
 

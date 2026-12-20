@@ -530,3 +530,40 @@ describe("State PE notes", () => {
     expect(state.getNote(q2)).toStrictEqual("ipsum");
   });
 });
+
+describe("State.urlify", () => {
+  /**
+   * Partition:
+   * - term: latest, not latest
+   * - current URL: has other params (like ?ti=), has none
+   */
+  function makeStateForTerm(urlName: string, latestUrlName: string): State {
+    const state = Object.create(State.prototype) as State;
+    Object.assign(state, {
+      term: { urlName },
+      latestUrlName,
+      deflate: () => [[], null, 0, []],
+    });
+    return state;
+  }
+
+  test("latest term, URL has other params", () => {
+    window.history.replaceState({}, "", "/?ti=zzz&utm_source=lorem");
+    const url = new URL(makeStateForTerm("f26", "f26").urlify());
+    expect([...url.searchParams.keys()]).toStrictEqual(["s"]);
+  });
+
+  test("not latest term, URL has other params", () => {
+    window.history.replaceState({}, "", "/?t=s26&ti=zzz");
+    const url = new URL(makeStateForTerm("s26", "f26").urlify());
+    expect([...url.searchParams.keys()]).toStrictEqual(["t", "s"]);
+    expect(url.searchParams.get("t")).toBe("s26");
+  });
+
+  test("not latest term, URL has no params", () => {
+    window.history.replaceState({}, "", "/");
+    const url = new URL(makeStateForTerm("s26", "f26").urlify());
+    expect(url.searchParams.get("t")).toBe("s26");
+    expect(url.searchParams.has("s")).toBe(true);
+  });
+});

@@ -21,8 +21,10 @@ import {
   themeQuartz,
   type IRowNode,
   type ColDef,
+  type ICellRendererParams,
   type Module,
   type CellKeyDownEvent,
+  type GetRowIdParams,
   type FullWidthCellKeyDownEvent,
 } from "ag-grid-community";
 
@@ -98,10 +100,10 @@ export const sortProps = {
  * toggle the class (double click)
  */
 // eslint-disable-next-line react-refresh/only-export-components
-export function onRowKeyDown<T extends { class: unknown }>(
+export function onRowKeyDown<T>(
   e: CellKeyDownEvent<T> | FullWidthCellKeyDownEvent<T>,
-  view: (cls: T["class"]) => void,
-  toggle: (cls: T["class"]) => void,
+  view: (cls: T) => void,
+  toggle: (cls: T) => void,
 ) {
   const event = e.event as KeyboardEvent | null | undefined;
 
@@ -110,46 +112,57 @@ export function onRowKeyDown<T extends { class: unknown }>(
 
   event.preventDefault();
   if (event.shiftKey) {
-    toggle(e.data.class);
+    toggle(e.data);
   } else {
-    view(e.data.class);
+    view(e.data);
   }
 }
 
-const getRatingColor = (rating?: string | null) => {
-  if (!rating || rating === "N/A") return ColorStyles.Muted;
-  const ratingNumber = Number(rating);
-  if (ratingNumber >= 6) return ColorStyles.Success;
-  if (ratingNumber >= 5) return ColorStyles.Warning;
+// eslint-disable-next-line react-refresh/only-export-components
+export const isExternalFilterPresent = () => true;
+
+/** use ids to identify rows */
+// eslint-disable-next-line react-refresh/only-export-components
+export const getRowId = <T extends { id: string }>(params: GetRowIdParams<T>) =>
+  params.data.id;
+
+/** round to one decimal place */
+const roundToTenth = (value: number) => Number(value.toFixed(1));
+
+/** Rating out of 7, or null if the class has no evaluations. */
+const getRating = (cls: Class) =>
+  cls.hasEvals ? roundToTenth(cls.rawClass.rating) : null;
+
+/** Hours per week from evaluations, or null if the class has none. */
+const getEvalHours = (cls: Class) =>
+  cls.hasEvals ? roundToTenth(cls.rawClass.hours) : null;
+
+const formatEval = (value: number | null | undefined) =>
+  value == null ? "N/A" : value.toFixed(1);
+
+const getRatingColor = (rating: number | null | undefined) => {
+  if (rating == null) return ColorStyles.Muted;
+  if (rating >= 6) return ColorStyles.Success;
+  if (rating >= 5) return ColorStyles.Warning;
   return ColorStyles.Error;
 };
 
 const getHoursColor = (
-  hours: string | null | undefined,
+  hours: number | null | undefined,
   totalUnits: number | undefined,
   term: TSemester,
   half: number | undefined,
 ) => {
-  if (!hours || hours === "N/A") return ColorStyles.Muted;
+  if (hours == null) return ColorStyles.Muted;
   if (totalUnits === undefined) return ColorStyles.Muted;
   if (totalUnits === 0) return ColorStyles.Normal;
 
-  const proportion = Number(hours) / unitsToWeeklyHours(totalUnits, term, half);
+  const proportion = hours / unitsToWeeklyHours(totalUnits, term, half);
 
   if (proportion < 0.8) return ColorStyles.Success;
   if (proportion >= 0.8 && proportion <= 1.2) return ColorStyles.Warning;
   return ColorStyles.Error;
 };
-
-/** A single row in the class table. */
-interface ClassTableRow {
-  number: string;
-  rating: string;
-  hours: string;
-  name: string;
-  class: Class;
-  inCharge: string;
-}
 
 type ClassFilter = (cls?: Class) => boolean;
 /** Type of filter on class list; null if no filter. */
@@ -214,12 +227,12 @@ export function ClassSearchInput(props: {
  * the {@link ClassFilter} that searches for a class name/number.
  */
 function ClassInput(props: {
-  /** All rows in the class table. */
-  rowData: ClassTableRow[];
+  /** All classes in the class table. */
+  classes: Class[];
   /** Callback for updating the class filter. */
   setInputFilter: SetClassFilter;
 }) {
-  const { rowData, setInputFilter } = props;
+  const { classes, setInputFilter } = props;
   const { state } = useHydrantContext();
 
   const [classInput, setClassInput] = useState("");
@@ -234,19 +247,13 @@ function ClassInput(props: {
 
   const processedRows = useMemo(
     () =>
-      rowData.map((data) => {
-        const numbers = [data.number];
-        const [, otherNumber, realName] =
-          /^\[(.*)\] (.*)$/.exec(data.name) ?? [];
-        if (otherNumber) numbers.push(otherNumber);
-        return {
-          numbers,
-          name: simplifyString(realName || data.name),
-          class: data.class,
-          inCharge: simplifyString(data.inCharge),
-        };
-      }),
-    [rowData],
+      classes.map((cls) => ({
+        numbers: cls.oldNumber ? [cls.number, cls.oldNumber] : [cls.number],
+        name: simplifyString(cls.rawClass.name),
+        class: cls,
+        inCharge: simplifyString(cls.rawClass.inCharge),
+      })),
+    [classes],
   );
 
   const onClassInputChange = (input: string) => {
@@ -529,7 +536,7 @@ const StarButton = ({
   );
 };
 
-const NameCell = ({ cls, name }: { cls: Class; name: string }) => (
+const NameCell = ({ cls }: { cls: Class }) => (
   <span className={styles["name-cell"]}>
     {cls.new && (
       <Tooltip content="New class!">
@@ -538,7 +545,7 @@ const NameCell = ({ cls, name }: { cls: Class; name: string }) => (
         </span>
       </Tooltip>
     )}
-    <span>{name}</span>
+    <span className={styles.truncate}>{cls.name}</span>
   </span>
 );
 
@@ -547,133 +554,129 @@ export function ClassTable() {
   const { state } = useHydrantContext();
   const { classes } = state;
 
-  const gridRef = useRef<AgGridReact<ClassTableRow>>(null);
+  const gridRef = useRef<AgGridReact<Class>>(null);
   // hours hidden on small screens (eg phone)
   const narrow =
     useBreakpointValue({ base: true, sm: false }, { ssr: false }) ?? false;
 
-  const columnDefs: ColDef<ClassTableRow, string>[] = useMemo(() => {
-    const numberSortProps = {
-      // sort by number, N/A is infinity, tiebreak with class number
-      comparator: (
-        valueA: string | undefined | null,
-        valueB: string | undefined | null,
-        nodeA: IRowNode<ClassTableRow>,
-        nodeB: IRowNode<ClassTableRow>,
-      ) => {
-        if (!nodeA.data || !nodeB.data) return 0;
-        const numberA = valueA === "N/A" || !valueA ? Infinity : Number(valueA);
-        const numberB = valueB === "N/A" || !valueB ? Infinity : Number(valueB);
-        return numberA !== numberB
-          ? numberA - numberB
-          : classSort(nodeA.data.number, nodeB.data.number);
-      },
-      ...sortProps,
+  const columnDefs = useMemo(() => {
+    // sort by number with N/A last, tiebreak with class number
+    const evalComparator: ColDef<Class, number | null>["comparator"] = (
+      valueA,
+      valueB,
+      nodeA,
+      nodeB,
+      isDescending,
+    ) => {
+      const missingA = valueA == null;
+      const missingB = valueB == null;
+      if (missingA !== missingB) {
+        return (missingA ? 1 : -1) * (isDescending ? -1 : 1);
+      }
+      if (valueA != null && valueB != null && valueA !== valueB) {
+        return valueA - valueB;
+      }
+      if (!nodeA.data || !nodeB.data) return 0;
+      return classSort(nodeA.data.number, nodeB.data.number);
     };
-    return [
-      {
-        headerName: "Starred",
-        headerClass: styles["visually-hidden-header"],
-        field: "number",
-        width: 49,
-        maxWidth: 49,
-        cellRenderer: (params: { value: string; data: ClassTableRow }) => (
+
+    const starred: ColDef<Class, boolean> = {
+      colId: "starred",
+      headerName: "Starred",
+      headerClass: styles["visually-hidden-header"],
+      valueGetter: (params) =>
+        params.data ? state.isClassStarred(params.data) : false,
+      width: 49,
+      maxWidth: 49,
+      cellRenderer: (params: ICellRendererParams<Class, boolean>) =>
+        params.data ? (
           <StarButton
-            cls={params.data.class}
+            cls={params.data}
             onStarToggle={() => {
-              // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-              gridRef.current?.api?.refreshCells({
-                force: true,
-                columns: ["number"],
+              params.api.refreshCells({
+                rowNodes: [params.node],
+                columns: ["starred"],
               });
             }}
           />
+        ) : null,
+      sortable: false,
+      cellStyle: { padding: 0 },
+    };
+    const number: ColDef<Class, string> = {
+      field: "number",
+      headerName: "Class",
+      comparator: classSort,
+      initialSort: INITIAL_SORT,
+      width: 93,
+      maxWidth: 93,
+      cellClass: [styles["underline-on-hover"], styles.data],
+      ...sortProps,
+    };
+    const rating: ColDef<Class, number | null> = {
+      colId: "rating",
+      headerName: "Rating",
+      valueGetter: (params) => (params.data ? getRating(params.data) : null),
+      valueFormatter: (params) => formatEval(params.value),
+      width: 99,
+      maxWidth: 99,
+      cellClass: (params) => [getRatingColor(params.value), styles.data],
+      comparator: evalComparator,
+      ...sortProps,
+    };
+    const hours: ColDef<Class, number | null> = {
+      colId: "hours",
+      headerName: "Hours",
+      valueGetter: (params) => (params.data ? getEvalHours(params.data) : null),
+      valueFormatter: (params) => formatEval(params.value),
+      width: 97,
+      maxWidth: 97,
+      hide: narrow,
+      cellClass: (params) => [
+        getHoursColor(
+          params.value,
+          params.data?.totalUnits,
+          state.term.semester,
+          params.data?.half,
         ),
-        sortable: false,
-        cellStyle: { padding: 0 },
-      },
-      {
-        field: "number",
-        headerName: "Class",
-        comparator: classSort,
-        initialSort: INITIAL_SORT,
-        width: 93,
-        maxWidth: 93,
-        cellClass: [styles["underline-on-hover"], styles.data],
-        ...sortProps,
-      },
-      {
-        field: "rating",
-        width: 99,
-        maxWidth: 99,
-        cellClass: (params) => [getRatingColor(params.value), styles.data],
-        ...numberSortProps,
-      },
-      {
-        field: "hours",
-        width: 97,
-        maxWidth: 97,
-        hide: narrow,
-        cellClass: (params) => [
-          getHoursColor(
-            params.value,
-            params.data?.class.totalUnits,
-            state.term.semester,
-            params.data?.class.half,
-          ),
-          styles.data,
-        ],
-        ...numberSortProps,
-      },
-      {
-        field: "name",
-        sortable: false,
-        flex: 1,
-        cellRenderer: (params: { value: string; data: ClassTableRow }) => (
-          <NameCell cls={params.data.class} name={params.value} />
-        ),
-      },
-    ];
+        styles.data,
+      ],
+      comparator: evalComparator,
+      ...sortProps,
+    };
+    const name: ColDef<Class, string> = {
+      field: "name",
+      headerName: "Name",
+      sortable: false,
+      flex: 1,
+      cellRenderer: (params: ICellRendererParams<Class, string>) =>
+        params.data ? <NameCell cls={params.data} /> : null,
+    };
+    return [starred, number, rating, hours, name];
   }, [state, narrow]);
 
-  const defaultColDef: ColDef<ClassTableRow, string> = useMemo(() => {
+  const defaultColDef: ColDef<Class> = useMemo(() => {
     return {
       resizable: false,
     };
   }, []);
 
-  const rowData: ClassTableRow[] = useMemo(
-    () =>
-      Array.from(classes.values(), (cls) => ({
-        number: cls.number,
-        rating: cls.evals.rating.slice(0, 3), // remove the "/7.0" if exists
-        hours: cls.evals.hours,
-        name: cls.name,
-        class: cls,
-        inCharge: cls.description.inCharge,
-      })),
-    [classes],
-  );
+  const rowData = useMemo(() => Array.from(classes.values()), [classes]);
 
   const [inputFilter, setInputFilter] = useState<ClassFilter | null>(null);
   const [flagsFilter, setFlagsFilter] = useState<ClassFilter | null>(null);
 
   const doesExternalFilterPass = useMemo(() => {
-    return (node: IRowNode<ClassTableRow>) => {
-      if (inputFilter && !inputFilter(node.data?.class)) return false;
-      if (flagsFilter && !flagsFilter(node.data?.class)) return false;
+    return (node: IRowNode<Class>) => {
+      if (inputFilter && !inputFilter(node.data)) return false;
+      if (flagsFilter && !flagsFilter(node.data)) return false;
       return true;
     };
   }, [inputFilter, flagsFilter]);
 
-  useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    gridRef.current?.api?.onFilterChanged();
-  }, [doesExternalFilterPass]);
-
   return (
     <Flex direction="column" gap={4} flex={{ lg: 1 }}>
-      <ClassInput rowData={rowData} setInputFilter={setInputFilter} />
+      <ClassInput classes={rowData} setInputFilter={setInputFilter} />
       <ClassFlags
         setFlagsFilter={setFlagsFilter}
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -686,22 +689,23 @@ export function ClassTable() {
         w="full"
         overflow="auto"
       >
-        <AgGridReact<ClassTableRow>
+        <AgGridReact<Class>
           theme={HYDRANT_THEME}
           ref={gridRef}
           rowClass={styles.row}
           defaultColDef={defaultColDef}
           columnDefs={columnDefs}
           rowData={rowData}
+          getRowId={getRowId}
           suppressMovableColumns={true}
           enableCellTextSelection={true}
-          isExternalFilterPresent={() => true}
+          isExternalFilterPresent={isExternalFilterPresent}
           doesExternalFilterPass={doesExternalFilterPass}
           onRowClicked={(e) => {
-            state.setViewedActivity(e.data?.class);
+            state.setViewedActivity(e.data);
           }}
           onRowDoubleClicked={(e) => {
-            state.toggleActivity(e.data?.class);
+            state.toggleActivity(e.data);
           }}
           onCellKeyDown={(e) => {
             onRowKeyDown(

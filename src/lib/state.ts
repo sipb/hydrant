@@ -11,7 +11,7 @@ import type {
 import { CustomActivity, deflatedClassId } from "./activity";
 import { scheduleSlots } from "./calendarSlots";
 import { Class } from "./class";
-import { Term, getTerms } from "./dates";
+import { Term, getTerms, toTermSearch } from "./dates";
 import type { ColorScheme } from "./colors";
 import { chooseColors, fallbackColor, getDefaultColorScheme } from "./colors";
 import type { MeasurementSystem } from "./measurement";
@@ -147,6 +147,8 @@ export class State {
     public readonly lastUpdated: string,
     /** The latest term's urlName. */
     public readonly latestUrlName: string,
+    /** The encoded schedule from a shared link, if any. */
+    sharedSave: string | null,
   ) {
     this.classes = new Map();
     this.peClasses = new Map();
@@ -154,15 +156,13 @@ export class State {
     rawClasses.forEach((cls, number) => {
       this.classes.set(number, new Class(cls, this.colorScheme, term.semester));
     });
-    Object.entries(rawPEClasses).forEach(([quarter, map]) => {
-      map.forEach((cls, number) => {
-        this.peClasses.set(
-          `Q${quarter}.${number}`,
-          new PEClass(cls, this.colorScheme),
-        );
+    Object.values(rawPEClasses).forEach((map) => {
+      map.forEach((cls, key) => {
+        const peClass = new PEClass(cls, this.colorScheme, key);
+        this.peClasses.set(peClass.id, peClass);
       });
     });
-    this.initState();
+    this.initState(sharedSave);
   }
 
   /** All activities. */
@@ -726,14 +726,11 @@ export class State {
     return result;
   }
 
-  /** Attempt to load from a slot. Return whether it succeeds. */
+  /**
+   * Attempt to load from a slot. Components using this
+   * should clear ?s= themselves if loading from a URL.
+   */
   loadSave(id: string): void {
-    // if we loaded from a url, clear the ?s= first
-    const url = new URL(window.location.href);
-    if (url.searchParams.has("s")) {
-      url.searchParams.delete("s");
-      window.history.pushState({}, "", url);
-    }
     const storage = this.store.getSave(id);
     if (!storage) return;
     this.inflate(storage);
@@ -796,6 +793,7 @@ export class State {
   urlify(): string {
     const encoded = urlencode(this.deflate());
     const url = new URL(window.location.href);
+    url.search = toTermSearch(this.term.urlName, this.latestUrlName);
     url.searchParams.set("s", encoded);
     return url.href;
   }
@@ -814,14 +812,15 @@ export class State {
     return this.preferences.defaultScheduleId;
   }
 
-  /** Initialize the state from either the URL, default schedule, or first schedule. */
-  initState(): void {
+  /**
+   * Initialize the state from a shared link, the default schedule, or
+   * the first schedule.
+   */
+  initState(save: string | null): void {
     const preferences = this.store.globalGet("preferences");
     if (preferences) {
       this.preferences = preferences;
     }
-    const url = new URL(window.location.href);
-    const save = url.searchParams.get("s");
     const saves = this.store.get("saves");
     if (saves) {
       this.saves = saves;

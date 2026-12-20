@@ -340,6 +340,7 @@ function makeState() {
     new Term({ urlName: "f26" }),
     "",
     "f26",
+    null,
   );
   const latest: { current?: HydrantState } = {};
   state.callback = (hydrantState) => {

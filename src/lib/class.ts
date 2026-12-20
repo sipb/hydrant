@@ -267,9 +267,13 @@ export class Class implements BaseActivity {
     return this.rawClass.quarterInfo?.end;
   }
 
+  private cachedFlags: Flags | undefined = undefined;
+
   /** Object of boolean properties of class, used for filtering. */
   get flags(): Flags {
-    return {
+    if (this.cachedFlags) return this.cachedFlags;
+
+    const flags = {
       nonext: this.rawClass.nonext,
       under: this.rawClass.level === Level.U,
       grad: this.rawClass.level === Level.G,
@@ -303,11 +307,19 @@ export class Class implements BaseActivity {
       half: this.rawClass.half,
       limited: this.rawClass.limited,
     };
+
+    this.cachedFlags = flags;
+    return flags;
   }
 
   /** Array of programs (free text) for which this class is a CI-M */
   get cim(): string[] {
     return this.rawClass.cim ?? [];
+  }
+
+  /** Whether this class have evals to be displayed */
+  get hasEvals(): boolean {
+    return this.rawClass.rating !== 0 && !this.new;
   }
 
   /** Evals, or N/A if non-existent. */
@@ -316,7 +328,7 @@ export class Class implements BaseActivity {
     hours: string;
     people: string;
   } {
-    if (this.rawClass.rating === 0 || this.new) {
+    if (!this.hasEvals) {
       return {
         rating: "N/A",
         hours: "N/A",

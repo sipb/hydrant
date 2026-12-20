@@ -1,6 +1,6 @@
 import { redirect } from "react-router";
 
-import { fetchNoCache, type SemesterData, getStateMaps } from "../lib/hydrant";
+import { fetchJson, type SemesterData, getStateMaps } from "../lib/hydrant";
 import { getClosestUrlName, Term, type LatestTermInfo } from "../lib/dates";
 import { State } from "../lib/state";
 import { Class } from "../lib/class";
@@ -25,18 +25,30 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
   const currentTerm = searchParams.get("t");
   const callback = searchParams.get("callback");
 
-  const latestTerm = await fetchNoCache<LatestTermInfo>(
-    import.meta.env.BASE_URL + "latestTerm.json",
+  const latestTerm = await fetchJson<LatestTermInfo>(
+    new URL(import.meta.env.BASE_URL + "latestTerm.json", url.origin),
   );
   const { urlName } = getClosestUrlName(
     currentTerm,
     latestTerm.semester.urlName,
   );
 
-  const term = urlName === latestTerm.semester.urlName ? "latest" : urlName;
+  let term;
+  switch (urlName) {
+    case latestTerm.semester.urlName:
+      term = "latest";
+      break;
+    case latestTerm.preSemester.urlName:
+      term = "latestPresem";
+      break;
+    default:
+      term = urlName;
+  }
 
   const { classes, lastUpdated, termInfo, pe, locations } =
-    await fetchNoCache<SemesterData>(`${import.meta.env.BASE_URL}${term}.json`);
+    await fetchJson<SemesterData>(
+      new URL(`${import.meta.env.BASE_URL}${term}.json`, url.origin),
+    );
   const { classesMap, peClassesMap, locationsMap } = getStateMaps(
     classes,
     pe,
@@ -50,6 +62,7 @@ export async function clientLoader({ url }: Route.ClientLoaderArgs) {
     new Term(termInfo),
     lastUpdated,
     latestTerm.semester.urlName,
+    searchParams.get("s"),
   );
 
   if (!callback || !ALLOWED_INTEGRATION_CALLBACKS.includes(callback)) {

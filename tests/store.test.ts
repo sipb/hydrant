@@ -1,4 +1,4 @@
-import { afterEach, expect, describe, test } from "vitest";
+import { afterEach, expect, describe, test, vi } from "vitest";
 import { Store } from "../src/lib/store";
 import type { Preferences } from "../src/lib/schema";
 
@@ -45,5 +45,57 @@ describe("Store", () => {
 
   test("Store.globalGet with key not found", () => {
     expect(myStore.globalGet("preferences")).toStrictEqual(null);
+  });
+});
+
+describe("Store without localStorage", () => {
+  /**
+   * Partition:
+   * - localStorage is undefined
+   * - reading localStorage throws
+   */
+  const myStore: Store = new Store("lorem");
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  test("localStorage is undefined", () => {
+    vi.stubGlobal("localStorage", undefined);
+    expect(() => {
+      myStore.set("alpha", []);
+      myStore.globalSet("notes", []);
+    }).not.toThrow();
+    expect(myStore.get("alpha")).toBeNull();
+    expect(myStore.globalGet("notes")).toBeNull();
+  });
+
+  test("reading localStorage throws", () => {
+    const descriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "localStorage",
+    );
+    let reads = 0;
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      get() {
+        reads++;
+        throw new DOMException("blocked", "SecurityError");
+      },
+    });
+    try {
+      expect(() => {
+        myStore.set("alpha", []);
+      }).not.toThrow();
+      expect(myStore.get("alpha")).toBeNull();
+      expect(reads).toBeGreaterThan(0);
+    } finally {
+      if (descriptor) {
+        Object.defineProperty(globalThis, "localStorage", descriptor);
+      } else {
+        delete (globalThis as { localStorage?: Storage }).localStorage;
+      }
+    }
   });
 });
