@@ -72,6 +72,9 @@ function generateTimeslotStrings(): string[] {
 /** Strings for each slot number, in order. */
 export const TIMESLOT_STRINGS = generateTimeslotStrings();
 
+/** MIT's Timezone string. */
+export const TIMEZONE = "America/New_York";
+
 /** We maintain only one copy of each slot object. */
 const SLOT_OBJECTS: Record<number, Slot> = {};
 

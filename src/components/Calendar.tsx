@@ -21,7 +21,7 @@ import interactionPlugin from "@fullcalendar/react/interaction";
 
 import type { Activity } from "../lib/activity";
 import { CustomActivity, Timeslot } from "../lib/activity";
-import { Slot } from "../lib/dates";
+import { Slot, TIMEZONE } from "../lib/dates";
 import { useHydrantContext } from "../lib/hydrant";
 import { ScheduleOption } from "./ScheduleOption";
 
@@ -261,6 +261,7 @@ export function Calendar({
         plugins={PLUGINS}
         borderless={true}
         initialView="timeGridWeek"
+        timeZone={TIMEZONE}
         allDaySlot={false}
         dayHeaderFormat={{ weekday: "short" }}
         editable={false}
