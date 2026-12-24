@@ -20,7 +20,7 @@ import themePlugin from "@fullcalendar/react/themes/monarch";
 import timeGridPlugin from "@fullcalendar/react/timegrid";
 
 import { CustomActivity, isActivity, Timeslot } from "../lib/activity";
-import { Slot } from "../lib/dates";
+import { Slot, TIMEZONE } from "../lib/dates";
 import { useHydrantContext } from "../lib/hydrant";
 import { ScheduleOption } from "./ScheduleOption";
 
@@ -270,6 +270,7 @@ export function Calendar({
         plugins={PLUGINS}
         borderless={true}
         initialView="timeGridWeek"
+        timeZone={TIMEZONE}
         allDaySlot={false}
         dayHeaderFormat={{ weekday: "short" }}
         editable={false}

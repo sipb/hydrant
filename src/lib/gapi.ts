@@ -6,10 +6,8 @@ import { tzlib_get_ical_block } from "timezones-ical-library";
 import type { Activity } from "./activity";
 import { Class } from "./class";
 import type { Term } from "./dates";
+import { TIMEZONE } from "./dates";
 import { useHydrantContext } from "./hydrant";
-
-/** MIT's Timezone string. */
-const TIMEZONE = "America/New_York";
 
 /** Downloads a file with the given text data */
 function download(filename: string, text: string) {
