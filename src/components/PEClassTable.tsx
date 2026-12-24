@@ -1,15 +1,5 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type Dispatch,
-  type ReactNode,
-  type SetStateAction,
-} from "react";
-
-import { AgGridReact } from "ag-grid-react";
-import type { IRowNode, ColDef, ICellRendererParams } from "ag-grid-community";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 
 import {
   Box,
@@ -18,30 +8,42 @@ import {
   ButtonGroup,
   useBreakpointValue,
 } from "@chakra-ui/react";
-import { LuStar } from "react-icons/lu";
 import { LabelledButton } from "./ui/button";
-import { PEFlagIcons } from "./Flags";
 
+import { LuStar } from "react-icons/lu";
+
+import type { IRowNode, ColDef } from "ag-grid-community";
+import type { CustomCellRendererProps } from "ag-grid-react";
+import { AgGridReact } from "ag-grid-react";
+
+import { ColorStyles } from "../lib/colors";
+import { PE_ICON_FLAGS } from "../lib/flags";
+import { useHydrantContext } from "../lib/hydrant";
+import type { PEFlags, PEClass } from "../lib/pe";
+import type { State } from "../lib/state";
 import {
   HYDRANT_THEME,
   INITIAL_SORT,
-  sortProps,
-  isExternalFilterPresent,
   getRowId,
-  ClassSearchInput,
+  isExternalFilterPresent,
   onRowKeyDown,
-} from "./ClassTable";
-
-import type { PEFlags, PEClass } from "../lib/pe";
-import { PE_ICON_FLAGS } from "../lib/flags";
+  sortProps,
+} from "../lib/table";
 import { classNumberMatch, classSort, simplifyString } from "../lib/utils";
-import { useHydrantContext } from "../lib/hydrant";
-import type { State } from "../lib/state";
-import { ColorStyles } from "../lib/colors";
+import { ClassSearchInput } from "./ClassTable";
+import { PEFlagIcons } from "./Flags";
 
 import styles from "./ClassTable.module.css";
 
-const getFeeColor = (fee: number) => {
+const getFeeColor = (fee?: string | number | null) => {
+  if (fee === null || fee === undefined) return ColorStyles.Muted;
+
+  if (typeof fee === "string") {
+    const num = Number(fee);
+    if (isNaN(num)) return ColorStyles.Muted;
+    fee = num;
+  }
+
   if (isNaN(fee)) return ColorStyles.Muted;
   if (fee == 0) return ColorStyles.Success;
   if (fee <= 20) return ColorStyles.Warning;
@@ -112,8 +114,8 @@ function ClassInput(props: {
       state.toggleActivity(cls);
       onClassInputChange("");
     } else if (state.peClasses.has(classInput)) {
-      const cls = state.peClasses.get(classInput);
-      state.toggleActivity(cls);
+      const clsCheck = state.peClasses.get(classInput);
+      state.toggleActivity(clsCheck);
     }
   };
 
@@ -126,6 +128,23 @@ function ClassInput(props: {
     />
   );
 }
+
+const StarCellRenderer = (props: CustomCellRendererProps<PEClass, boolean>) => {
+  const { data, api, node } = props;
+  if (!data) return null;
+
+  return (
+    <StarButton
+      cls={data}
+      onStarToggle={() => {
+        api.refreshCells({
+          rowNodes: [node],
+          columns: ["starred"],
+        });
+      }}
+    />
+  );
+};
 
 const filtersNonFlags = {
   fits: (state, cls) => state.fitsSchedule(cls),
@@ -140,7 +159,7 @@ type FilterGroup = [Filter, string, ReactNode?][];
  * List of all class flags.
  */
 const CLASS_FLAGS: FilterGroup = [
-  ["starred", "Starred", <LuStar fill="currentColor" />],
+  ["starred", "Starred", <LuStar fill="currentColor" key="starred" />],
   ["latest", "Latest quarter"],
   ["nofee", "No fee"],
   ["nopreq", "No prereq"],
@@ -148,9 +167,13 @@ const CLASS_FLAGS: FilterGroup = [
   ...PE_ICON_FLAGS.map(({ flag, label, icon: Icon }): FilterGroup[number] => [
     flag,
     label,
-    <Icon />,
+    <Icon key={flag} />,
   ]),
 ];
+
+function isFilterNonFlagKey(key: string): key is keyof typeof filtersNonFlags {
+  return key in filtersNonFlags;
+}
 
 /** Div containing all the flags like "HASS". Maintains the flag filter. */
 function ClassFlags(props: {
@@ -181,10 +204,9 @@ function ClassFlags(props: {
       if (!cls) return false;
       for (const [flag, value] of flags) {
         if (!value) continue;
-        const passes =
-          flag in filtersNonFlags
-            ? filtersNonFlags[flag as keyof typeof filtersNonFlags](state, cls)
-            : cls.flags[flag as keyof typeof cls.flags];
+        const passes = isFilterNonFlagKey(flag)
+          ? filtersNonFlags[flag](state, cls)
+          : cls.flags[flag];
         if (!passes) return false;
       }
       return true;
@@ -194,11 +216,11 @@ function ClassFlags(props: {
   // this callback needs to get called when the set of classes change, because
   // the filter has to change as well
   useEffect(() => {
-    state.fitsScheduleCallback = () => {
+    state.setFitsScheduleCallback(() => {
       if (flags.get("fits")) {
         updateFilter();
       }
-    };
+    });
   }, [state, flags, updateFilter]);
 
   const onChange = (flag: Filter, value: boolean) => {
@@ -288,17 +310,22 @@ const StarButton = ({
 };
 
 /** Class name preceded by icons */
-const NameCell = ({ cls }: { cls: PEClass }) => (
-  <span className={styles["pe-name-cell"]}>
-    <PEFlagIcons cls={cls} />
-    <span className={styles.truncate}>{cls.rawClass.name}</span>
-  </span>
-);
+const NameCellRenderer = (props: CustomCellRendererProps<PEClass, string>) => {
+  const { data } = props;
+  if (!data) return null;
+
+  return (
+    <span className={styles["pe-name-cell"]}>
+      <PEFlagIcons cls={data} />
+      <span className={styles.truncate}>{data.rawClass.name}</span>
+    </span>
+  );
+};
 
 /** The table of all classes, along with searching and filtering with flags. */
 export function PEClassTable() {
   const { state } = useHydrantContext();
-  const { peClasses } = state;
+  const { peClasses, hasMultiplePEQuarters } = state;
 
   const gridRef = useRef<AgGridReact<PEClass>>(null);
   // hide size and quarter suffix on small screens (eg phone)
@@ -314,18 +341,7 @@ export function PEClassTable() {
         params.data ? state.isPEClassStarred(params.data) : false,
       width: 49,
       maxWidth: 49,
-      cellRenderer: (params: ICellRendererParams<PEClass, boolean>) =>
-        params.data ? (
-          <StarButton
-            cls={params.data}
-            onStarToggle={() => {
-              params.api.refreshCells({
-                rowNodes: [params.node],
-                columns: ["starred"],
-              });
-            }}
-          />
-        ) : null,
+      cellRenderer: StarCellRenderer,
       sortable: false,
       cellStyle: { padding: 0 },
     };
@@ -339,7 +355,7 @@ export function PEClassTable() {
       maxWidth: narrow ? 105 : 150,
       cellClass: [styles["underline-on-hover"], styles.data],
       valueFormatter: (params) =>
-        narrow || !state.hasMultiplePEQuarters || !params.data
+        narrow || !hasMultiplePEQuarters || !params.data
           ? (params.value ?? "")
           : `${params.value ?? ""} (Q${params.data.rawClass.quarter.toString()})`,
       ...sortProps,
@@ -361,7 +377,7 @@ export function PEClassTable() {
       width: 90,
       maxWidth: 90,
       cellDataType: "number",
-      cellClass: (params) => [getFeeColor(params.value ?? NaN), styles.data],
+      cellClass: (params) => [getFeeColor(params.value), styles.data],
       valueFormatter: (params) =>
         params.value == null ? "" : `$${params.value.toFixed(2)}`,
       ...sortProps,
@@ -371,11 +387,10 @@ export function PEClassTable() {
       headerName: "Name",
       sortable: false,
       flex: 1,
-      cellRenderer: (params: ICellRendererParams<PEClass, string>) =>
-        params.data ? <NameCell cls={params.data} /> : null,
+      cellRenderer: NameCellRenderer,
     };
     return [starred, number, classSize, fee, name];
-  }, [state, narrow]);
+  }, [state, narrow, hasMultiplePEQuarters]);
 
   const defaultColDef: ColDef<PEClass> = useMemo(() => {
     return {
@@ -401,7 +416,6 @@ export function PEClassTable() {
       <ClassInput classes={rowData} setInputFilter={setInputFilter} />
       <ClassFlags
         setFlagsFilter={setFlagsFilter}
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         updateFilter={() => gridRef.current?.api?.onFilterChanged()}
       />
       <Box

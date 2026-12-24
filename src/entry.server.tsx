@@ -1,11 +1,13 @@
+import { renderToPipeableStream } from "react-dom/server";
+import type { RenderToPipeableStreamOptions } from "react-dom/server";
+import type { EntryContext } from "react-router";
+import { ServerRouter } from "react-router";
+
 import { CacheProvider } from "@emotion/react";
 import { createReadableStreamFromReadable } from "@react-router/node";
 import { isbot } from "isbot";
 import { PassThrough } from "node:stream";
-import type { RenderToPipeableStreamOptions } from "react-dom/server";
-import { renderToPipeableStream } from "react-dom/server";
-import type { EntryContext } from "react-router";
-import { ServerRouter } from "react-router";
+
 import { createEmotionCache } from "./emotion/emotion-cache";
 
 export const streamTimeout = 5_000;
@@ -55,8 +57,11 @@ export default function handleRequest(
           pipe(body);
         },
         onShellError(error: unknown) {
-          // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
-          reject(error);
+          reject(
+            error instanceof Error
+              ? error
+              : new Error("Shell render failed", { cause: error }),
+          );
         },
         onError(error: unknown) {
           responseStatusCode = 500;

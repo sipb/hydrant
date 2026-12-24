@@ -1,130 +1,52 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useId,
-  type Dispatch,
-  type ReactNode,
-  type SetStateAction,
-} from "react";
-
-import { AgGridReact } from "ag-grid-react";
-import {
-  ModuleRegistry,
-  ClientSideRowModelModule,
-  ValidationModule,
-  ExternalFilterModule,
-  RenderApiModule,
-  CellStyleModule,
-  RowStyleModule,
-  themeQuartz,
-  type IRowNode,
-  type ColDef,
-  type ICellRendererParams,
-  type Module,
-  type CellKeyDownEvent,
-  type GetRowIdParams,
-  type FullWidthCellKeyDownEvent,
-} from "ag-grid-community";
+import { useEffect, useMemo, useRef, useState, useId } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 
 import {
   Badge,
   Box,
-  Span,
   Flex,
   Input,
   Button,
   ButtonGroup,
   InputGroup,
   CloseButton,
+  Span,
   useBreakpointValue,
 } from "@chakra-ui/react";
+import { LabelledButton } from "./ui/button";
+import { Tooltip } from "./ui/tooltip";
+
 import {
   LuPlus,
   LuMinus,
   LuSearch,
-  LuBadgePlus,
   LuStar,
+  LuBadgePlus,
   LuX,
 } from "react-icons/lu";
-import { LabelledButton } from "./ui/button";
-import { FlagImage } from "./Flags";
-import { Tooltip } from "./ui/tooltip";
+
+import type { IRowNode, ColDef } from "ag-grid-community";
+import type { CustomCellRendererProps } from "ag-grid-react";
+import { AgGridReact } from "ag-grid-react";
 
 import type { Class, Flags } from "../lib/class";
-import { classNumberMatch, classSort, simplifyString } from "../lib/utils";
-import { type TSemester, unitsToWeeklyHours } from "../lib/dates";
+import { ColorStyles } from "../lib/colors";
+import type { TSemester } from "../lib/dates";
+import { unitsToWeeklyHours } from "../lib/dates";
 import { useHydrantContext } from "../lib/hydrant";
 import type { State } from "../lib/state";
-import { ColorStyles } from "../lib/colors";
+import {
+  HYDRANT_THEME,
+  INITIAL_SORT,
+  getRowId,
+  isExternalFilterPresent,
+  onRowKeyDown,
+  sortProps,
+} from "../lib/table";
+import { classNumberMatch, classSort, simplifyString } from "../lib/utils";
+import { FlagImage } from "./Flags";
 
 import styles from "./ClassTable.module.css";
-
-// eslint-disable-next-line react-refresh/only-export-components
-export const HYDRANT_THEME = themeQuartz.withParams({
-  accentColor: "var(--chakra-colors-hydrant-solid)",
-  backgroundColor: "var(--chakra-colors-bg-panel)",
-  borderColor: "var(--chakra-colors-border)",
-  browserColorScheme: "inherit",
-  fontFamily: "inherit",
-  foregroundColor: "var(--chakra-colors-fg)",
-  headerBackgroundColor: "var(--chakra-colors-bg-subtle)",
-  headerTextColor: "var(--chakra-colors-fg-muted)",
-  rowHoverColor: "var(--chakra-colors-color-palette-subtle)",
-  wrapperBorderRadius: "var(--chakra-radii-l2)",
-});
-
-const GRID_MODULES: Module[] = [
-  ClientSideRowModelModule,
-  ExternalFilterModule,
-  CellStyleModule,
-  RenderApiModule,
-  RowStyleModule,
-  ...(import.meta.env.DEV ? [ValidationModule] : []),
-];
-
-ModuleRegistry.registerModules(GRID_MODULES);
-
-export const INITIAL_SORT = "asc" as const;
-const SORTING_ORDER: ("asc" | "desc")[] = ["asc", "desc"];
-// eslint-disable-next-line react-refresh/only-export-components
-export const sortProps = {
-  sortable: true,
-  unSortIcon: true,
-  sortingOrder: SORTING_ORDER,
-};
-
-/**
- * enter to look at the class (single click), shift+enter to
- * toggle the class (double click)
- */
-// eslint-disable-next-line react-refresh/only-export-components
-export function onRowKeyDown<T>(
-  e: CellKeyDownEvent<T> | FullWidthCellKeyDownEvent<T>,
-  view: (cls: T) => void,
-  toggle: (cls: T) => void,
-) {
-  const event = e.event as KeyboardEvent | null | undefined;
-
-  if (event?.key !== "Enter" || !e.data) return;
-  if ((event.target as HTMLElement | null)?.closest("button")) return;
-
-  event.preventDefault();
-  if (event.shiftKey) {
-    toggle(e.data);
-  } else {
-    view(e.data);
-  }
-}
-
-// eslint-disable-next-line react-refresh/only-export-components
-export const isExternalFilterPresent = () => true;
-
-/** use ids to identify rows */
-// eslint-disable-next-line react-refresh/only-export-components
-export const getRowId = <T extends { id: string }>(params: GetRowIdParams<T>) =>
-  params.data.id;
 
 /** round to one decimal place */
 const roundToTenth = (value: number) => Number(value.toFixed(1));
@@ -282,8 +204,8 @@ function ClassInput(props: {
       state.toggleActivity(cls);
       onClassInputChange("");
     } else if (state.classes.has(classInput)) {
-      const cls = state.classes.get(classInput);
-      state.toggleActivity(cls);
+      const clsCheck = state.classes.get(classInput);
+      state.toggleActivity(clsCheck);
     }
   };
 
@@ -297,6 +219,23 @@ function ClassInput(props: {
   );
 }
 
+const StarCellRenderer = (props: CustomCellRendererProps<Class, boolean>) => {
+  const { data, api, node } = props;
+  if (!data) return null;
+
+  return (
+    <StarButton
+      cls={data}
+      onStarToggle={() => {
+        api.refreshCells({
+          rowNodes: [node],
+          columns: ["starred"],
+        });
+      }}
+    />
+  );
+};
+
 const filtersNonFlags = {
   fits: (state, cls) => state.fitsSchedule(cls),
   starred: (state, cls) => state.isClassStarred(cls),
@@ -308,7 +247,7 @@ type FilterGroup = [Filter, string, ReactNode?][];
 
 /** List of top filter IDs and their displayed names. */
 const CLASS_FLAGS_1: FilterGroup = [
-  ["starred", "Starred", <LuStar fill="currentColor" />],
+  ["starred", "Starred", <LuStar fill="currentColor" key="starred" />],
   ["hass", "HASS"],
   ["cih", "CI-H"],
   ["cim", "CI-M"],
@@ -316,7 +255,7 @@ const CLASS_FLAGS_1: FilterGroup = [
   [
     "new",
     "",
-    <Flex align="center" gap={1} h="100%">
+    <Flex align="center" gap={1} h="100%" key="new">
       <Span display="inline-flex">
         <LuBadgePlus />
       </Span>
@@ -329,8 +268,12 @@ const CLASS_FLAGS_1: FilterGroup = [
 const CLASS_FLAGS_2: FilterGroup = [
   ["nofinal", "No final"],
   ["nopreq", "No prereq"],
-  ["under", "Undergrad", <FlagImage flag="under" alt="Undergrad" />],
-  ["grad", "Graduate", <FlagImage flag="grad" alt="Graduate" />],
+  [
+    "under",
+    "Undergrad",
+    <FlagImage key="under" flag="under" alt="Undergrad" />,
+  ],
+  ["grad", "Graduate", <FlagImage key="grad" flag="grad" alt="Graduate" />],
 ];
 
 /** Second row of hidden filter IDs. */
@@ -342,17 +285,25 @@ const CLASS_FLAGS_3: FilterGroup = [
 
 /** Third row of hidden filter IDs. */
 const CLASS_FLAGS_4: FilterGroup = [
-  ["rest", "REST", <FlagImage flag="rest" alt="REST" />],
-  ["lab", "Institute Lab", <FlagImage flag="lab" alt="Institute Lab" />],
-  ["hassA", "HASS-A", <FlagImage flag="hassA" alt="HASS-A" />],
-  ["hassH", "HASS-H", <FlagImage flag="hassH" alt="HASS-H" />],
-  ["hassS", "HASS-S", <FlagImage flag="hassS" alt="HASS-S" />],
+  ["rest", "REST", <FlagImage key="rest" flag="rest" alt="REST" />],
+  [
+    "lab",
+    "Institute Lab",
+    <FlagImage key="lab" flag="lab" alt="Institute Lab" />,
+  ],
+  ["hassA", "HASS-A", <FlagImage key="hassA" flag="hassA" alt="HASS-A" />],
+  ["hassH", "HASS-H", <FlagImage key="hassH" flag="hassH" alt="HASS-H" />],
+  ["hassS", "HASS-S", <FlagImage key="hassS" flag="hassS" alt="HASS-S" />],
   ["cihw", "CI-HW"],
   ["notcih", "Not CI-H"],
 ];
 
 const HIDDEN_FLAGS = [...CLASS_FLAGS_2, ...CLASS_FLAGS_3, ...CLASS_FLAGS_4];
 const CLASS_FLAGS = [...CLASS_FLAGS_1, ...HIDDEN_FLAGS];
+
+function isFilterNonFlagKey(key: string): key is keyof typeof filtersNonFlags {
+  return key in filtersNonFlags;
+}
 
 /** Div containing all the flags like "HASS". Maintains the flag filter. */
 function ClassFlags(props: {
@@ -378,11 +329,11 @@ function ClassFlags(props: {
   // this callback needs to get called when the set of classes change, because
   // the filter has to change as well
   useEffect(() => {
-    state.fitsScheduleCallback = () => {
+    state.setFitsScheduleCallback(() => {
       if (flags.get("fits")) {
         updateFilter();
       }
-    };
+    });
   }, [state, flags, updateFilter]);
 
   const hiddenActive = HIDDEN_FLAGS.filter(([flag]) => flags.get(flag)).length;
@@ -406,17 +357,17 @@ function ClassFlags(props: {
     setFlagsFilter(() => (cls?: Class) => {
       if (!cls) return false;
       let result = true;
-      newFlags.forEach((value, flag) => {
+      newFlags.forEach((flagVal, flagKey) => {
         if (
-          value &&
-          flag in filtersNonFlags &&
-          !filtersNonFlags[flag as keyof typeof filtersNonFlags](state, cls)
+          flagVal &&
+          isFilterNonFlagKey(flagKey) &&
+          !filtersNonFlags[flagKey](state, cls)
         ) {
           result = false;
         } else if (
-          value &&
-          !(flag in filtersNonFlags) &&
-          !cls.flags[flag as keyof typeof cls.flags]
+          flagVal &&
+          !isFilterNonFlagKey(flagKey) &&
+          !cls.flags[flagKey]
         ) {
           result = false;
         }
@@ -536,18 +487,19 @@ const StarButton = ({
   );
 };
 
-const NameCell = ({ cls }: { cls: Class }) => (
-  <span className={styles["name-cell"]}>
-    {cls.new && (
-      <Tooltip content="New class!">
-        <span className={styles["new-icon"]}>
-          <LuBadgePlus />
-        </span>
-      </Tooltip>
-    )}
-    <span className={styles.truncate}>{cls.name}</span>
-  </span>
-);
+const NameCellRenderer = ({ data }: CustomCellRendererProps<Class, string>) =>
+  data ? (
+    <span className={styles["name-cell"]}>
+      {data.new && (
+        <Tooltip content="New class!">
+          <span className={styles["new-icon"]}>
+            <LuBadgePlus />
+          </span>
+        </Tooltip>
+      )}
+      <span className={styles.truncate}>{data.name}</span>
+    </span>
+  ) : null;
 
 /** The table of all classes, along with searching and filtering with flags. */
 export function ClassTable() {
@@ -579,7 +531,6 @@ export function ClassTable() {
       if (!nodeA.data || !nodeB.data) return 0;
       return classSort(nodeA.data.number, nodeB.data.number);
     };
-
     const starred: ColDef<Class, boolean> = {
       colId: "starred",
       headerName: "Starred",
@@ -588,18 +539,7 @@ export function ClassTable() {
         params.data ? state.isClassStarred(params.data) : false,
       width: 49,
       maxWidth: 49,
-      cellRenderer: (params: ICellRendererParams<Class, boolean>) =>
-        params.data ? (
-          <StarButton
-            cls={params.data}
-            onStarToggle={() => {
-              params.api.refreshCells({
-                rowNodes: [params.node],
-                columns: ["starred"],
-              });
-            }}
-          />
-        ) : null,
+      cellRenderer: StarCellRenderer,
       sortable: false,
       cellStyle: { padding: 0 },
     };
@@ -649,8 +589,7 @@ export function ClassTable() {
       headerName: "Name",
       sortable: false,
       flex: 1,
-      cellRenderer: (params: ICellRendererParams<Class, string>) =>
-        params.data ? <NameCell cls={params.data} /> : null,
+      cellRenderer: NameCellRenderer,
     };
     return [starred, number, rating, hours, name];
   }, [state, narrow]);
@@ -679,7 +618,6 @@ export function ClassTable() {
       <ClassInput classes={rowData} setInputFilter={setInputFilter} />
       <ClassFlags
         setFlagsFilter={setFlagsFilter}
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         updateFilter={() => gridRef.current?.api?.onFilterChanged()}
       />
       <Box
