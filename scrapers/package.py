@@ -1,6 +1,6 @@
 """
 We combine the data from the Fireroad API and the data we scrape from the
-catalog, into the format specified by src/lib/rawClass.ts.
+catalog, into the format specified by src/lib/raw.ts.
 
 Functions:
     load_json_data(json_path)

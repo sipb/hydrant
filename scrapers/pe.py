@@ -371,7 +371,7 @@ def parse_data(row: PEWFile, quarter: int) -> PEWSchema:
         "fee": row["Fee Amount"],
         "description": get_pe_catalog_descriptions().get(number[0:7], ""),
         "quarter": quarter,
-        "waiver": row.get("Waiver", "None"),
+        "waiver": row.get("Waivers", "None") or "None",
         "healthForms": row.get("HealthForms", "None") or "None",
     }
 

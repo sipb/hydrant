@@ -2,7 +2,7 @@
 We get most of our data from the Fireroad API.
 
 run() scrapes this data and writes it to fireroad.json, in the raw class format
-specified in src/lib/rawClass.ts, but missing some keys (which we pull from
+specified in src/lib/raw.ts, but missing some keys (which we pull from
 catalog.py instead).
 
 The Fireroad API is updated every few minutes, so it should always have the
@@ -31,7 +31,7 @@ import zlib
 from collections.abc import Mapping, MutableMapping
 from functools import lru_cache
 from http.client import HTTPException
-from typing import Any, Literal, Union
+from typing import Any, Literal, Tuple, Union
 from urllib.request import Request, urlopen
 
 from .utils import (
@@ -49,6 +49,8 @@ RETRIES = 3
 FETCH_ERRORS = (OSError, HTTPException, EOFError, zlib.error, ValueError)
 
 CourseValues = Union[bool, float, int, "list[str]", str]
+RawSection = Tuple["list[tuple[int, int]]", str]
+ScheduleValues = Union[bool, "list[str]", "list[RawSection]"]
 
 
 def parse_timeslot(day: str, slot: str, time_is_pm: bool) -> tuple[int, int]:
@@ -110,7 +112,7 @@ def parse_timeslot(day: str, slot: str, time_is_pm: bool) -> tuple[int, int]:
     return start_slot, end_slot - start_slot
 
 
-def parse_section(section: str) -> tuple[list[tuple[int, int]], str]:
+def parse_section(section: str) -> RawSection:
     """Parses a section string.
 
     >>> parse_section("32-123/TR/0/11/F/0/2")
@@ -120,7 +122,7 @@ def parse_section(section: str) -> tuple[list[tuple[int, int]], str]:
         section (str): The section given as a string
 
     Returns:
-        tuple[list[tuple[int, int]], str]: The parsed section.
+        RawSection: The parsed section.
     """
     place, *infos = section.split("/")
     slots: list[tuple[int, int]] = []
@@ -138,23 +140,24 @@ def parse_section(section: str) -> tuple[list[tuple[int, int]], str]:
     return slots, place
 
 
-def parse_schedule(schedule: str) -> dict[str, list[str] | bool]:
+def parse_schedule(schedule: str) -> dict[str, ScheduleValues]:
     """
     Parses the schedule string, which looks like:
     "Lecture,32-123/TR/0/11/F/0/2;Recitation,2-147/MW/0/10,2-142/MW/0/11"
+
+    If (for some reason) a section is listed twice,
+    it will only be included once in the output.
 
     Args:
         schedule (str): The schedule string.
 
     Returns:
-        dict[str, list[str] | bool]: The parsed schedule
+        dict[str, ScheduleValues]: The parsed schedule
     """
-    section_tba = False
-    result: dict[str, list[str] | bool] = {}
 
     # Kinds of sections that exist.
-    result["sectionKinds"] = []
     section_kinds = ("Lecture", "Recitation", "Lab", "Design")
+    raw_sections: dict[str, list[str]] = {}
 
     for chunk in schedule.split(";"):
         name, *sections = chunk.split(",")
@@ -167,23 +170,27 @@ def parse_schedule(schedule: str) -> dict[str, list[str] | bool]:
             continue
 
         # The key is lowercase
-        kind = name.lower()
-        result["sectionKinds"].append(kind)
+        kind_sections = raw_sections.setdefault(name.lower(), [])
+        for info in sections:
+            if info not in kind_sections:
+                kind_sections.append(info)
 
+    result: dict[str, ScheduleValues] = {"sectionKinds": list(raw_sections)}
+
+    for kind, sections in raw_sections.items():
+        # TBA sections go last
+        sections.sort(key=lambda info: info == "TBA")
         # Raw section times, e.g. T9.301-11 or TR1,F2.
         result[kind + "RawSections"] = sections
 
         # Section timeslots and rooms.
         kind_section_name = kind + "Sections"
-        result[kind_section_name] = []
-        for info in sections:
-            if info == "TBA":
-                section_tba = True
-            else:
-                result[kind_section_name].append(parse_section(info))  # type: ignore
+        result[kind_section_name] = [
+            parse_section(info) for info in sections if info != "TBA"
+        ]
 
     # True if some schedule is not scheduled yet.
-    result["tba"] = section_tba
+    result["tba"] = any("TBA" in sections for sections in raw_sections.values())
     return result
 
 
@@ -363,7 +370,7 @@ def get_course_data(
         | int
         | dict[str, tuple[int, int]]
         | list[str]
-        | dict[str, list[str] | bool],
+        | list[RawSection],
     ] = {
         "number": course_code,
         "course": course_num,

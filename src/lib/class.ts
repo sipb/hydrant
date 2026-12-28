@@ -56,8 +56,8 @@ export class ClassSections extends Sections {
   constructor(
     cls: Class,
     kind: SectionKind,
-    rawTimes: string[],
-    secs: RawSection[],
+    rawTimes: string[] = [],
+    secs: RawSection[] = [],
     locked?: boolean,
     selected?: Section | null,
   ) {
@@ -213,7 +213,7 @@ export class Class implements BaseActivity {
 
   /** Returns whether this class has a variable/arranged number of units. */
   get isVariableUnits(): boolean {
-    return this.rawClass.isVariableUnits;
+    return this.rawClass.isVariableUnits ?? false;
   }
 
   /** Total class units, usually 12. */
@@ -241,7 +241,7 @@ export class Class implements BaseActivity {
 
   /** Whether this class is new and should be highlighted as such. */
   get new(): boolean {
-    return this.rawClass.new || false;
+    return this.rawClass.new ?? false;
   }
 
   /** Get all calendar events corresponding to this class. */

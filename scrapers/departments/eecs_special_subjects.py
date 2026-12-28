@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 from pprint import pprint
-from typing import Any, Dict, List, Literal, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple, TypedDict
 from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup, Tag
@@ -59,9 +59,15 @@ DAY_WORD = {
 
 Timeslot = Tuple[int, int]
 Section = Tuple[List[Timeslot], str]
-Units = Dict[
-    Literal["lectureUnits", "labUnits", "preparationUnits", "isVariableUnits"], Any
-]
+Units = TypedDict(
+    "Units",
+    {
+        "lectureUnits": int,
+        "labUnits": int,
+        "preparationUnits": int,
+        "isVariableUnits": bool,
+    },
+)
 RawSectionFields = Dict[str, List[str]]
 SectionFields = Dict[str, List[Section]]
 
@@ -183,7 +189,7 @@ def parse_schedule(
     return raw_fields, section_fields, kinds
 
 
-def get_rows() -> list[Tag]:
+def get_rows() -> Sequence[Tag]:
     """
     Scrapes the EECS subject updates page and returns "rows", each representing
     one 6.S### entry as a list of text blocks (header + body).
@@ -292,7 +298,10 @@ def parse_row(row: Tag) -> dict[str, dict[str, Any]]:
     """
     header = row.get_text(" ", strip=True)
     course, title, same_as = parse_header(header)
-    data = {"url": f'{FRONTEND_URL}#{course.replace(".", "_", 1)}', "new": True}
+    data: dict[str, Any] = {
+        "url": f'{FRONTEND_URL}#{course.replace(".", "_", 1)}',
+        "new": True,
+    }
 
     if title:
         data["name"] = title

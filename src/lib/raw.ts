@@ -11,24 +11,26 @@ export interface RawClass {
   /** True if some section is not scheduled yet */
   tba: boolean;
 
-  /** Kinds of sections (among LECTURE, RECITATION, LAB, DESIGN) that exist */
+  /** Kinds of sections (among LECTURE, RECITATION, LAB, DESIGN) that exist.
+   *  Per-section info only guaranteed to exist for kinds listed in sectionKinds
+   * */
   sectionKinds: SectionKind[];
   /** Lecture timeslots and rooms */
-  lectureSections: RawSection[];
+  lectureSections?: RawSection[];
   /** Recitation timeslots and rooms */
-  recitationSections: RawSection[];
+  recitationSections?: RawSection[];
   /** Lab timeslots and rooms */
-  labSections: RawSection[];
+  labSections?: RawSection[];
   /** Design timeslots and rooms */
-  designSections: RawSection[];
+  designSections?: RawSection[];
   /** Raw lecture times, e.g. T9.301-11 or TR1,F2 */
-  lectureRawSections: string[];
+  lectureRawSections?: string[];
   /** Raw recitation times, e.g. T9.301-11 or TR1,F2 */
-  recitationRawSections: string[];
+  recitationRawSections?: string[];
   /** Raw lab times, e.g. T9.301-11 or TR1,F2 */
-  labRawSections: string[];
+  labRawSections?: string[];
   /** Raw design times, e.g. T9.301-11 or TR1,F2 */
-  designRawSections: string[];
+  designRawSections?: string[];
 
   /** Contains type of HASS (if any) */
   hass: HASS[];
@@ -50,7 +52,7 @@ export interface RawClass {
    * Does this class have an arranged number of units?
    * If true, lectureUnits, labUnits, preparationUnits are set to zero.
    */
-  isVariableUnits: boolean;
+  isVariableUnits?: boolean;
 
   /** Level: "U" undergrad, "G" grad */
   level: Level;
@@ -90,7 +92,7 @@ export interface RawClass {
   /** True if limited enrollment */
   limited: boolean;
   /** True if subject is new, e.g., special subject */
-  new: boolean;
+  new?: boolean;
 
   /** Rating (out of 7.0) from evals */
   rating: number;
