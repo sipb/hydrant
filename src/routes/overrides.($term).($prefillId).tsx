@@ -1,17 +1,5 @@
 import { useMemo, useState } from "react";
-
-import Form from "@rjsf/chakra-ui";
-import type { CustomValidator, RJSFSchema, UiSchema } from "@rjsf/utils";
-import validator from "@rjsf/validator-ajv8";
-import type { JSONSchema7Definition } from "json-schema";
-import { parse, stringify } from "smol-toml";
-
 import { Link as RouterLink, redirect, useNavigate } from "react-router";
-import { Alert } from "../components/ui/alert";
-import type { Route } from "./+types/overrides.($term).($prefillId)";
-
-import logo from "../assets/logo.svg";
-import itemSchema from "../../scrapers/overrides.toml.d/override-schema.json";
 
 import {
   Container,
@@ -28,15 +16,38 @@ import {
   SkipNavContent,
   SkipNavLink,
 } from "@chakra-ui/react";
+import { Alert } from "../components/ui/alert";
+
+import { Theme as ChakraUITheme } from "@rjsf/chakra-ui";
+import { withTheme } from "@rjsf/core";
+import type { CustomValidator, RJSFSchema, UiSchema } from "@rjsf/utils";
+import { customizeValidator } from "@rjsf/validator-ajv8";
+import type { JSONSchema7 } from "json-schema";
+import { stringify as tomlStringify, parse as tomlParse } from "smol-toml";
+
+import overrideSchema from "../../scrapers/overrides.toml.d/override-schema.json";
+import type { Route } from "./+types/overrides.($term).($prefillId)";
+
+import logo from "../assets/logo.svg";
+
+type FormData = Record<string, unknown>[];
+
+const Form = withTheme<FormData>(ChakraUITheme);
+const validator = customizeValidator<FormData>();
+
+const itemSchema: JSONSchema7 = (() => {
+  const items = overrideSchema.additionalProperties;
+  if (typeof items !== "object") {
+    throw new Error("override schema items must be an object");
+  }
+  return items;
+})();
 
 const schema: RJSFSchema = {
   title: "Overrides",
   type: "array",
-  items: {
-    ...itemSchema.additionalProperties,
-    required: ["number"],
-  } as unknown as JSONSchema7Definition,
-  $defs: itemSchema.$defs as Record<string, JSONSchema7Definition>,
+  items: { ...itemSchema, required: ["number"] },
+  $defs: overrideSchema.$defs,
 };
 
 // less columns on smaller screens :/
@@ -61,10 +72,14 @@ type Term = keyof typeof TERMS;
 const isTerm = (value: string | undefined): value is Term =>
   value !== undefined && Object.hasOwn(TERMS, value);
 
-const overrides = Object.assign(
-  {},
-  ...Object.entries(
-    import.meta.glob("../../scrapers/overrides.toml.d/**/*.toml", {
+type OverridesRecord = Record<
+  string,
+  { name: string; term: Term; data: () => Promise<string> }
+>;
+
+const overrides: OverridesRecord = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>("../../scrapers/overrides.toml.d/**/*.toml", {
       query: "raw",
       import: "default",
     }),
@@ -74,9 +89,9 @@ const overrides = Object.assign(
     const folder = split.slice(-2)[0];
     const term: Term = isTerm(folder) ? folder : "all";
 
-    return { [key]: { name, term, data } };
+    return [key, { name, term, data }] as const;
   }),
-) as Record<string, { name: string; term: Term; data: () => Promise<string> }>;
+);
 
 const overridesCollection = createListCollection({
   items: Object.entries(overrides)
@@ -85,7 +100,7 @@ const overridesCollection = createListCollection({
       value: key,
       term,
     }))
-    .sort((a, b) => a.label.localeCompare(b.label)),
+    .toSorted((a, b) => a.label.localeCompare(b.label)),
   itemToString: (item) => `${item.label} (${TERMS[item.term].short})`,
   groupBy: (item) => item.term,
   groupSort: Object.keys(TERMS),
@@ -102,17 +117,21 @@ const overrideFiles = Object.entries(overrides).reduce<
   { sem: {}, presem: {}, all: {} },
 );
 
+const isTomlTable = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" &&
+  value !== null &&
+  !Array.isArray(value) &&
+  !(value instanceof Date);
+
 const getDataFromFile = async (fileName: string) => {
   try {
     const textToml = await overrides[fileName].data();
-    const mod = parse(textToml);
+    const mod = tomlParse(textToml);
 
-    const newData = Object.entries(mod).map(([key, value_1]) => {
-      const { number: num, ...rest } = value_1 as Record<string, unknown>;
-      return {
-        number: key,
-        ...rest,
-      };
+    const newData = Object.entries(mod).flatMap(([key, value]) => {
+      if (!isTomlTable(value)) return [];
+      const { number: _num, ...rest } = value;
+      return [{ number: key, ...rest }];
     });
     return newData;
   } catch (err) {
@@ -122,10 +141,7 @@ const getDataFromFile = async (fileName: string) => {
 };
 
 /** ensures class numbers are unique, since we change override from object to array */
-const validateUniqueNumbers: CustomValidator<Record<string, unknown>[]> = (
-  formData,
-  errors,
-) => {
+const validateUniqueNumbers: CustomValidator<FormData> = (formData, errors) => {
   const indicesByNumber = new Map<string, number[]>();
   (formData ?? []).forEach((override, index) => {
     const number = override.number;
@@ -149,7 +165,7 @@ const validateUniqueNumbers: CustomValidator<Record<string, unknown>[]> = (
 };
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  let prefillData: Record<string, unknown>[] = [];
+  let prefillData: FormData = [];
   let prefillId = "";
   let prefillError = "";
 
@@ -159,9 +175,9 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   // support old urls
   if (!dept && term && !isTerm(term)) {
     const legacyDept = term.toUpperCase();
-    const fallback = (Object.keys(TERMS) as Term[]).find(
-      (t) => legacyDept in overrideFiles[t],
-    );
+    const fallback = Object.keys(TERMS)
+      .filter(isTerm)
+      .find((t) => legacyDept in overrideFiles[t]);
     if (fallback) {
       return redirect(
         `/overrides/${fallback}/${encodeURIComponent(legacyDept)}`,
@@ -213,7 +229,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
     setError(false);
   }
 
-  const uischema = useMemo<UiSchema>(() => {
+  const uischema = useMemo<UiSchema<FormData>>(() => {
     const uiSchema = {
       "ui:title": "Overrides",
       "ui:submitButtonOptions": {
@@ -222,7 +238,6 @@ export default function App({ loaderData }: Route.ComponentProps) {
         },
         submitText: "Download",
       },
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       items: {
         "ui:title": "Class Override",
         "ui:field": "LayoutGridField",
@@ -339,38 +354,38 @@ export default function App({ loaderData }: Route.ComponentProps) {
           "ui:field": "LayoutHeaderField",
         },
         ...Object.fromEntries(
-          Object.entries(itemSchema.additionalProperties.properties).map(
-            ([key, value]) => {
-              if ("description" in value) {
-                return [
-                  key,
-                  {
-                    ...value,
-                    "ui:title": value.title,
-                    "ui:description": value.description,
-                    ...("type" in value && value.type === "boolean"
-                      ? { "ui:widget": "checkbox" }
-                      : {}),
-                  },
-                ];
-              } else {
-                return [key, value];
+          Object.entries(itemSchema.properties ?? {}).map(
+            ([key, value]): [string, UiSchema] => {
+              if (typeof value !== "object") {
+                // boolean, not valid for ui schema
+                return [key, {}];
               }
+              return [
+                key,
+                {
+                  "ui:title": value.title,
+                  "ui:description": value.description,
+                  "ui:widget":
+                    key === "description"
+                      ? "textarea"
+                      : value.type === "boolean"
+                        ? "checkbox"
+                        : undefined,
+                },
+              ];
             },
           ),
         ),
       },
     } satisfies UiSchema;
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    uiSchema.items.description["ui:widget"] = "textarea";
-
     return uiSchema;
   }, [data.length, error]);
 
   const handleChange = (e: Select.ValueChangeDetails) => {
     const file = overrides[e.value[0] ?? ""] as
-      (typeof overrides)[string] | undefined;
+      | (typeof overrides)[string]
+      | undefined;
 
     void navigate(
       file
@@ -438,7 +453,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
                   {overridesCollection.group().map(([group, items]) => (
                     <Select.ItemGroup key={group}>
                       <Select.ItemGroupLabel>
-                        {TERMS[group as Term].group}
+                        {isTerm(group) ? TERMS[group].group : group}
                       </Select.ItemGroupLabel>
                       {items.map((override) => (
                         <Select.Item item={override} key={override.value}>
@@ -470,13 +485,13 @@ export default function App({ loaderData }: Route.ComponentProps) {
             liveOmit={"onChange"}
             omitExtraData={true}
             onChange={({ formData, errors }) => {
-              setData(formData as Record<string, unknown>[]);
-              setError(errors.length > 0 ? true : false);
+              setData(formData ?? []);
+              setError(errors.length > 0);
             }}
             onSubmit={() => {
               const contents =
                 "#:schema ../override-schema.json\n\n" +
-                stringify(
+                tomlStringify(
                   Object.fromEntries(
                     data.map((override) => {
                       const { number: num, ...rest } = override;

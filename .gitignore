@@ -43,3 +43,6 @@ deploy.sh
 # router
 .react-router
 build
+
+# typescript
+*.tsbuildinfo

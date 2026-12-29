@@ -1,26 +1,22 @@
 import type { CSSProperties } from "react";
 
-import {
-  Flex,
-  Text,
-  Button,
-  ButtonGroup,
-  type ButtonProps,
-} from "@chakra-ui/react";
+import type { ButtonProps } from "@chakra-ui/react";
+import { Flex, Text, Button, ButtonGroup } from "@chakra-ui/react";
+
 import { LuPlus } from "react-icons/lu";
 
 import type { Activity } from "../lib/activity";
-import { textColor } from "../lib/colors";
 import { Class } from "../lib/class";
+import { textColor } from "../lib/colors";
 import { useHydrantContext } from "../lib/hydrant";
 
 export function ColorButton(props: ButtonProps & { color: string }) {
   const { children, color, style, ...otherProps } = props;
 
-  const colorVars = {
+  const colorVars: CSSProperties & Record<`--${string}`, string> = {
     "--btn-bg": color,
     "--btn-fg": textColor(color),
-  } as CSSProperties;
+  };
 
   return (
     <Button

@@ -1,9 +1,22 @@
 {
   "name": "hydrant",
-  "homepage": ".",
   "version": "0.1.0",
   "private": true,
+  "homepage": ".",
   "type": "module",
+  "scripts": {
+    "build": "react-router build",
+    "ci-all": "npm test && npm run lint && npm run format:check",
+    "dev": "react-router dev",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --deny-warnings",
+    "lint:fix": "oxlint --fix",
+    "postinstall": "chakra typegen src/components/ui/theme.ts && react-router typegen",
+    "preview": "vite preview",
+    "test": "vitest --run --reporter=verbose",
+    "test:watch": "vitest --reporter=verbose"
+  },
   "dependencies": {
     "@chakra-ui/react": "^3.38.0",
     "@emotion/cache": "^11.14.0",
@@ -32,42 +45,24 @@
     "temporal-polyfill": "^1.0.9",
     "timezones-ical-library": "^3.2.0"
   },
-  "scripts": {
-    "dev": "react-router dev",
-    "typecheck": "tsc",
-    "build": "react-router build",
-    "preview": "vite preview",
-    "postinstall": "chakra typegen src/components/ui/theme.ts && react-router typegen",
-    "format": "prettier . --write",
-    "ci-prettier": "prettier . --check --ignore-unknown",
-    "ci-eslint": "eslint .",
-    "test": "vitest --run --reporter=verbose",
-    "test-watch": "vitest --reporter=verbose",
-    "ci-all": "npm run typecheck && npm test && npm run ci-eslint && npm run ci-prettier"
-  },
-  "engines": {
-    "node": "^22.22.2 || >=24.15.0 || >=26.0.0"
-  },
   "devDependencies": {
     "@chakra-ui/cli": "^3.38.0",
-    "@eslint/js": "^10.0.1",
     "@react-router/dev": "^8.5.5",
     "@react-router/fs-routes": "^8.5.5",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitest/eslint-plugin": "^1.6.28",
-    "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^17.15.1",
     "jsdom": "^31.3.0",
-    "prettier": "^3.10.3",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.77.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "^22.22.2 || >=24.15.0 || >=26.0.0"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
