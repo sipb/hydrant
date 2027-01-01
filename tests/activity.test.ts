@@ -22,21 +22,21 @@ describe("Timeslot", () => {
   });
 
   test("Timeslot.fromStartEnd", () => {
-    const myStart: Slot = new Slot(2);
-    const myEnd: Slot = new Slot(120);
-    const myTimeslot: Timeslot = Timeslot.fromStartEnd(myStart, myEnd);
+    const myStart = new Slot(2);
+    const myEnd = new Slot(120);
+    const myTimeslot = Timeslot.fromStartEnd(myStart, myEnd);
 
     expect(myTimeslot.startTime).toStrictEqual(myStart.startDate);
     expect(myTimeslot.endSlot).toStrictEqual(myEnd);
   });
 
   test("Timeslot.endSlot", () => {
-    const myTimeslot: Timeslot = new Timeslot(131, 4); // numbers generated with the help of an RNG; adjust as needed
+    const myTimeslot = new Timeslot(131, 4); // numbers generated with the help of an RNG; adjust as needed
     expect(myTimeslot.endSlot).toStrictEqual(new Slot(135));
   });
 
   test("Timeslot.startTime", () => {
-    const myTimeslot: Timeslot = new Timeslot(22, 43); // note: slot 22 is Monday at 5:00 PM
+    const myTimeslot = new Timeslot(22, 43); // note: slot 22 is Monday at 5:00 PM
     expect(myTimeslot.startTime).toStrictEqual(
       Temporal.PlainDateTime.from({
         year: 2001,
@@ -51,7 +51,7 @@ describe("Timeslot", () => {
   });
 
   test("Timeslot.endTime", () => {
-    const myTimeslot: Timeslot = new Timeslot(79, 52); // note: slot 79 + 52 = 131 is Thursday at 8:30 PM
+    const myTimeslot = new Timeslot(79, 52); // note: slot 79 + 52 = 131 is Thursday at 8:30 PM
     expect(myTimeslot.endTime).toStrictEqual(
       Temporal.PlainDateTime.from({
         year: 2001,
@@ -66,7 +66,7 @@ describe("Timeslot", () => {
   });
 
   test("Timeslot.hours", () => {
-    const myTimeslot: Timeslot = new Timeslot(9, 14);
+    const myTimeslot = new Timeslot(9, 14);
     expect(myTimeslot.hours).toBe(7);
   });
 
@@ -75,44 +75,44 @@ describe("Timeslot", () => {
     // NOTE: all of the timezone start and end points were randomly generated
 
     test("this.startSlot < this.endSlot < other.startSlot < other.endSlot", () => {
-      const mySlot: Timeslot = new Timeslot(18, 115); // slots 18 - 133
-      const otherSlot: Timeslot = new Timeslot(135, 21); // slots 135 - 156
+      const mySlot = new Timeslot(18, 115); // slots 18 - 133
+      const otherSlot = new Timeslot(135, 21); // slots 135 - 156
       expect(mySlot.conflicts(otherSlot)).toBe(false);
     });
 
     test("this.startSlot < other.startSlot < this.endSlot < other.endSlot", () => {
-      const mySlot: Timeslot = new Timeslot(73, 27); // slots 73 - 99
-      const otherSlot: Timeslot = new Timeslot(80, 36); // slots 80 - 116
+      const mySlot = new Timeslot(73, 27); // slots 73 - 99
+      const otherSlot = new Timeslot(80, 36); // slots 80 - 116
       expect(mySlot.conflicts(otherSlot)).toBe(true);
     });
 
     test("this.startSlot < other.startSlot < other.endSlot < this.endSlot", () => {
-      const mySlot: Timeslot = new Timeslot(36, 125); // slots 36 - 161
-      const otherSlot: Timeslot = new Timeslot(120, 19); // slots 120 - 139
+      const mySlot = new Timeslot(36, 125); // slots 36 - 161
+      const otherSlot = new Timeslot(120, 19); // slots 120 - 139
       expect(mySlot.conflicts(otherSlot)).toBe(true);
     });
 
     test("other.startSlot < this.startSlot < this.endSlot < other.endSlot", () => {
-      const mySlot: Timeslot = new Timeslot(37, 11); // slots 37 - 48
-      const otherSlot: Timeslot = new Timeslot(35, 121); // slots 35 - 156
+      const mySlot = new Timeslot(37, 11); // slots 37 - 48
+      const otherSlot = new Timeslot(35, 121); // slots 35 - 156
       expect(mySlot.conflicts(otherSlot)).toBe(true);
     });
 
     test("other.startSlot < this.startSlot < other.endSlot < this.endSlot", () => {
-      const mySlot: Timeslot = new Timeslot(118, 55); // slots 118 - 163
-      const otherSlot: Timeslot = new Timeslot(73, 69); // slots 73 - 142
+      const mySlot = new Timeslot(118, 55); // slots 118 - 163
+      const otherSlot = new Timeslot(73, 69); // slots 73 - 142
       expect(mySlot.conflicts(otherSlot)).toBe(true);
     });
 
     test("other.startSlot < other.endSlot < this.startSlot < this.endSlot", () => {
-      const mySlot: Timeslot = new Timeslot(112, 42); // slots 112 - 154
-      const otherSlot: Timeslot = new Timeslot(58, 15); // slots 58 - 73
+      const mySlot = new Timeslot(112, 42); // slots 112 - 154
+      const otherSlot = new Timeslot(58, 15); // slots 58 - 73
       expect(mySlot.conflicts(otherSlot)).toBe(false);
     });
   });
 
   test("Timeslot.toString", () => {
-    const myTimeslot: Timeslot = new Timeslot(151, 5);
+    const myTimeslot = new Timeslot(151, 5);
     expect(myTimeslot.toString()).toBe("Fri, 1:30 PM – 4:00 PM");
   });
 
@@ -123,26 +123,26 @@ describe("Timeslot", () => {
      * - this.endSlot, other.endSlot: same, different
      */
     test("starSlot same, endSlot same", () => {
-      const myTimeslot: Timeslot = new Timeslot(38, 18);
-      const otherTimeslot: Timeslot = new Timeslot(38, 18);
+      const myTimeslot = new Timeslot(38, 18);
+      const otherTimeslot = new Timeslot(38, 18);
       expect(myTimeslot.equals(otherTimeslot)).toBe(true);
     });
 
     test("startSlot same, endSlot different", () => {
-      const myTimeslot: Timeslot = new Timeslot(15, 10);
-      const otherTimeslot: Timeslot = new Timeslot(15, 139);
+      const myTimeslot = new Timeslot(15, 10);
+      const otherTimeslot = new Timeslot(15, 139);
       expect(myTimeslot.equals(otherTimeslot)).toBe(false);
     });
 
     test("startSlot different, endSlot same", () => {
-      const myTimeslot: Timeslot = new Timeslot(61, 46); // NOTE: both end at timeslot 107
-      const otherTimeslot: Timeslot = new Timeslot(90, 17);
+      const myTimeslot = new Timeslot(61, 46); // NOTE: both end at timeslot 107
+      const otherTimeslot = new Timeslot(90, 17);
       expect(myTimeslot.equals(otherTimeslot)).toBe(false);
     });
 
     test("StartSlot different, endSlot different", () => {
-      const myTimeslot: Timeslot = new Timeslot(7, 61);
-      const otherTimeslot: Timeslot = new Timeslot(77, 44);
+      const myTimeslot = new Timeslot(7, 61);
+      const otherTimeslot = new Timeslot(77, 44);
       expect(myTimeslot.equals(otherTimeslot)).toBe(false);
     });
   });
@@ -161,14 +161,12 @@ describe("Event", () => {
 
   describe("Event.eventInputs", () => {
     test("returns correct event inputs", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT_CONTRAST,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT_CONTRAST);
       const myHexCode = "#611917"; // randomly generated hex code
       const myTitle = "y8g0i81"; // random keysmashes
       const myRoom = "ahouttoanhontjanota";
       myCustomActivity.backgroundColor = myHexCode;
-      const myEvent: Event = new Event(
+      const myEvent = new Event(
         myCustomActivity,
         myTitle,
         [new Timeslot(6, 7), new Timeslot(57, 10)],
@@ -238,33 +236,25 @@ describe("CustomActivity", () => {
     const nanoidRegex = /^[A-Za-z0-9-_]{8}$/;
 
     test("COLOR_SCHEME_LIGHT", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
       expect(nanoidRegex.test(myCustomActivity.id)).toBeTruthy();
       expect(myCustomActivity.backgroundColor).toBe("#475569");
     });
 
     test("COLOR_SCHEME_DARK", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_DARK,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_DARK);
       expect(nanoidRegex.test(myCustomActivity.id)).toBeTruthy();
       expect(myCustomActivity.backgroundColor).toBe("#CBD5E1");
     });
 
     test("COLOR_SCHEME_LIGHT_CONTRAST", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT_CONTRAST,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT_CONTRAST);
       expect(nanoidRegex.test(myCustomActivity.id)).toBeTruthy();
       expect(myCustomActivity.backgroundColor).toBe("#475569");
     });
 
     test("COLOR_SCHEME_DARK_CONTRAST", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_DARK_CONTRAST,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_DARK_CONTRAST);
       expect(nanoidRegex.test(myCustomActivity.id)).toBeTruthy();
       expect(myCustomActivity.backgroundColor).toBe("#CBD5E1");
     });
@@ -279,9 +269,7 @@ describe("CustomActivity", () => {
     });
 
     test("CustomActivity.name changed", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
       const myString = "lorem ipsum dolor sit amet";
       myCustomActivity.name = myString;
       expect(myCustomActivity.buttonName).toBe(myString);
@@ -295,17 +283,13 @@ describe("CustomActivity", () => {
     });
 
     test("1 timeslot", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
       myCustomActivity.timeslots = [new Timeslot(4, 5)];
       expect(myCustomActivity.hours).toBe(5 / 2);
     });
 
     test("multiple timeslots", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
       myCustomActivity.timeslots = [new Timeslot(2, 7), new Timeslot(11, 5)];
       expect(myCustomActivity.hours).toBe(6);
     });
@@ -321,9 +305,7 @@ describe("CustomActivity", () => {
     ];
     const myRoom = "ahuotiyuwiq";
     // constructing and testing `myCustomActivity`
-    const myCustomActivity: CustomActivity = new CustomActivity(
-      COLOR_SCHEME_DARK,
-    );
+    const myCustomActivity = new CustomActivity(COLOR_SCHEME_DARK);
     myCustomActivity.name = myName;
     myCustomActivity.timeslots = myTimeslots;
     myCustomActivity.room = myRoom;
@@ -339,28 +321,22 @@ describe("CustomActivity", () => {
      * - slot is valid, adds
      */
     test("adds valid slot", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
-      const myTimeslot: Timeslot = new Timeslot(1, 1);
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
+      const myTimeslot = new Timeslot(1, 1);
       myCustomActivity.addTimeslot(myTimeslot);
       expect(myCustomActivity.timeslots).toStrictEqual([myTimeslot]);
     });
 
     test("doesn't add existing slot", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
-      const myTimeslot: Timeslot = new Timeslot(4, 6);
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
+      const myTimeslot = new Timeslot(4, 6);
       myCustomActivity.timeslots = [myTimeslot];
       myCustomActivity.addTimeslot(myTimeslot);
       expect(myCustomActivity.timeslots).toStrictEqual([myTimeslot]);
     });
 
     test("doesn't add multi-day slot", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
       myCustomActivity.addTimeslot(new Timeslot(42, 69));
       expect(myCustomActivity.timeslots).toStrictEqual([]);
     });
@@ -372,17 +348,13 @@ describe("CustomActivity", () => {
      * - CustomActivity.timeslots (before call): empty, nonempty with match, nonempty without match
      */
     test("removing timeslot from empty CustomActivity", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
       myCustomActivity.removeTimeslot(new Timeslot(1, 1));
       expect(myCustomActivity.timeslots).toStrictEqual([]);
     });
 
     test("remove matching timeslot from nonempty CustomActivity", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
       const myTimeslots: Timeslot[] = [
         new Timeslot(1, 2),
         new Timeslot(4, 3),
@@ -397,9 +369,7 @@ describe("CustomActivity", () => {
     });
 
     test("remove non-matching timeslot from nonempty CustomActivity", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
       const myTimeslots: Timeslot[] = [
         new Timeslot(1, 2),
         new Timeslot(4, 3),
@@ -426,9 +396,7 @@ describe("CustomActivity", () => {
     });
 
     test("timeslots empty, room defined", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
       myCustomActivity.room = "lorem ipsum";
       expect(myCustomActivity.deflate()).toStrictEqual([
         [],
@@ -439,9 +407,7 @@ describe("CustomActivity", () => {
     });
 
     test("timeslots nonempty, room undefined", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
       myCustomActivity.timeslots = [new Timeslot(10, 2)];
       expect(myCustomActivity.deflate()).toStrictEqual([
         [[10, 2]],
@@ -457,9 +423,7 @@ describe("CustomActivity", () => {
      * Partition on first item: empty, nonempty
      */
     test("first item empty", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
       myCustomActivity.inflate([[], "alpha", "#123456", "beta"]);
 
       expect(myCustomActivity.timeslots).toStrictEqual([]);
@@ -469,9 +433,7 @@ describe("CustomActivity", () => {
     });
 
     test("first item nonempty", () => {
-      const myCustomActivity: CustomActivity = new CustomActivity(
-        COLOR_SCHEME_LIGHT,
-      );
+      const myCustomActivity = new CustomActivity(COLOR_SCHEME_LIGHT);
       myCustomActivity.inflate([
         [
           [1, 2],

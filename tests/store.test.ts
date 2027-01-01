@@ -5,7 +5,7 @@ import type { Preferences } from "../src/lib/schema";
 // note that jsdom supports localStorage since v11.12.0; c.f. github.com/jsdom/jsdom/blob/main/Changelog.md
 describe("Store", () => {
   // create a Store object once and for all, since they touch the same localStorage anyways
-  const myStore: Store = new Store("lorem");
+  const myStore = new Store("lorem");
 
   afterEach(() => {
     localStorage.clear();
@@ -54,7 +54,7 @@ describe("Store without localStorage", () => {
    * - localStorage is undefined
    * - reading localStorage throws
    */
-  const myStore: Store = new Store("lorem");
+  const myStore = new Store("lorem");
 
   afterEach(() => {
     vi.unstubAllGlobals();

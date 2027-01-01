@@ -29,7 +29,7 @@ function selectHelper(
   }
 
   let options: Section[][] = [];
-  let minConflicts: number = foundMinConflicts;
+  let minConflicts = foundMinConflicts;
 
   const [secs, ...remainingSections] = freeSections;
 

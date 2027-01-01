@@ -85,7 +85,7 @@ describe("Term", () => {
    */
   describe("Term.constructor", () => {
     test("half", () => {
-      const myTerm: Term = new Term({
+      const myTerm = new Term({
         urlName: "f42", // arbitrary values
         startDate: "2042-04-20",
         h1EndDate: "2042-04-21",
@@ -117,7 +117,7 @@ describe("Term", () => {
     });
 
     test("no half", () => {
-      const myTerm: Term = new Term({
+      const myTerm = new Term({
         urlName: "f42", // arbitrary values
         startDate: "2042-04-20",
         mondayScheduleDate: "2042-04-23",
@@ -143,7 +143,7 @@ describe("Term", () => {
     });
 
     test("no optional dates", () => {
-      const myTerm: Term = new Term({
+      const myTerm = new Term({
         urlName: "f42", // arbitrary values
       });
       expect(myTerm.year).toBe("42");
@@ -162,32 +162,32 @@ describe("Term", () => {
   });
 
   test("Term.fullRealYear", () => {
-    const myTerm: Term = new Term({ urlName: "i69" });
+    const myTerm = new Term({ urlName: "i69" });
     expect(myTerm.fullRealYear).toBe("2069");
   });
 
   test("Term.semesterFull", () => {
-    const myTerm: Term = new Term({ urlName: "i69" });
+    const myTerm = new Term({ urlName: "i69" });
     expect(myTerm.semesterFull).toBe("iap");
   });
 
   test("Term.semesterFullCaps", () => {
-    const myTerm: Term = new Term({ urlName: "i69" });
+    const myTerm = new Term({ urlName: "i69" });
     expect(myTerm.semesterFullCaps).toBe("IAP");
   });
 
   test("Term.niceName", () => {
-    const myTerm: Term = new Term({ urlName: "i69" });
+    const myTerm = new Term({ urlName: "i69" });
     expect(myTerm.niceName).toBe("IAP 2069");
   });
 
   test("Term.urlName", () => {
-    const myTerm: Term = new Term({ urlName: "i69" });
+    const myTerm = new Term({ urlName: "i69" });
     expect(myTerm.urlName).toBe("i69");
   });
 
   test("Term.toString", () => {
-    const myTerm: Term = new Term({ urlName: "i69" });
+    const myTerm = new Term({ urlName: "i69" });
     expect(myTerm.toString()).toBe("i69");
   });
 
@@ -200,7 +200,7 @@ describe("Term", () => {
      */
 
     // declare this arbitrary constant once and for all to make code DRYer
-    const myTerm: Term = new Term({
+    const myTerm = new Term({
       urlName: "f44", // arbitrary values
       startDate: "2044-10-19", // NOTE: this is a Wednesday
       h2StartDate: "2044-11-21", // NOTE: this is a Monday
@@ -358,7 +358,7 @@ describe("Term", () => {
      * - endDay: undefined, defined
      * - slot.weekday: same as end day, different from end day
      */
-    const myTerm: Term = new Term({
+    const myTerm = new Term({
       urlName: "f44",
       h1EndDate: "2044-10-19", // NOTE: this is a Wednesday
       endDate: "2044-11-21", // NOTE: this is a Monday
@@ -486,7 +486,7 @@ describe("Term", () => {
      * - includes tuesday for monday schedule, doesn't include it
      */
     test("has matching holiday, tuesday on monday schedule", () => {
-      const myTerm: Term = new Term({
+      const myTerm = new Term({
         urlName: "m79",
         holidayDates: ["2079-08-08"], // NOTE: 2079-08-08 is a Tuesday
         mondayScheduleDate: "2079-08-11",
@@ -512,7 +512,7 @@ describe("Term", () => {
     });
 
     test("has matching holiday, not monday schedule", () => {
-      const myTerm: Term = new Term({
+      const myTerm = new Term({
         urlName: "m79",
         holidayDates: ["2079-08-09"], // NOTE: 2079-08-09 is a Wednesday
         mondayScheduleDate: "2079-08-11",
@@ -531,7 +531,7 @@ describe("Term", () => {
     });
 
     test("has non-matching holiday, tuesday on monday schedule", () => {
-      const myTerm: Term = new Term({
+      const myTerm = new Term({
         urlName: "m79",
         holidayDates: ["2079-08-20"], // NOTE: 2079-08-20 is a Sunday
         mondayScheduleDate: "2079-08-11",
@@ -550,7 +550,7 @@ describe("Term", () => {
     });
 
     test("has non-matching holiday, not monday schedule", () => {
-      const myTerm: Term = new Term({
+      const myTerm = new Term({
         urlName: "m79",
         holidayDates: ["2079-08-14"], // NOTE: 2079-08-14 is a Monday
         mondayScheduleDate: "2079-08-11",
@@ -561,7 +561,7 @@ describe("Term", () => {
     });
 
     test("no holidays, tuesday for monday schedule", () => {
-      const myTerm: Term = new Term({
+      const myTerm = new Term({
         urlName: "f79",
         mondayScheduleDate: "2079-01-01",
       });
@@ -579,7 +579,7 @@ describe("Term", () => {
     });
 
     test("no holidays, not monday schedule", () => {
-      const myTerm: Term = new Term({
+      const myTerm = new Term({
         urlName: "f79",
         mondayScheduleDate: undefined,
       });
@@ -594,7 +594,7 @@ describe("Term", () => {
      * - this.mondaySchedule: defined undefined
      */
     test("slot.weekday Monday, this.mondaySchedule defined", () => {
-      const myTerm: Term = new Term({
+      const myTerm = new Term({
         urlName: "f56",
         mondayScheduleDate: "2056-04-24",
       });
@@ -610,7 +610,7 @@ describe("Term", () => {
     });
 
     test("slot.weekday not Monday, this.mondaySchedule defined", () => {
-      const myTerm: Term = new Term({
+      const myTerm = new Term({
         urlName: "f56",
         mondayScheduleDate: "2056-04-24",
       });
@@ -618,12 +618,12 @@ describe("Term", () => {
     });
 
     test("slot.weekday Monday, this.mondaySchedule undefined", () => {
-      const myTerm: Term = new Term({ urlName: "s51" });
+      const myTerm = new Term({ urlName: "s51" });
       expect(myTerm.rDateFor(new Slot(6))).toBeUndefined();
     });
 
     test("slot.weekday not Monday, this.mondaySchedule undefined", () => {
-      const myTerm: Term = new Term({ urlName: "s51" });
+      const myTerm = new Term({ urlName: "s51" });
       expect(myTerm.rDateFor(new Slot(118))).toBeUndefined();
     });
   });
@@ -645,7 +645,7 @@ describe("Slot", () => {
   });
 
   test("Slot.fromSlotNumber", () => {
-    const mySlot: Slot = Slot.fromSlotNumber(42);
+    const mySlot = Slot.fromSlotNumber(42);
     expect(mySlot.slot).toBe(42);
   });
 
@@ -659,23 +659,23 @@ describe("Slot", () => {
       second: 52,
       millisecond: 23,
     }); // randomly chosen date
-    const mySlot: Slot = Slot.fromStartDate(myDate);
+    const mySlot = Slot.fromStartDate(myDate);
     expect(mySlot.slot).toBe(134); // note: this was a Thursday (July 19, 2001), slot number 32
   });
 
   test("Slot.fromDayString", () => {
-    const mySlot: Slot = Slot.fromDayString("Thu", "10:00 PM");
+    const mySlot = Slot.fromDayString("Thu", "10:00 PM");
     expect(mySlot.slot).toBe(134);
   });
 
   test("Slot.add", () => {
-    const mySlot: Slot = new Slot(125);
-    const myOtherSlot: Slot = mySlot.add(-111);
+    const mySlot = new Slot(125);
+    const myOtherSlot = mySlot.add(-111);
     expect(myOtherSlot.slot).toBe(14);
   });
 
   test("Slot.onDate", () => {
-    const mySlot: Slot = new Slot(125); // Thursday, 5:30 PM
+    const mySlot = new Slot(125); // Thursday, 5:30 PM
     const myDate = Temporal.PlainDate.from({
       year: 2068,
       month: 9,
@@ -693,7 +693,7 @@ describe("Slot", () => {
   });
 
   test("Slot.startDate", () => {
-    const mySlot: Slot = new Slot(62); // Tuesday, 8:00 PM
+    const mySlot = new Slot(62); // Tuesday, 8:00 PM
     expect(mySlot.startDate).toStrictEqual(
       Temporal.PlainDateTime.from({
         year: 2001,
@@ -706,7 +706,7 @@ describe("Slot", () => {
   });
 
   test("Slot.endDate", () => {
-    const mySlot: Slot = new Slot(130); // Thursday, 8:00 PM
+    const mySlot = new Slot(130); // Thursday, 8:00 PM
     expect(mySlot.endDate).toStrictEqual(
       Temporal.PlainDateTime.from({
         year: 2001,
@@ -719,17 +719,17 @@ describe("Slot", () => {
   });
 
   test("Slot.weekday", () => {
-    const mySlot: Slot = new Slot(18); // Monday, 3:00 PM
+    const mySlot = new Slot(18); // Monday, 3:00 PM
     expect(mySlot.weekday).toBe(1);
   });
 
   test("Slot.dayString", () => {
-    const mySlot: Slot = new Slot(12); // Monday, 12:00 PM
+    const mySlot = new Slot(12); // Monday, 12:00 PM
     expect(mySlot.dayString).toBe("Mon");
   });
 
   test("Slot.timeString", () => {
-    const mySlot: Slot = new Slot(31); // Monday, 9:30 PM
+    const mySlot = new Slot(31); // Monday, 9:30 PM
     expect(mySlot.timeString).toBe("9:30 PM");
   });
 });

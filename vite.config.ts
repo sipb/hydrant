@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: process.env.SUBDIR ?? undefined,
+  base: process.env.SUBDIR,
   plugins: [reactRouter()],
   test: {
     globals: true,

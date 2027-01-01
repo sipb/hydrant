@@ -28,10 +28,8 @@ function download(filename: string, text: string) {
 function toICalEvents(activity: Activity, term: Term): ICalEventData[] {
   return activity.events.flatMap((event) =>
     event.slots.map((slot) => {
-      const start: [number, number] | undefined =
-        "start" in event.activity ? event.activity.start : undefined;
-      const end: [number, number] | undefined =
-        "end" in event.activity ? event.activity.end : undefined;
+      const start = event.activity.start;
+      const end = event.activity.end;
 
       let h1 = false;
       let h2 = false;

@@ -14,8 +14,8 @@ import { useInjectStyles } from "./emotion/emotion-client";
 import { Provider } from "./components/ui/provider";
 import { Flex, Spinner, Text, Stack, Code, Link } from "@chakra-ui/react";
 
-import "@fontsource-variable/ibm-plex-sans/index.css";
-import "@fontsource/ibm-plex-mono/index.css";
+import "@fontsource-variable/ibm-plex-sans";
+import "@fontsource/ibm-plex-mono";
 import "@fontsource/ibm-plex-mono/600.css";
 
 import "temporal-polyfill/global";

@@ -158,20 +158,20 @@ const myOtherRawClass: RawClass = {
 
 describe("Class", () => {
   test("Class.constructor", () => {
-    const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+    const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
     expect(myClass.rawClass).toBe(myRawClass); // NOTE: they should be reference-equal
     expect(myClass.backgroundColor).toEqual("#475569");
     // TODO: test myClass.sections
   });
 
   test("Class.id", () => {
-    const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+    const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
     expect(myClass.id).toEqual("21H.143");
   });
 
   describe("Class.name", () => {
     test("Class.name without old number", () => {
-      const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
       expect(myClass.name).toEqual(
         "The 'Making' of Modern Europe: 1789-Present",
       );
@@ -182,7 +182,7 @@ describe("Class", () => {
         ...myRawClass,
         oldNumber: "21H.206", // fictitious course number
       };
-      const myClass: Class = new Class(modifiedRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(modifiedRawClass, COLOR_SCHEME_LIGHT);
       expect(myClass.name).toEqual(
         "[21H.206] The 'Making' of Modern Europe: 1789-Present",
       );
@@ -190,37 +190,37 @@ describe("Class", () => {
   });
 
   test("Class.number", () => {
-    const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+    const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
     expect(myClass.number).toEqual("21H.143");
   });
 
   test("Class.oldNumber", () => {
-    const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+    const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
     expect(myClass.oldNumber).toEqual("");
   });
 
   test("Class.course", () => {
-    const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+    const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
     expect(myClass.course).toEqual("21H");
   });
 
   test("Class.units", () => {
-    const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+    const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
     expect(myClass.units).toEqual([3, 0, 9]);
   });
 
   test("Class.isVariableUnits", () => {
-    const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+    const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
     expect(myClass.isVariableUnits).toEqual(false);
   });
 
   test("Class.totalUnits", () => {
-    const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+    const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
     expect(myClass.totalUnits).toEqual(12);
   });
 
   test("Class.hours", () => {
-    const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+    const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
     expect(myClass.hours).toEqual(5.9);
   });
 
@@ -231,7 +231,7 @@ describe("Class", () => {
       ["IAP", "i", false, 42],
       ["summer", "m", false, 16.8],
     ] as const)("%s", (_, semester, half, expected) => {
-      const myClass: Class = new Class(
+      const myClass = new Class(
         { ...myRawClass, hours: 0, half },
         COLOR_SCHEME_LIGHT,
         semester,
@@ -240,7 +240,7 @@ describe("Class", () => {
     });
 
     test("new classes ignore evals", () => {
-      const myClass: Class = new Class(
+      const myClass = new Class(
         { ...myRawClass, new: true },
         COLOR_SCHEME_LIGHT,
         "i",
@@ -252,32 +252,32 @@ describe("Class", () => {
   describe("Class.half", () => {
     // Partition by value
     test("Class.half = undefined", () => {
-      const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
       expect(myClass.half).toEqual(undefined);
     });
 
     test("Class.half = 1", () => {
       const modifiedRawClass: RawClass = { ...myRawClass, half: 1 };
-      const myClass: Class = new Class(modifiedRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(modifiedRawClass, COLOR_SCHEME_LIGHT);
       expect(myClass.half).toEqual(1);
     });
 
     test("Class.half = 2", () => {
       const modifiedRawClass: RawClass = { ...myRawClass, half: 2 };
-      const myClass: Class = new Class(modifiedRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(modifiedRawClass, COLOR_SCHEME_LIGHT);
       expect(myClass.half).toEqual(2);
     });
   });
 
   test("Class.new", () => {
-    const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+    const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
     expect(myClass.new).toEqual(false);
   });
 
   test.todo("Class.events");
 
   test("Class.flags", () => {
-    const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+    const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
     const expectedFlags: Flags = {
       nonext: false,
       under: true,
@@ -316,7 +316,7 @@ describe("Class", () => {
   });
 
   test("Class.cim", () => {
-    const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+    const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
     expect(myClass.cim).toStrictEqual([]);
   });
 
@@ -332,7 +332,7 @@ describe("Class", () => {
     };
 
     test("rated and not new", () => {
-      const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
       const expectedEvals: Evals = {
         rating: "6.9/7.0",
         hours: "5.9",
@@ -343,13 +343,13 @@ describe("Class", () => {
 
     test("rated and new", () => {
       const modifiedRawClass: RawClass = { ...myRawClass, new: true };
-      const myClass: Class = new Class(modifiedRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(modifiedRawClass, COLOR_SCHEME_LIGHT);
       expect(myClass.evals).toStrictEqual(naEvals);
     });
 
     test("unrated and not new", () => {
       const modifiedRawClass: RawClass = { ...myRawClass, rating: 0 };
-      const myClass: Class = new Class(modifiedRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(modifiedRawClass, COLOR_SCHEME_LIGHT);
       expect(myClass.evals).toStrictEqual(naEvals);
     });
 
@@ -359,13 +359,13 @@ describe("Class", () => {
         new: true,
         rating: 0,
       };
-      const myClass: Class = new Class(modifiedRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(modifiedRawClass, COLOR_SCHEME_LIGHT);
       expect(myClass.evals).toStrictEqual(naEvals);
     });
   });
 
   test("Class.related", () => {
-    const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+    const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
     const myRelated: InstanceType<typeof Class>["related"] = {
       prereq: "None",
       same: "21G.056",
@@ -452,10 +452,7 @@ describe("Class", () => {
         expectedButtonName: string,
       ) => {
         const myModifiedRawClass: RawClass = { ...myRawClass, ...modification };
-        const myClass: Class = new Class(
-          myModifiedRawClass,
-          COLOR_SCHEME_LIGHT,
-        );
+        const myClass = new Class(myModifiedRawClass, COLOR_SCHEME_LIGHT);
         expect(myClass.warnings).toStrictEqual(expectedWarnings);
         expect(myClass.buttonName).toStrictEqual(expectedButtonName);
       },
@@ -488,7 +485,7 @@ describe("Class", () => {
     ];
 
     test("Fewest extra URLs", () => {
-      const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
       const myDescription: Description = myClass.description;
       expect(myDescription.description).toEqual(myRawClass.description);
       expect(myDescription.inCharge).toEqual("E. Kempf");
@@ -500,7 +497,7 @@ describe("Class", () => {
         ...myRawClass,
         oldNumber: "21H.688", // fictitious old number
       };
-      const myClass: Class = new Class(myModifiedRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(myModifiedRawClass, COLOR_SCHEME_LIGHT);
       const myDescription: Description = myClass.description;
       expect(myDescription.description).toEqual(myRawClass.description);
       expect(myDescription.inCharge).toEqual("E. Kempf");
@@ -523,7 +520,7 @@ describe("Class", () => {
         ...myRawClass,
         course: "6",
       };
-      const myClass: Class = new Class(myModifiedRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(myModifiedRawClass, COLOR_SCHEME_LIGHT);
       const myDescription: Description = myClass.description;
       expect(myDescription.description).toEqual(myRawClass.description);
       expect(myDescription.inCharge).toEqual("E. Kempf");
@@ -543,7 +540,7 @@ describe("Class", () => {
         course: "6",
         oldNumber: "6.2384483", // fictitious course number
       };
-      const myClass: Class = new Class(myModifiedRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(myModifiedRawClass, COLOR_SCHEME_LIGHT);
       const myDescription: Description = myClass.description;
       expect(myDescription.description).toEqual(myRawClass.description);
       expect(myDescription.inCharge).toEqual("E. Kempf");
@@ -570,7 +567,7 @@ describe("Class", () => {
         ...myRawClass,
         course: "18",
       };
-      const myClass: Class = new Class(myModifiedRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(myModifiedRawClass, COLOR_SCHEME_LIGHT);
       const myDescription: Description = myClass.description;
       expect(myDescription.description).toEqual(myRawClass.description);
       expect(myDescription.inCharge).toEqual("E. Kempf");
@@ -596,30 +593,24 @@ describe("Class", () => {
     type Deflated = (string | number | string[])[];
 
     test("no unlocked sections, no manual color, no section room overrides", () => {
-      const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
       const expectedDeflated: Deflated = ["21H.143", [""]];
       expect(myClass.deflate()).toStrictEqual(expectedDeflated);
 
-      const myOtherClass: Class = new Class(
-        myOtherRawClass,
-        COLOR_SCHEME_LIGHT,
-      );
+      const myOtherClass = new Class(myOtherRawClass, COLOR_SCHEME_LIGHT);
       myOtherClass.inflate(expectedDeflated);
       expect(myClass).toStrictEqual(myOtherClass);
     });
 
     test("has unlocked sections", () => {
-      const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
       const mySections: ClassSections | undefined = myClass.sections.at(0);
       assert(mySections instanceof ClassSections);
       mySections.locked = true;
       const expectedDeflated: Deflated = ["21H.143", [""], -1];
       expect(myClass.deflate()).toStrictEqual(expectedDeflated);
 
-      const myOtherClass: Class = new Class(
-        myOtherRawClass,
-        COLOR_SCHEME_LIGHT,
-      );
+      const myOtherClass = new Class(myOtherRawClass, COLOR_SCHEME_LIGHT);
       myOtherClass.inflate(expectedDeflated);
       const myOtherSections: ClassSections | undefined =
         myOtherClass.sections.at(0);
@@ -630,38 +621,32 @@ describe("Class", () => {
     });
 
     test("has manual color", () => {
-      const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
       myClass.manualColor = true;
       const expectedDeflated: Deflated = ["21H.143", "#475569", [""]];
       expect(myClass.deflate()).toStrictEqual(expectedDeflated);
 
-      const myOtherClass: Class = new Class(
-        myOtherRawClass,
-        COLOR_SCHEME_LIGHT,
-      );
+      const myOtherClass = new Class(myOtherRawClass, COLOR_SCHEME_LIGHT);
       myOtherClass.inflate(expectedDeflated);
       expect(myClass).toStrictEqual(myOtherClass);
     });
 
     test("has section room override", () => {
-      const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
       const mySections: ClassSections | undefined = myClass.sections.at(0);
       assert(mySections instanceof ClassSections);
       mySections.roomOverride = "lorem";
       const expectedDeflated: Deflated = ["21H.143", ["lorem"]];
       expect(myClass.deflate()).toStrictEqual(expectedDeflated);
 
-      const myOtherClass: Class = new Class(
-        myOtherRawClass,
-        COLOR_SCHEME_LIGHT,
-      );
+      const myOtherClass = new Class(myOtherRawClass, COLOR_SCHEME_LIGHT);
       myOtherClass.inflate(expectedDeflated);
       expect(myClass).toStrictEqual(myOtherClass);
     });
 
     test("Class.inflate with string input", () => {
-      const myClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
-      const myOtherClass: Class = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+      const myClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
+      const myOtherClass = new Class(myRawClass, COLOR_SCHEME_LIGHT);
       myClass.inflate("alpha beta gamma delta");
       expect(myClass).toStrictEqual(myOtherClass);
     });
